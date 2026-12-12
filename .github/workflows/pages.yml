@@ -18,11 +18,11 @@ jobs:
     steps:
       - name: Fetch the game from the release APK
         run: |
-          curl -sSL -o game.apk https://github.com/moffr77/occupy-world/releases/download/v0.2.3/Occupy-World-0.2.3.apk
+          curl -sSL -o game.apk https://github.com/moffr77/occupy-world/releases/download/v0.2.4/Occupy-World-0.2.4.apk
           unzip -q -o game.apk 'assets/www/*' -d extracted
           mkdir -p public
           cp -R extracted/assets/www/. public/
-          ls public | head -20
+          sha256sum public/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
