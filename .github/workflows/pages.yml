@@ -16,13 +16,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Fetch the game from the release APK
+      - name: Fetch the web build from the release asset
         run: |
-          curl -sSL -o game.apk https://github.com/moffr77/occupy-world/releases/download/v0.2.4/Occupy-World-0.2.4.apk
-          unzip -q -o game.apk 'assets/www/*' -d extracted
-          mkdir -p public
+          curl -sSL -o web.zip https://github.com/moffr77/occupy-world/releases/download/v0.2.5/occupy-world-web-0.2.5.zip
+          mkdir -p extracted public
+          unzip -q -o web.zip -d extracted
           cp -R extracted/assets/www/. public/
-          sha256sum public/index.html
+          ls public | head
+          sha256sum public/index.html public/world.html public/js/occ_map.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
