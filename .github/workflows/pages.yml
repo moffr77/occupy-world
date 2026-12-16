@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Fetch the web build from the release asset
         run: |
-          curl -sSL -o web.zip https://github.com/moffr77/occupy-world/releases/download/v0.2.7/occupy-world-web-0.2.7.2.zip
+          curl -sSL -o web.zip https://github.com/moffr77/occupy-world/releases/download/v0.2.8/occupy-world-web-0.2.8.zip
           mkdir -p extracted public
           unzip -q -o web.zip -d extracted
           cp -R extracted/assets/www/. public/
