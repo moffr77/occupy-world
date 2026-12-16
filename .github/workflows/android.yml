@@ -1,0 +1,269 @@
+name: Build APK
+
+# يبني APK حوالين آخر نسخة ويب منشورة (ملف الـzip على الـrelease) ويوقّعه بمفتاح ثابت
+# محفوظ في السكرت OCCUPY_SIGNING_B64 (JSON فيه keystore_b64 + store_pass + key_pass + key_alias).
+# الحزمة com.ghazw.occupy — التطبيق WebView بيقرا الملفات من assets (أوفلاين) ومقفول على العرض.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to wrap (empty = latest)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the web build from the release zip
+        id: web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases"
+          tag_input="${{ inputs.tag }}"
+          if [ -n "$tag_input" ]; then ep="$api/tags/$tag_input"; else ep="$api/latest"; fi
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" "$ep" > rel.json
+          TAG=$(jq -r '.tag_name // empty' rel.json)
+          URL=$(jq -r '[.assets[] | select(.name|endswith(".zip"))][0].browser_download_url // empty' rel.json)
+          test -n "$TAG"
+          test -n "$URL"
+          VNAME="${TAG#v}"
+          VCODE=$(printf '%s' "$VNAME" | awk -F. '{printf "%d", ($1*10000)+($2*100)+($3+0)}')
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "vname=$VNAME" >> "$GITHUB_OUTPUT"
+          echo "vcode=$VCODE" >> "$GITHUB_OUTPUT"
+          echo "wrapping $TAG as $VNAME ($VCODE) from $URL"
+          curl -sSL -o web.zip "$URL"
+          rm -rf extracted assets
+          mkdir -p extracted assets
+          unzip -q -o web.zip -d extracted
+          cp -R extracted/assets/www/. assets/
+          test -f assets/index.html
+          ls assets | head -20
+
+      - name: Write the Android wrapper sources
+        env:
+          VNAME: ${{ steps.web.outputs.vname }}
+          VCODE: ${{ steps.web.outputs.vcode }}
+        run: |
+          set -euo pipefail
+          mkdir -p res/values res/mipmap-xxxhdpi src/com/ghazw/occupy out
+          cp assets/emblem.png res/mipmap-xxxhdpi/ic_launcher.png
+          cat > res/values/strings.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">احتل العالم</string>
+          </resources>
+          XML
+          cat > res/values/styles.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
+                  <item name="android:windowBackground">#04090f</item>
+              </style>
+          </resources>
+          XML
+          cat > AndroidManifest.xml <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.ghazw.occupy"
+              android:versionCode="${VCODE}"
+              android:versionName="${VNAME}">
+              <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@mipmap/ic_launcher"
+                  android:hardwareAccelerated="true"
+                  android:largeHeap="true"
+                  android:allowBackup="true"
+                  android:supportsRtl="true"
+                  android:theme="@style/AppTheme">
+                  <activity android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTop"
+                      android:configChanges="orientation|screenSize|keyboardHidden|uiMode|density|smallestScreenSize"
+                      android:screenOrientation="sensorLandscape"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          XML
+          cat > src/com/ghazw/occupy/MainActivity.java <<'JAVA'
+          package com.ghazw.occupy;
+
+          import android.annotation.SuppressLint;
+          import android.app.Activity;
+          import android.graphics.Color;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+
+              private WebView web;
+
+              @SuppressLint("SetJavaScriptEnabled")
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                      WindowManager.LayoutParams lp = getWindow().getAttributes();
+                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      getWindow().setAttributes(lp);
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                      getWindow().setStatusBarColor(Color.parseColor("#04090f"));
+                      getWindow().setNavigationBarColor(Color.parseColor("#04090f"));
+                  }
+
+                  web = new WebView(this);
+                  web.setBackgroundColor(Color.parseColor("#04090f"));
+
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setAllowContentAccess(true);
+                  s.setLoadWithOverviewMode(true);
+                  s.setUseWideViewPort(true);
+                  s.setSupportZoom(false);
+                  s.setBuiltInZoomControls(false);
+                  s.setDisplayZoomControls(false);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  s.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+                  web.setWebViewClient(new WebViewClient());
+                  web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  web.setHorizontalScrollBarEnabled(false);
+                  web.setVerticalScrollBarEnabled(false);
+                  web.loadUrl("file:///android_asset/index.html");
+
+                  setContentView(web);
+                  hideBars();
+              }
+
+              private void hideBars() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                      getWindow().setDecorFitsSystemWindows(false);
+                      android.view.WindowInsetsController c = getWindow().getInsetsController();
+                      if (c != null) {
+                          c.hide(android.view.WindowInsets.Type.statusBars()
+                                  | android.view.WindowInsets.Type.navigationBars());
+                          c.setSystemBarsBehavior(
+                                  android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                      }
+                  } else {
+                      getWindow().getDecorView().setSystemUiVisibility(
+                              View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                                      | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                      | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                      | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                      | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+                  }
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) hideBars();
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (web == null) { super.onBackPressed(); return; }
+                  web.evaluateJavascript(
+                          "(function(){try{var s=document.getElementById('sheet');"
+                          + "if(window.closeSheet&&s&&s.classList.contains('on')){window.closeSheet();return '1';}"
+                          + "if(window.__occBack&&window.__occBack())return '1';"
+                          + "return '0';}catch(e){return '0';}})()",
+                          new ValueCallback<String>() {
+                              @Override
+                              public void onReceiveValue(String value) {
+                                  if (value != null && value.indexOf("1") >= 0) return;
+                                  if (web.canGoBack()) web.goBack();
+                                  else MainActivity.super.onBackPressed();
+                              }
+                          });
+              }
+          }
+          JAVA
+          ls -R src | head -20
+          head -12 AndroidManifest.xml
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore the signing key
+        env:
+          SIGNING_B64: ${{ secrets.OCCUPY_SIGNING_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGNING_B64:-}" ]; then echo "missing secret OCCUPY_SIGNING_B64"; exit 1; fi
+          printf '%s' "$SIGNING_B64" | base64 -d > /tmp/signing.json
+          python3 -c "import json,base64,os;d=json.load(open('/tmp/signing.json'));open(os.path.expanduser('~/occupy.jks'),'wb').write(base64.b64decode(d['keystore_b64']));open('/tmp/kspass','w').write(d['store_pass']);open('/tmp/keypass','w').write(d['key_pass']);open('/tmp/alias','w').write(d['key_alias'])"
+          keytool -list -keystore "$HOME/occupy.jks" -storepass "$(cat /tmp/kspass)" | tail -3
+
+      - name: Build and sign the APK
+        run: |
+          set -euo pipefail
+          mkdir -p out out/dex
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)
+          JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$BT" ] || [ -z "$JAR" ]; then
+            SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            yes | "$SDKM" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            JAR=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)
+          fi
+          echo "build-tools: $BT"
+          echo "platform: $JAR"
+          "$BT/aapt2" compile --dir res -o out/res.zip
+          "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest AndroidManifest.xml out/res.zip --min-sdk-version 24 --target-sdk-version 34 -A assets
+          javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d out/obj src/com/ghazw/occupy/MainActivity.java
+          "$BT/d8" --lib "$JAR" --min-api 24 --output out/dex out/obj/com/ghazw/occupy/*.class
+          cp out/base.apk out/unsigned.apk
+          ( cd out && zip -q -j unsigned.apk dex/classes.dex )
+          "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
+          APK="occupy-world-${{ steps.web.outputs.vname }}.apk"
+          "$BT/apksigner" sign --ks "$HOME/occupy.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out "$APK" out/aligned.apk
+          "$BT/apksigner" verify --verbose "$APK"
+          ls -l "$APK"
+          unzip -l "$APK" | tail -5
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Publish the APK on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ steps.web.outputs.tag }}" "$APK" --clobber
+
+      - name: Keep the APK as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: occupy-world-apk
+          path: "*.apk"
