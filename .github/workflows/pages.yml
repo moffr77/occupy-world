@@ -20,10 +20,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Fetch the web build from the release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(curl -sSL https://api.github.com/repos/moffr77/occupy-world/releases/latest | jq -r '[.assets[] | select(.name|endswith(".zip"))][0].browser_download_url')
-          echo "Fetching $url"
+          api=https://api.github.com/repos/moffr77/occupy-world/releases
+          if [ -n "${{ github.event.release.tag_name }}" ]; then
+            ep="$api/tags/${{ github.event.release.tag_name }}"
+          else
+            ep="$api/latest"
+          fi
+          url=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" "$ep" | jq -r '[.assets[] | select(.name|endswith(".zip"))][0].browser_download_url')
+          echo "asset: $url"
+          test -n "$url" && test "$url" != "null"
           curl -sSL -o web.zip "$url"
+          test -s web.zip
           mkdir -p extracted public
           unzip -q -o web.zip -d extracted
           cp -R extracted/assets/www/. public/
