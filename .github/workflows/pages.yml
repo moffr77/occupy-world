@@ -19,7 +19,9 @@ jobs:
     steps:
       - name: Fetch the web build from the release asset
         run: |
-          curl -sSL -o web.zip https://github.com/moffr77/occupy-world/releases/download/v0.3.0/occupy-world-web-0.3.0.zip
+          url=$(curl -sSL https://api.github.com/repos/moffr77/occupy-world/releases/latest | jq -r '[.assets[] | select(.name|endswith(".zip"))][0].browser_download_url')
+          echo "Fetching $url"
+          curl -sSL -o web.zip "$url"
           mkdir -p extracted public
           unzip -q -o web.zip -d extracted
           cp -R extracted/assets/www/. public/
