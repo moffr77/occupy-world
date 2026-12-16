@@ -260,7 +260,10 @@ jobs:
       - name: Publish the APK on the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ steps.web.outputs.tag }}" "$APK" --clobber
+        run: |
+          set -euo pipefail
+          gh --version | head -1
+          gh release upload "${{ steps.web.outputs.tag }}" "$APK" --repo "${GITHUB_REPOSITORY}" --clobber
 
       - name: Keep the APK as an artifact
         uses: actions/upload-artifact@v4
