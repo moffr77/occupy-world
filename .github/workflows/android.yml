@@ -235,9 +235,12 @@ jobs:
             function pill(){
               if(document.getElementById('sbxpill')||!document.body) return;
               var d=document.createElement('div'); d.id='sbxpill';
-              d.textContent='نسخة تجريبية — كل الموارد والمباني والأبحاث مفتوحة';
-              d.style.cssText='position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:99998;max-width:92%;text-align:center;padding:3px 10px;border-radius:8px;background:rgba(122,31,31,.95);color:#ffe9a8;font:700 11px/1.4 NotoAr,sans-serif;direction:rtl;border:1px solid #e8c877;box-shadow:0 4px 14px rgba(0,0,0,.55);pointer-events:none';
+              d.textContent='نسخة تجريبية — موارد ومباني وأبحاث مفتوحة';
+              d.style.cssText='position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:99998;max-width:58%;text-align:center;padding:2px 9px;border-radius:7px;background:rgba(122,31,31,.94);color:#ffe9a8;font:700 10px/1.35 NotoAr,sans-serif;direction:rtl;border:1px solid #e8c877;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
               document.body.appendChild(d);
+              var ln=document.createElement('div');
+              ln.style.cssText='position:fixed;top:0;left:0;right:0;height:3px;background:#c0392b;z-index:99999;pointer-events:none';
+              document.body.appendChild(ln);
             }
             function boost(){
               var s=window.S; if(!s||!window.OCC) return;
@@ -249,6 +252,9 @@ jobs:
               for(var j=0;j<RS.length;j++) s.research[RS[j]]=10;
             }
             function tick(){ pill(); boost(); }
+            try{ var st=document.createElement('style');
+              st.textContent='@media (max-width:560px){#sbxpill{bottom:150px!important;font-size:9px!important;max-width:80%!important}}';
+              if(document.head) document.head.appendChild(st); }catch(e){}
             if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();
             setInterval(tick,800);
           })();
