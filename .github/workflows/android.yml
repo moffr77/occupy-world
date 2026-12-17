@@ -224,6 +224,40 @@ jobs:
           grep -n "^package" "src/$PKGDIR/MainActivity.java"
           grep -n "package=" AndroidManifest.xml
           head -8 AndroidManifest.xml
+          # ---- النسخة التجريبية (sandbox): موارد ومباني وأبحاث مفتوحة + اسم مختلف على الجهاز ----
+          if [ "${APPID##*.}" = "sandbox" ]; then
+            sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">احتل العالم (تجريبي)</string>#' res/values/strings.xml
+            grep -n "app_name" res/values/strings.xml
+            cat > assets/js/occ_sandbox.js <<'SBX'
+          (function(){
+            var BL=['def','eco','int','ind','bar','fac','airf','yard','acad','lab','ref'];
+            var RS=['nuc','space','cyber','adv','intel'];
+            function pill(){
+              if(document.getElementById('sbxpill')||!document.body) return;
+              var d=document.createElement('div'); d.id='sbxpill';
+              d.textContent='نسخة تجريبية — كل الموارد والمباني والأبحاث مفتوحة';
+              d.style.cssText='position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:99998;max-width:92%;text-align:center;padding:3px 10px;border-radius:8px;background:rgba(122,31,31,.95);color:#ffe9a8;font:700 11px/1.4 NotoAr,sans-serif;direction:rtl;border:1px solid #e8c877;box-shadow:0 4px 14px rgba(0,0,0,.55);pointer-events:none';
+              document.body.appendChild(d);
+            }
+            function boost(){
+              var s=window.S; if(!s||!window.OCC) return;
+              if(!s.res) s.res={};
+              s.res.gold=99999999; s.res.oil=99999999; s.res.steel=99999999; s.res.uranium=99999999;
+              if(!s.bld) s.bld={};
+              for(var i=0;i<BL.length;i++) s.bld[BL[i]]=12;
+              if(!s.research) s.research={};
+              for(var j=0;j<RS.length;j++) s.research[RS[j]]=10;
+            }
+            function tick(){ pill(); boost(); }
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();
+            setInterval(tick,800);
+          })();
+          SBX
+            for f in assets/*.html; do
+              if grep -q '</body>' "$f"; then sed -i 's#</body>#<script src="js/occ_sandbox.js"></script></body>#' "$f"; fi
+            done
+            grep -c occ_sandbox assets/index.html assets/world.html assets/base.html
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
