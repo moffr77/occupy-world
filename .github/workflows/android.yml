@@ -55,6 +55,19 @@ jobs:
           test -f assets/index.html
           ls assets | head -20
 
+      - name: Guard — VERSION must equal the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VER=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/VERSION?ref=main" \
+            | jq -r '.content' | base64 -d | tr -d ' \n\r\t')
+          test -n "$VER" || { echo "VERSION MISMATCH: مفيش ملف VERSION في الريبو"; exit 1; }
+          test "$VER" = "${{ steps.web.outputs.vname }}" || {
+            echo "VERSION MISMATCH: VERSION=$VER لكن التاج=${{ steps.web.outputs.vname }} — الرقم على الشاشة مش رقم البناء"; exit 1; }
+          echo "VERSION OK ($VER)"
+
       - name: Write the Android wrapper sources
         env:
           VNAME: ${{ steps.web.outputs.vname }}
@@ -276,7 +289,9 @@ jobs:
           SIGNING_B64: ${{ secrets.OCCUPY_SIGNING_B64 }}
         run: |
           set -euo pipefail
-          if [ -z "${SIGNING_B64:-}" ]; then echo "missing secret OCCUPY_SIGNING_B64"; exit 1; fi
+          # قرار main 18/12: التوقيع اختياري — clone نضيف من غير السرت لازم يبني (APK غير موقّع) مش يفشل
+          if [ -z "${SIGNING_B64:-}" ]; then echo "SIGNING=0" >> "$GITHUB_ENV"; echo "مفيش OCCUPY_SIGNING_B64 — البناء هيكمّل من غير توقيع"; exit 0; fi
+          echo "SIGNING=1" >> "$GITHUB_ENV"
           printf '%s' "$SIGNING_B64" | base64 -d > /tmp/signing.json
           python3 -c "import json,base64,os;d=json.load(open('/tmp/signing.json'));open(os.path.expanduser('~/occupy.jks'),'wb').write(base64.b64decode(d['keystore_b64']));open('/tmp/kspass','w').write(d['store_pass']);open('/tmp/keypass','w').write(d['key_pass']);open('/tmp/alias','w').write(d['key_alias'])"
           keytool -list -keystore "$HOME/occupy.jks" -storepass "$(cat /tmp/kspass)" | tail -3
@@ -302,10 +317,16 @@ jobs:
           cp out/base.apk out/unsigned.apk
           ( cd out && zip -q -j unsigned.apk dex/classes.dex )
           "$BT/zipalign" -f 4 out/unsigned.apk out/aligned.apk
-          APK="occupy-world-${{ steps.web.outputs.vname }}${APKTAG}.apk"
-          echo "building $APPID -> $APK"
-          "$BT/apksigner" sign --ks "$HOME/occupy.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out "$APK" out/aligned.apk
-          "$BT/apksigner" verify --verbose "$APK"
+          if [ "${SIGNING:-0}" = "1" ]; then
+            APK="occupy-world-${{ steps.web.outputs.vname }}${APKTAG}.apk"
+            echo "building $APPID -> $APK (موقّع)"
+            "$BT/apksigner" sign --ks "$HOME/occupy.jks" --ks-pass "file:/tmp/kspass" --key-pass "file:/tmp/keypass" --ks-key-alias "$(cat /tmp/alias)" --min-sdk-version 24 --v1-signing-enabled=true --v2-signing-enabled=true --v3-signing-enabled=true --out "$APK" out/aligned.apk
+            "$BT/apksigner" verify --verbose "$APK"
+          else
+            APK="occupy-world-${{ steps.web.outputs.vname }}${APKTAG}-unsigned.apk"
+            echo "building $APPID -> $APK (من غير توقيع — مفيش سرت)"
+            cp out/aligned.apk "$APK"
+          fi
           ls -l "$APK"
           unzip -l "$APK" | tail -5
           echo "APK=$APK" >> "$GITHUB_ENV"
