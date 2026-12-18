@@ -1,0 +1,113 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="emblem-alpha.png"><meta name="theme-color" content="#0a1f33"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="js/occ_num.js?v=20261218a"></script><script src="js/occ_audio.js?v=20261218b"></script><link rel="stylesheet" href="css/app.css?v=20261217b"><style>
+.row{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.row:last-child{border-bottom:0}
+.row .tt{flex:1;min-width:0}
+.row .tt b{display:block;font-size:12px;color:#eaf1f8;font-weight:800}
+.row .tt span{display:block;font-size:11px;color:#93a9bd;line-height:1.3;margin-top:1px}
+.info{display:flex;gap:8px;flex-wrap:wrap}
+.info div{font-size:11px;color:#cfe0ee;background:rgba(240,216,148,.08);border:1px solid rgba(240,216,148,.25);border-radius:5px;padding:4px 9px}
+.info b{color:#f0d894}
+.vn{display:inline-flex;flex-direction:row;direction:ltr;align-items:baseline}.vn i{font-style:normal;display:inline-block}
+/* رص الشاشة في 780×360 من غير سكرول */
+.wrap{padding:6px 10px!important;gap:10px!important}
+.col{gap:6px!important;overflow:hidden!important;padding-left:0!important}
+.pnl>.hd{padding:3px 9px!important;font-size:11px!important}
+.pnl>.bd{padding:6px 9px!important;gap:5px!important}
+.row{padding:1px 2px!important}
+.info div{padding:2px 7px!important;font-size:11px!important}
+.info{gap:6px!important}
+#bar{height:42px!important}
+.wrap{top:42px!important}
+.btn{font-size:11px!important;padding:0 11px!important}
+
+/* ===== لمس الموبايل: منطقة ضغط 44×44 من غير ما الشكل أو التخطيط يتغيّر ===== */
+.chip,.nb,.ib,.tb,.bt,.tab,.ph,.ab,.px,.sb,.rb{position:relative}
+.chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
+</style></head><body>
+<div id="bg"></div><div id="veil"></div>
+<div id="bar"><div class="nb" onclick="ST.go(ST.get('occ.save')?'world.html':'index.html')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>رجوع</div><h1>الإعدادات</h1><div class="sp"></div><div class="nb" onclick="location.href='world.html'">الخريطة</div></div>
+<div class="wrap">
+  <div class="col">
+    <div class="pnl"><div class="hd"><span class="d"></span>الصوت واللمس</div><div class="bd">
+      <div class="row"><div class="tt"><b>المؤثرات الصوتية</b><span>نقرة خفيفة عند كل أمر</span></div><div class="sw" id="sw-sound"><i></i></div></div>
+      <div class="row"><div class="tt"><b>الاهتزاز</b><span>ردّ لمسي عند الأوامر</span></div><div class="sw" id="sw-haptics"><i></i></div></div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div class="tt"><b>مستوى الموسيقى</b><span>موسيقى الحرب — بتلف بلا قطع</span></div>
+        <input id="vol-music" type="range" min="0" max="100" step="5" value="55" style="width:100%;height:44px;accent-color:#e8c877">
+      </div>
+      <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div class="tt"><b>مستوى المؤثرات</b><span>نقرات، هجمات، احتلال، نصر وخسارة</span></div>
+        <input id="vol-sfx" type="range" min="0" max="100" step="5" value="85" style="width:100%;height:44px;accent-color:#e8c877">
+      </div>
+    </div></div>
+    <div class="pnl"><div class="hd"><span class="d"></span>الأداء</div><div class="bd">
+      <div class="row"><div class="tt"><b>جودة عالية</b><span>توهج وظلال كاملة — إيقافها يرفع السلاسة.</span></div><div class="sw" id="sw-quality"><i></i></div></div>
+    </div></div>
+    <div class="pnl"><div class="hd"><span class="d"></span>عن اللعبة</div><div class="bd">
+      <div class="info"><div>النسخة <b class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>10</i></b></div><div>الدول <b>175</b></div><div>الخريطة <b>حقيقية</b></div><div>اللعب <b>بدون إنترنت</b></div></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <div class="pnl"><div class="hd"><span class="d"></span>الحملة</div><div class="bd">
+      <div class="info" id="cinfo"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn gold" onclick="saveNow()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 14h8v7H8z"/></svg>حفظ الحملة الآن</button>
+        <button class="btn" onclick="replayTut()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 8h.01"/></svg>إعادة شرح البداية</button>
+        <button class="btn" id="fpsBtn" onclick="toggleFps()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-3"/></svg>عدّاد الإطارات: مقفول</button>
+        <button class="btn danger" onclick="askWipe()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>مسح الحملة</button>
+      </div>
+      <div id="wipebox" style="display:none;gap:8px;flex-direction:column">
+        <div style="font-size:11px;color:#ffb3a6;line-height:1.4">سيُمسح تقدّمك بالكامل وتعود إلى اختيار الدولة. لا يمكن الرجوع.</div>
+        <div style="display:flex;gap:8px"><button class="btn danger" onclick="wipe()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>تأكيد المسح</button><button class="btn" onclick="askWipe(false)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>إلغاء</button></div>
+      </div>
+    </div></div>
+
+  </div>
+</div>
+<div id="toast"></div>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b">paintFps();
+</script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217e"></script><script>
+var S=UI.load(), C=window.OCC_COUNTRIES, O=window.OCC;
+function paint(){
+  var st=UI.settings;
+  document.getElementById('sw-sound').classList.toggle('on',!!st.sound);
+  document.getElementById('sw-haptics').classList.toggle('on',!!st.haptics);
+  document.getElementById('sw-quality').classList.toggle('on',st.quality!=='low');
+  var box=document.getElementById('cinfo');
+  if(!S){ box.innerHTML='<div>لا توجد حملة محفوظة</div>'; return; }
+  O.ensureMeta(S);
+  var c=C[S.iso]||{name:'-'};
+  box.innerHTML='<div>الدولة <b>'+(c.name||'-')+'</b></div><div>دول تحت سيطرتك <b>'+UI.fmt(S.owned.length)+'</b></div>'+
+    '<div>السيطرة العالمية <b>'+UI.fmt(O.controlPct(S).toFixed(2))+'%</b></div><div>التحالف <b>'+((S.alliance.bloc && O.blocById(S.alliance.bloc))? O.blocById(S.alliance.bloc).name : 'لا شيء')+'</b></div>';
+}
+document.getElementById('sw-sound').onclick=function(){ UI.set('sound',!UI.settings.sound); paint(); try{ AUDIO.mute(!UI.settings.sound); }catch(e){} if(UI.settings.sound) UI.beep('gold'); UI.toast(UI.settings.sound?'الصوت مفعّل':'الصوت مكتوم'); };
+(function(){
+  var vm=document.getElementById('vol-music'), vs=document.getElementById('vol-sfx');
+  try{
+    vm.value=Math.round(AUDIO.cfg.music*100); vs.value=Math.round(AUDIO.cfg.sfx*100);
+    if(UI.settings.sound===false) AUDIO.mute(true);
+  }catch(e){}
+  vm.oninput=function(){ try{ AUDIO.setMusic(this.value/100); }catch(e){} };
+  vm.onchange=function(){ try{ AUDIO.sfx('gold'); }catch(e){} };
+  vs.oninput=function(){ try{ AUDIO.setSfx(this.value/100); }catch(e){} };
+  vs.onchange=function(){ try{ AUDIO.sfx('attack'); }catch(e){} };
+})();
+document.getElementById('sw-haptics').onclick=function(){ UI.set('haptics',!UI.settings.haptics); paint(); UI.buzz(20); UI.toast(UI.settings.haptics?'الاهتزاز مفعّل':'الاهتزاز مكتوم'); };
+document.getElementById('sw-quality').onclick=function(){ UI.set('quality',UI.settings.quality==='low'?'high':'low'); paint(); UI.toast(UI.settings.quality==='low'?'جودة أخف - سلاسة أعلى':'جودة عالية'); };
+function toggleFps(){
+  var on=LS.get('occ.fps')==='1';
+  LS.set('occ.fps', on?'0':'1');
+  paintFps(); UI.toast(on?'العدّاد اتقفل':'العدّاد اتفعّل — افتح الخريطة وهتلاقيه تحت الشمال');
+}
+function paintFps(){
+  var b=document.getElementById('fpsBtn'); if(!b) return;
+  b.textContent='عدّاد الإطارات: '+(LS.get('occ.fps')==='1'?'مفعّل':'مقفول');
+}
+function replayTut(){ LS.del('occ.tut'); LS.del('occ.tut2'); UI.toast('هيظهر الشرح لما تفتح الخريطة'); setTimeout(function(){ ST.go('world.html'); }, 600); }
+function saveNow(){ if(!S){ UI.toast('لا توجد حملة'); return; } UI.store(S); UI.toast('تم حفظ الحملة'); }
+function askWipe(on){ document.getElementById('wipebox').style.display=(on===false)?'none':'flex'; }
+function wipe(){ ST.del('occ.save'); S=null; paint(); askWipe(false); UI.toast('تم مسح الحملة'); setTimeout(function(){ ST.go('campaign.html'); },700); }
+paint();
+</script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>

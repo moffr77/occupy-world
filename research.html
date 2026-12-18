@@ -1,0 +1,132 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="emblem-alpha.png"><meta name="theme-color" content="#0a1f33"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="js/occ_num.js?v=20261218a"></script><script src="js/occ_audio.js?v=20261218b"></script><link rel="stylesheet" href="css/app.css?v=20261217b"><style>
+#chips{display:flex;gap:6px;margin-right:auto;align-items:center;flex:0 0 auto;flex-wrap:nowrap;overflow:visible}
+.chip>div:last-child{min-width:0}
+.chip .lb,.chip .vl{white-space:nowrap;display:block}
+.chip{display:flex;align-items:center;flex:0 0 104px;width:104px;box-sizing:border-box;gap:5px;padding:0 8px;height:34px;line-height:1;white-space:nowrap;border-radius:5px;background:linear-gradient(180deg,rgba(20,48,76,.9),rgba(9,24,38,.92));border:1px solid rgba(226,189,99,.3)}
+.chip .ic{width:15px;height:15px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.chip .lb{font-size:11px;color:#9db0c2;white-space:nowrap;line-height:1.1}
+.chip .vl{font-size:13px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.gold .ic{background-image:url(img/ui/r-gold.png)} .ur .ic{background-image:url(img/ui/r-ur.png)} .st .ic{background-image:url(img/ui/r-steel.png)} .oil .ic{background-image:url(img/ui/r-oil.png)}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow-y:auto;min-height:0;flex:1 1 auto;align-content:start;grid-auto-rows:max-content;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 16px),rgba(0,0,0,.2) 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 16px),rgba(0,0,0,.2) 100%)}
+#grid::-webkit-scrollbar{width:4px}#grid::-webkit-scrollbar-thumb{background:rgba(226,189,99,.4);border-radius:2px}
+.rc{position:relative;border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(16,42,66,.95),rgba(6,18,30,.97));border:1.2px solid rgba(226,189,99,.35);
+ box-shadow:0 8px 20px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -14px 26px rgba(0,0,0,.30)}
+.rc.max{border-color:rgba(226,189,99,.5)}
+.rc .top{display:flex;align-items:center;gap:8px}
+.rc .ico{width:34px;height:34px;flex:0 0 34px;border-radius:8px;display:grid;place-items:center;
+ background:linear-gradient(180deg,#1d4a70,#0a1e30);border:1px solid rgba(226,189,99,.45)}
+.rc h3{font-size:12.5px;font-weight:900;color:#f4e7c6;line-height:1.2}
+.rc .ef{font-size:11px;color:#9fb4c9;line-height:1.35}
+.dots{display:flex;gap:3px}
+.dots i{width:16px;height:5px;border-radius:2px;background:#123049;border:1px solid rgba(226,189,99,.28)}
+.dots i.on{background:linear-gradient(180deg,#f6e3a6,#c39433);border-color:#f6e3a6}
+.rc .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;border-top:1px solid rgba(255,255,255,.06);padding-top:6px}
+.rc .cost{font-size:11px;color:#a9bccd;line-height:1.3}
+#labpnl>.bd{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#sum{display:flex;gap:7px;flex-wrap:wrap}
+#sum div{font-size:11px;color:#cfe0ee;background:rgba(240,216,148,.08);border:1px solid rgba(240,216,148,.25);border-radius:5px;padding:4px 9px}
+#sum b{color:#f0d894}
+
+/* شاشات قصيرة (موبايل بالعرض): نضغط الكروت عشان صفحتين يظهروا كاملين بدون قص */
+@media (max-width:900px){#chips{gap:3px}.chip{padding:2px 4px;gap:3px}.chip .ic{width:12px;height:12px}#chips .chip .lb{font-size:11px}#chips .chip .vl{font-size:13px}#bar h1{font-size:13px}#bar .nb{padding:0 10px;font-size:11px}}
+@media (max-height:420px){
+  #grid{gap:4px}
+  #sum{gap:5px}#sum div{font-size:11px;padding:3px 7px}
+  #labnote{font-size:11px}
+  .rc{padding:5px 9px;gap:4px}
+  .rc .ico{width:26px;height:26px;flex:0 0 26px}
+  .rc h3{font-size:12px}
+  .rc .ef{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rc .foot{padding-top:4px}
+  .rc .btn{height:40px;font-size:11px}
+  .ac{padding:6px 9px;gap:4px}
+  .ac h3{font-size:11px}
+  .ac .cnt{font-size:11px}
+  .ac .foot .btn{height:40px;font-size:11px}
+  .bc{height:104px;min-height:104px}
+  .bc .art{flex:0 0 42px;height:42px}
+  .bc .art img{height:40px}
+  .bc .ef{display:none}
+  .bc .nm{font-size:11px}
+  .bc .row .btn{height:40px;font-size:11px}
+}
+/* visible gold scrollbars so a clipped list reads as scrollable */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:4px}
+::-webkit-scrollbar-thumb{background:rgba(226,189,99,.5);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(226,189,99,.75)}
+html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,.06)}
+
+/* ===== لمس الموبايل: منطقة ضغط 44×44 من غير ما الشكل أو التخطيط يتغيّر ===== */
+.chip,.nb,.ib,.tb,.bt,.tab,.ph,.ab,.px,.sb,.rb{position:relative}
+.chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
+</style></head><body>
+<div id="bg"></div><div id="veil"></div>
+<div id="bar"><div class="nb" onclick="ST.go(ST.get('occ.save')?'world.html':'index.html')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>رجوع</div><h1>الأبحاث</h1>
+ <div id="chips"><div class="chip gold"><div class="ic"></div><div><div class="lb">الذهب</div><div class="vl" id="r-gold">0</div></div></div>
+ <div class="chip ur"><div class="ic"></div><div><div class="lb">اليورانيوم</div><div class="vl" id="r-ur">0</div></div></div>
+ <div class="chip st"><div class="ic"></div><div><div class="lb">الحديد</div><div class="vl" id="r-steel">0</div></div></div><div class="chip oil"><div class="ic"></div><div><div class="lb">النفط</div><div class="vl" id="r-oil">0</div></div></div></div>
+</div>
+<div class="wrap">
+  <div class="col">
+    <div class="pnl" id="labpnl"><div class="hd"><span class="d"></span>المختبرات</div><div class="bd">
+      <div id="sum"></div>
+      <div style="font-size:11px;color:#7d93a7;line-height:1.4" id="labnote"></div>
+    </div></div>
+    <div id="grid"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217e"></script><script>
+function aD(x){ return window.NUM? NUM.d(x) : String(x); }
+var S=UI.load(); if(!S){ location.href='campaign.html'; }
+var O=window.OCC, C=window.OCC_COUNTRIES; O.ensureMeta(S);
+var IC={
+ nuc:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.5"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4" /><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)"/></svg>',
+ space:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.5" stroke-linecap="round"><path d="M5 8l7-3 7 3-7 3z"/><path d="M5 8v8l7 3 7-3V8"/><path d="M12 11v8"/></svg>',
+ cyber:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.5" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/></svg>',
+ adv:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M18 18l3 3M6 18l-3 3"/></svg>',
+ intel:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'
+};
+function cost(c){ var s=''; for(var k in c){ s+=(k==='gold'?'ذهب ':k==='uranium'?'يورانيوم ':k==='steel'?'حديد ':k+' ')+UI.num(c[k],'exact')+' '; } return s; }
+function paintRes(){
+  /* الشريط العلوي: رصيد حي بمكان ثابت -> مختصر بمسمى واضح (قاعدة الأرقام) */
+  document.getElementById('r-gold').textContent=UI.num(S.res.gold,'compact');
+  document.getElementById('r-ur').textContent=UI.num(S.res.uranium,'compact');
+  document.getElementById('r-steel').textContent=UI.num(S.res.steel,'compact');
+  document.getElementById('r-oil').textContent=UI.num(S.res.oil,'compact');
+}
+function render(){
+  paintRes();
+  var lab=O.bldLevel(S,'lab');
+  document.getElementById('labnote').textContent = lab>0
+    ? 'مختبرات البحث المستوى '+aD(lab)+' — كل مستوى يرفع إنتاج اليورانيوم.'
+    : 'لازم تبني «مختبرات البحث» في القاعدة الأول قبل أي بحث.';
+  var sum='<div>قوة الهجوم <b>'+UI.fmt(O.atkPower(S))+'</b></div><div>قوة الدفاع <b>'+UI.fmt(O.defPower(S))+'</b></div>';
+  var pr=O.prodPerSec(S); sum+='<div>إنتاج الذهب <b>'+UI.fmt(pr.gold.toFixed(1))+'/ث</b></div>';
+  sum+='<div>مسارات مكتملة <b>'+UI.fmt(O.RND.filter(function(r){return O.rndLevel(S,r.id)>=O.RND_MAX;}).length)+'/'+UI.fmt(O.RND.length)+'</b></div>';
+  document.getElementById('sum').innerHTML=sum;
+  var h='';
+  O.RND.forEach(function(r){
+    var lv=O.rndLevel(S,r.id), max=lv>=O.RND_MAX, c=O.rndCost(S,r.id), can=!max && lab>0 && O.canPay(S,c);
+    var dots=''; for(var i=0;i<O.RND_MAX;i++) dots+='<i class="'+(i<lv?'on':'')+'"></i>';
+    h+='<div class="rc'+(max?' max':'')+'"><div class="top"><div class="ico">'+IC[r.id]+'</div>'+
+       '<div style="flex:1"><h3>'+r.name+'</h3><div class="ef">'+r.eff+'</div></div></div>'+
+       '<div class="dots">'+dots+'</div>'+
+       '<div class="foot"><div class="cost">'+(max?'مكتمل حتى الحد الأقصى':cost(c))+'</div>'+
+       '<button class="btn" '+(can?'':'disabled')+' onclick="doR(\''+r.id+'\')">'+(max?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>مكتمل':'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>ابحث')+'</button></div></div>';
+  });
+  document.getElementById('grid').innerHTML=h;
+}
+function doR(id){
+  var r=O.reduce(S,{type:'RESEARCH',id:id},Date.now()); S=r.state;
+  if(r.ev.ok){ UI.beep('gold'); UI.buzz(18); } else { UI.beep('bad'); }
+  UI.toast(r.ev.msg); UI.store(S); render();
+}
+setInterval(function(){ if(!S) return; O.tick(S,Date.now()); paintRes(); },1000);
+setInterval(function(){ if(!S) return; UI.store(S); },5000);
+if(S) render();
+</script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>

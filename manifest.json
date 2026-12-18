@@ -1,0 +1,19 @@
+{
+ "name": "احتل العالم",
+ "short_name": "احتل العالم",
+ "start_url": "./index.html",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#04090f",
+ "theme_color": "#0a1f33",
+ "lang": "ar",
+ "dir": "rtl",
+ "icons": [
+  {
+   "src": "emblem-alpha.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

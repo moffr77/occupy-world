@@ -1,0 +1,460 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="emblem-alpha.png"><meta name="theme-color" content="#0a1f33">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="js/occ_num.js?v=20261218a"></script><script src="js/occ_audio.js?v=20261218b"></script>
+<title>المعركة — احتل العالم</title>
+<link rel="stylesheet" href="css/app.css?v=20261217b">
+<style>
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#05090f;color:#eaf1f8;
+ font-family:'NotoAr',system-ui,sans-serif;user-select:none;display:flex;flex-direction:column}
+#bg{position:absolute;inset:0;background:url(img/banners/battle.jpg) center 38%/cover no-repeat;filter:brightness(.92) saturate(1.06)}
+#sky{position:absolute;inset:0;background:
+ radial-gradient(120% 90% at 50% 6%,rgba(255,176,96,.22),rgba(255,90,40,.04) 40%,rgba(3,7,12,.30) 82%),
+ linear-gradient(180deg,rgba(10,20,34,.10),rgba(4,10,16,.30) 52%,rgba(6,13,21,.56))}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.40;
+ background:radial-gradient(70% 80% at 50% 50%,rgba(0,0,0,0) 46%,rgba(2,6,10,.6) 100%)}
+#top{position:relative;flex:0 0 auto;height:auto;min-height:38px;padding:4px 10px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:14px;
+ background:linear-gradient(180deg,rgba(6,18,30,.95),rgba(6,18,30,0))}
+#top .ttl{font-size:22px;font-weight:900;color:#f4e3b4;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#top .sub{font-size:11px;color:#9fb4c8}
+#phases{position:relative;flex:0 0 auto;display:flex;gap:8px;justify-content:center;padding:2px 10px 6px;flex-wrap:wrap}
+#phases .ph{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;color:#8ea3b8;
+ background:rgba(8,22,36,.85);border:1px solid rgba(226,189,99,.28)}
+#phases .ph.on{color:#f0d894;background:linear-gradient(180deg,#16344f,#0b1f31);border-color:#f0d894;box-shadow:0 0 0 1px rgba(240,216,148,.45) inset}
+#phases .ph.done{color:#f6e3b6;border-color:rgba(226,189,99,.55)}
+#arena{position:relative;flex:1.15 1 0;display:flex;align-items:stretch;gap:8px;padding:2px 12px;min-height:0;overflow:hidden}
+.side{position:static;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;justify-content:center;overflow:hidden}
+.side .hd{display:flex;align-items:center;gap:8px;justify-content:flex-start;background:linear-gradient(180deg,rgba(6,18,30,.80),rgba(6,18,30,.42));border:1px solid rgba(226,189,99,.22);border-radius:9px;padding:5px 8px}
+#atkSide .hd .nm,#defSide .hd .nm{font-size:16px;font-weight:800;color:#f4e7c6}
+.side .hd .st{font-size:9px;color:#9db2c6;white-space:nowrap}
+#atkSide img.fl,#defSide img.fl{width:56px;height:38px;border-radius:3px;object-fit:cover;border:1px solid rgba(226,189,99,.5)}
+#atkSide .pw,#defSide .pw{height:18px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.pw i{display:block;height:100%;width:0;transition:width .55s cubic-bezier(.3,.9,.3,1)}
+#atkSide .pw i{background:linear-gradient(90deg,#e2bd63,#f6e3a6)}
+#defSide .pw i{background:linear-gradient(90deg,#4b5f70,#8496a4)}
+.pwn{display:flex;justify-content:space-between;font-size:10px;color:#c3d3e2;background:rgba(6,18,30,.62);border-radius:6px;padding:2px 7px}
+.pwn b{color:#f0d894}
+.units{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden;flex:1 1 auto;justify-content:space-evenly;margin-top:6px}
+.ur{display:flex;align-items:center;gap:7px;padding:12px 10px;border-radius:9px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(13,36,58,.92),rgba(6,18,30,.94));border:1px solid rgba(226,189,99,.28)}
+.ur img{width:32px;height:32px;object-fit:contain;flex:0 0 auto}
+#atkUnits .n,#defUnits .n{font-size:11px;line-height:1.15;color:#cfdcea;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+#atkUnits .c,#defUnits .c{font-size:14px;font-weight:800;color:#f0d894;min-width:34px;text-align:left;flex:0 0 auto;white-space:nowrap}
+.ur .c s{font-size:8.5px;font-weight:700;color:#ffb3a3;text-decoration:none;margin-right:3px}
+.ur.hit{animation:hit .45s}
+@keyframes hit{0%{background:rgba(255,90,60,.55);transform:translateX(-4px)}100%{background:rgba(13,36,58,.92);transform:none}}
+#clash{display:none;position:absolute;top:150px;bottom:170px;left:50%;width:3px;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(240,216,148,0),rgba(240,216,148,.75),rgba(240,216,148,0));opacity:.5}
+#clash.on,#vs.on{animation:flash .5s}
+@keyframes flash{0%{opacity:1;box-shadow:0 0 34px 12px rgba(255,150,80,.75)}100%{opacity:.5;box-shadow:none}}
+#vs{position:relative;flex:0 0 auto;align-self:center;width:52px;height:52px;border-radius:50%;
+ display:grid;place-items:center;background:radial-gradient(circle,rgba(20,44,68,.98),rgba(6,18,30,.95));
+ border:2px solid rgba(226,189,99,.65);box-shadow:0 0 26px rgba(240,216,148,.25)}
+#vs span{font-size:15px;font-weight:900;color:#f0d894;letter-spacing:1px}
+#log{position:relative;flex:0 0 auto;display:flex;flex-direction:column;gap:5px;justify-content:flex-end;padding:3px 12px 6px}
+#startbar{position:fixed;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(6,18,30,0),rgba(4,10,16,.92) 40%);z-index:8}
+#startbar button{height:44px;min-width:240px;padding:0 22px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:14px;font-weight:900;color:#12210f;cursor:pointer;background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);border:1.5px solid #f6e3a6;box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4)}
+#startbar button[disabled]{opacity:.55;cursor:default}
+body.fighting #startbar,body.done #startbar{display:none}
+#log .lg{flex:0 0 auto;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;padding:5px 9px;border-radius:8px;font-size:10px;line-height:1.3;
+ background:rgba(6,18,30,.86);border:1px solid rgba(226,189,99,.25);color:#9db2c6;opacity:.45;transition:opacity .3s}
+#log .lg.on{opacity:1;border-color:rgba(226,189,99,.6);color:#e6eef7}
+#log .lg b{color:#f0d894}
+#log .lg.best{border-color:rgba(240,216,148,.75);background:linear-gradient(180deg,rgba(22,52,79,.95),rgba(9,26,40,.97))}
+#log .lg{overflow:hidden}
+#log .bst{background:transparent!important;color:#f6e3a6!important;border:1px solid rgba(240,216,148,.8);border-radius:5px;
+ padding:0 5px!important;font-size:10px!important;line-height:1.3!important;vertical-align:middle;display:inline-block;margin:0 0 0 5px}
+#log .lg.weak{opacity:.5}
+#log .lg.skip{border-color:rgba(255,255,255,.10)!important;background:rgba(255,255,255,.02)!important;padding:3px 9px!important;opacity:.6}
+#log .lg.skip .lt{font-size:10px!important}
+#log .lcap{font-size:10px;color:#9fb2c6;margin:2px 0 5px;font-weight:700}
+#log .lg.weak.on{opacity:.8}
+#log .bst{font-style:normal;font-size:11px;font-weight:800;color:#1c1505;background:linear-gradient(180deg,#f6e3a6,#e2bd63);border-radius:5px;padding:0 6px;margin-right:6px}
+#log .lt{font-size:10.5px;font-weight:800;color:#f0d894;margin:0;flex:0 0 auto}
+#log .ln{font-size:10.5px;font-weight:800;color:#eef5fc;line-height:1.15;flex:1 1 auto;text-align:center;white-space:nowrap}
+#log .lc{font-size:8.5px;color:#a9bccd;line-height:1.25;margin:0;flex:0 0 auto;white-space:nowrap}
+.units.two{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;align-content:space-evenly}
+.units.two .ur{padding:5px 8px;gap:6px}
+.units.two .ur img{width:22px;height:22px}
+.units.two .ur .n{font-size:10px}
+.units.two .ur .c{font-size:12px;min-width:28px}
+@media (max-height:520px){
+  #arena{max-width:764px;margin:0 auto;width:100%}
+  #log{max-width:764px;margin:0 auto;width:100%;margin-bottom:52px}
+  #top{min-height:28px;padding:2px 8px;gap:8px}
+  #top .ttl{font-size:15px}
+  #top .sub{font-size:11px}
+  #phases{padding:0 8px 4px;gap:6px}
+  #phases .ph{padding:0 12px;height:40px;display:inline-flex;align-items:center;border-radius:12px;font-size:11px;font-weight:700;color:#8ea3b8;
+   background:rgba(8,22,36,.85);border:1px solid rgba(226,189,99,.28);cursor:pointer}
+  #phases .ph.on{color:#f0d894;background:linear-gradient(180deg,#16344f,#0b1f31);border-color:#f0d894;box-shadow:0 0 0 1px rgba(240,216,148,.45) inset}
+  #phases .ph.done{color:#f6e3b6;border-color:rgba(226,189,99,.55)}
+  #arena{padding:0 8px 6px;gap:6px}
+  .side{gap:4px}
+  .side .hd{gap:6px;padding:3px 7px}
+  .side .hd .nm{font-size:12px}
+  .side .hd .st{font-size:11px;color:#a9bccd}
+  #atkSide img.fl,#defSide img.fl{width:32px;height:21px}
+  .pw{height:10px}
+  .pwn{font-size:11px;padding:2px 7px}
+  .units{gap:3px;margin-top:4px}
+  .ur{padding:2px 6px;gap:6px;border-radius:5px}
+  .units .ur .n{font-size:11px;line-height:1.15}
+  .units .ur .c{font-size:16px;font-weight:900;min-width:40px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+  .units .ur .c s{font-size:11px}
+  .ur img{width:26px;height:26px}
+  #vs{width:34px;height:34px}
+  #vs span{font-size:11px}
+  #log{flex-direction:row;gap:6px;padding:2px 8px 2px;align-items:stretch;margin-bottom:44px}
+  #startbar{height:44px}
+  #startbar button{height:38px;font-size:13px;min-width:220px}
+  #log .lg{flex:1 1 0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:2px 7px;border-radius:6px}
+  #log .lt{font-size:11px;font-weight:800;color:#f0d894;text-align:center;line-height:1.2;margin:0}
+  #log .lr{display:flex;justify-content:space-between;gap:5px;font-size:11px;line-height:1.2;color:#a9bccd}
+  #log .lr b{color:#eaf1f8;font-weight:800;font-variant-numeric:tabular-nums}
+  #log .lr b.bad{color:#ffb3a3}
+  #log .lr em{font-style:normal;font-size:11px;color:#9db2c6}
+#log .lr.pairs{justify-content:space-between;gap:10px}
+#log .lr .p{display:inline;white-space:nowrap;font-weight:800}
+#log .lr .p.los{color:#ffb3a3}
+#log .lr .p.los b{color:#ff9a8a}
+#log .lr .p.gain{color:#9db2c6}
+#log .lr .p.gain b{color:#e6eef7}
+}
+#res{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,11,.72);z-index:9}
+#res.on{display:flex}
+#res .box{width:560px;border-radius:12px;padding:20px 24px;text-align:center;
+ background:linear-gradient(180deg,rgba(14,38,60,.98),rgba(5,16,26,.99));border:2px solid rgba(226,189,99,.7);
+ box-shadow:0 20px 60px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)}
+#res .t{font-size:26px;font-weight:900;margin-bottom:6px}
+#res .t.win{color:#f0d894}#res .t.lose{color:#ff9a8a}
+#res .m{font-size:12px;color:#b8c9da;line-height:1.6;margin-bottom:12px}
+#res .sp{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+#res .sp span{font-size:11px;padding:5px 11px;border-radius:6px;background:rgba(226,189,99,.1);
+ border:1px solid rgba(226,189,99,.35);color:#f0d894}
+#res button{height:42px;padding:0 22px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+ display:inline-flex;align-items:center;gap:7px;color:#12210f;background:linear-gradient(180deg,#f0d894,#c39433);border:1px solid #f0d894}
+#res button.gh{background:linear-gradient(180deg,#17395a,#0b2136);color:#f2e6c8;border-color:rgba(226,189,99,.5)}
+
+/* ---- عمق 2.5D خفيف: ظل ولمعة على الصفوف واللوحات وشريط الأوامر + فينييت على الخلفية ---- */
+#bg:after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(75% 85% at 50% 42%,rgba(0,0,0,0) 42%,rgba(2,6,12,.55) 100%)}
+.ur{box-shadow:0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -12px 20px rgba(0,0,0,.3)}
+.ur img{filter:drop-shadow(0 3px 4px rgba(0,0,0,.8))}
+.side .hd{box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+#atkSide img.fl,#defSide img.fl{box-shadow:0 3px 10px rgba(0,0,0,.6)}
+.pw{box-shadow:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.10)}
+.pwn{box-shadow:0 3px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+#vs{box-shadow:0 0 26px rgba(240,216,148,.28),0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+#log .lg{box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+#log .lg.on{box-shadow:0 0 0 1px rgba(226,189,99,.35),0 6px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+#log .lg:active{transform:translateY(1px)}
+#phases .ph{box-shadow:0 3px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+#top .ttl{text-shadow:0 2px 8px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
+
+/* ===== بالطول (موبايل رأسًا): الجنبين فوق بعض، كل الأرقام جوه الشاشة ===== */
+@media (orientation:portrait) and (min-height:521px){
+ #top{min-height:0;padding:3px 8px;flex-wrap:wrap;gap:5px;justify-content:center}
+ #top .ttl{font-size:17px}
+ #top .sub{font-size:10px;white-space:normal;text-align:center;line-height:1.35}
+ #phases{padding:2px 8px 5px;gap:6px}
+ #phases .ph{padding:4px 10px;font-size:11px}
+ #arena{flex-direction:column;gap:5px;padding:0 8px;overflow:hidden}
+ .side{gap:4px;justify-content:flex-start;overflow:hidden}
+ .side .hd{padding:4px 7px;gap:6px}
+ #atkSide .hd .nm,#defSide .hd .nm{font-size:13px}
+ .side .hd .st{font-size:10px;white-space:normal;line-height:1.3}
+ #atkSide img.fl,#defSide img.fl{width:34px;height:23px}
+ .pw{height:10px}
+ .pwn{font-size:10.5px;padding:2px 7px}
+ .units{gap:4px;margin-top:3px;justify-content:flex-start;overflow:hidden}
+ .units.two{grid-template-columns:1fr 1fr;gap:4px 6px}
+ .ur{padding:4px 7px;gap:6px;border-radius:7px}
+ .ur img,.units.two .ur img{width:26px;height:26px}
+ #atkUnits .n,#defUnits .n,.units.two .ur .n{font-size:11px;line-height:1.2}
+ #atkUnits .c,#defUnits .c,.units.two .ur .c{font-size:15px;font-weight:900;min-width:34px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+ #vs{width:32px;height:32px;margin:0 auto;flex:0 0 auto}
+ #vs span{font-size:11px}
+ #log{display:grid!important;grid-template-columns:1fr!important;grid-auto-rows:1fr!important;gap:4px!important;padding:2px 8px 56px!important;overflow:visible!important}
+ #log .lg{flex:0 0 auto!important;flex-direction:column;align-items:stretch;gap:0;padding:3px 7px;border-radius:7px;opacity:.8;min-width:0}
+ #log .lt{font-size:11px;text-align:center;line-height:1.25}
+ #log .lr{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.35;color:#a9bccd}
+ #log .lr b{color:#eaf1f8;font-weight:800;font-variant-numeric:tabular-nums}
+ #log .lr b.bad{color:#ffb3a3}
+ #log .lr em{font-style:normal;font-size:10.5px;color:#9db2c6}
+ #log .lr.pairs{gap:10px}
+ #log .lr .p{display:inline;white-space:nowrap;font-weight:800}
+ #log .lr .p.los{color:#ffb3a3}#log .lr .p.los b{color:#ff9a8a}
+ #log .lr .p.gain{color:#9db2c6}#log .lr .p.gain b{color:#e6eef7}
+ #startbar{height:50px}
+ #startbar button{height:40px;min-width:200px;font-size:13px}
+ #res .box{width:auto;max-width:320px;padding:14px 14px}
+ #res .t{font-size:19px}
+ #res .m{font-size:11px}
+}
+
+/* أرقام صفوف الوحدات: أكبر وأثقل عشان «5» ماتتلبسش على صفر */
+#atkUnits .ur .c,#defUnits .ur .c{font-size:16px!important;font-weight:900!important;min-width:42px!important;
+ letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center!important}
+@media (orientation:portrait) and (min-height:521px){
+ #atkUnits .ur .c,#defUnits .ur .c{font-size:15px!important;min-width:34px!important}
+}
+
+/* ===== لمس الموبايل: منطقة ضغط 44×44 من غير ما الشكل أو التخطيط يتغيّر ===== */
+.chip,.nb,.ib,.tb,.bt,.tab,.ph,.ab,.px,.sb,.rb{position:relative}
+.chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
+
+/* ===== أحجام اللمس الحقيقية 44×44 (قرار main 18/12) ===== */
+#top{height:auto!important;min-height:56px!important;padding-top:2px!important;padding-bottom:2px!important}
+#top .chip,#res .chip{height:44px!important;min-height:44px!important}
+#top .nb,#res .nb{height:44px!important;min-height:44px!important}
+#icons .ib,.ib{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#bottom .tb{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#bottom .bt,#bottom .tab{min-height:46px!important}
+@media (max-width:560px){
+  #top{min-height:0!important}
+  #top .chip,#res .chip{height:42px!important;min-height:42px!important}
+  #icons .ib,.ib{width:44px!important;height:44px!important}
+}
+
+/* ===== أحجام لمس حقيقية 44×44 — الجولة 6 ===== */
+#res .chip{height:44px!important;min-height:44px!important}
+.rb2{height:44px!important;min-height:44px!important}
+#objchip{height:44px!important;min-height:44px!important}
+#railL .rl,#railR .rl{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#zoomctl .zb{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#hudbox{overflow:visible!important}
+@media (max-height:420px){
+  #res .chip{height:44px!important}
+  #railL .rl,#railR .rl{width:44px!important;height:44px!important}
+}
+
+/* ===== ساحة المعركة بطبقات: أرض + وحدات واقفة + تأثيرات (جولة الفن) ===== */
+#atkUnits,#defUnits{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px 5px;align-content:end;justify-items:center;
+ padding:6px 5px 8px!important;position:relative;border-radius:10px;overflow:hidden;margin-top:5px!important;
+ background:
+  radial-gradient(120% 60% at 50% 108%,rgba(126,88,42,.55),rgba(0,0,0,0) 70%),
+  linear-gradient(180deg,rgba(8,24,40,.28) 0%,rgba(10,28,44,.10) 40%,rgba(96,70,34,.28) 72%,rgba(46,30,14,.55) 100%);
+ box-shadow:inset 0 -12px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+#defUnits{background:
+  radial-gradient(120% 60% at 50% 108%,rgba(120,52,40,.50),rgba(0,0,0,0) 70%),
+  linear-gradient(180deg,rgba(30,16,18,.30) 0%,rgba(24,14,16,.12) 40%,rgba(96,52,34,.26) 72%,rgba(46,20,14,.58) 100%)}
+.us{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;width:100%}
+.us img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,.85)) drop-shadow(0 0 1px rgba(0,0,0,.9))}
+.us:before{content:"";position:absolute;bottom:19px;left:50%;transform:translateX(-50%);width:38px;height:9px;border-radius:50%;
+ background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.65),rgba(0,0,0,0));z-index:0}
+.us img{position:relative;z-index:1}
+.us .c{font-size:13px!important;font-weight:900!important;color:#f0d894;background:rgba(4,12,20,.85);
+ border:1px solid rgba(226,189,99,.42);border-radius:6px;padding:0 5px;line-height:1.35;min-width:0!important;
+ text-align:center!important;letter-spacing:.4px;font-variant-numeric:tabular-nums;z-index:2}
+#defUnits .us .c{color:#ffd6c8;border-color:rgba(220,140,120,.45)}
+.us .cr{display:flex;align-items:center;gap:3px;min-width:0;max-width:100%}
+.us .cn{font-size:8.5px;color:#c3d3e2;white-space:nowrap;line-height:1.2}
+.us .nl{display:none}
+.us.hit img{animation:recoil .45s}
+@keyframes recoil{0%{transform:translateY(-5px) scale(1.07);filter:drop-shadow(0 0 12px rgba(255,150,70,.95))}100%{transform:none}}
+.us.hit:after{content:"";position:absolute;left:50%;top:2px;width:36px;height:36px;transform:translate(-50%,0);border-radius:50%;z-index:3;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,225,160,.95),rgba(255,110,40,.5) 45%,rgba(255,80,20,0) 72%);animation:burst .45s ease-out}
+@keyframes burst{0%{opacity:.95;transform:translate(-50%,0) scale(.35)}100%{opacity:0;transform:translate(-50%,0) scale(1.45)}}
+@media (max-height:520px){
+  #top{gap:10px;min-height:34px!important}
+  #top .ttl{font-size:19px}
+  #top .sub{font-size:12px;line-height:1.35;max-width:62%;text-align:right;color:#b9cadb}
+  .pw{height:15px}
+  .side .hd .st{display:none}
+  .side .hd{padding:2px 7px}
+  #atkUnits,#defUnits{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:auto!important;gap:0 4px!important;
+   padding:1px 3px 2px!important;margin-top:1px!important;align-content:center!important}
+  .us img{width:20px;height:20px}
+  .us:before{bottom:12px;width:16px;height:5px}
+  .us .c{font-size:10px!important;padding:0 3px;line-height:1.15}
+  .us .cn{display:inline!important;font-size:8.5px!important;color:#cfe0ee!important}
+  .us.hit:after{width:20px;height:20px;top:0}
+  .side{gap:3px!important}
+  .side .hd{padding:1px 6px!important;gap:5px!important}
+  #atkSide img.fl,#defSide img.fl{width:26px;height:17px}
+  .side .hd .nm{font-size:12px}
+}
+@media (orientation:portrait) and (min-height:521px){
+  #atkUnits,#defUnits{grid-template-columns:repeat(4,1fr)!important;gap:2px 3px!important;padding:2px 3px 4px!important;align-content:center!important}
+  .us img{width:26px;height:26px}
+  .us:before{bottom:16px;width:22px;height:6px}
+  .us .c{font-size:12px!important;padding:0 4px;line-height:1.25}
+  .us .cn{font-size:9px}
+  .us.hit:after{width:24px;height:24px;top:0}
+}
+</style></head><body>
+<div id="bg"></div><div id="sky"></div><div id="grain"></div>
+<div id="top"><div class="ttl" id="ttl">المعركة</div><div class="sub" id="sub"></div></div>
+<div id="phases"></div>
+<div id="arena"><div class="side" id="atkSide"><div class="hd"><div><div class="nm">قواتك</div><div class="st" id="atkSt">—</div></div><img class="fl" id="atkFl"></div>
+ <div class="pw"><i id="atkBar"></i></div><div class="pwn"><span>قوة الهجوم</span><b id="atkPw">0</b></div><div class="units" id="atkUnits"></div></div>
+<div id="vs"><span>ضد</span></div><div class="side" id="defSide"><div class="hd"><img class="fl" id="defFl"><div style="text-align:left"><div class="nm" id="defNm">الخصم</div><div class="st" id="defSt">—</div></div></div>
+ <div class="pw"><i id="defBar"></i></div><div class="pwn"><b id="defPw">0</b><span>قوة الدفاع</span></div><div class="units" id="defUnits"></div></div></div>
+<div id="log"></div>
+<div id="startbar"><button id="startBtn" onclick="startFight()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#12210f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z"/></svg>شوف المعركة</button></div>
+<div id="res"><div class="box"><div class="t" id="rT">—</div><div class="m" id="rM"></div><div class="sp" id="rS"></div>
+ <div><button onclick="leave()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#12210f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> العودة للخريطة</button></div></div></div>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217e"></script>
+<script>
+var O=window.OCC, C=window.OCC_COUNTRIES;
+var S=UI.load();
+var B=null; try{ B=JSON.parse(LS.get('occ.battle')||'null'); }catch(e){}
+if(!B){ try{ var _s=JSON.parse(ST.get('occ.save')||'null'); if(_s&&window.OCC&&OCC.migrate){ OCC.migrate(_s); ST.set('occ.save',JSON.stringify(_s)); } if(_s&&_s._b) B=JSON.parse(_s._b); }catch(e2){} }
+function ar(n){ return window.NUM? NUM.n(n) : String(n); }
+function aD(x){ return window.NUM? NUM.d(x) : String(x); }
+function fmt(n){ return window.NUM? NUM.k(n) : String(n); }
+function full(n){ return window.NUM? NUM.n(n) : String(n); }
+function leave(){ try{ LS.del('occ.battle'); }catch(e){}
+  try{ var _s=JSON.parse(ST.get('occ.save')||'null'); if(_s&&_s._b){ delete _s._b; ST.set('occ.save',JSON.stringify(_s)); } }catch(e2){}
+  ST.go('world.html'); }
+if(!B || !B.iso){ ST.go('world.html'); }
+else (function(){
+  var iso=B.iso, c=C[iso], ev=B.ev;
+  var nm=document.getElementById('defNm'); nm.textContent=c.name;
+  document.getElementById('ttl').textContent='معركة '+c.name;
+  document.getElementById('sub').textContent='هجومك '+aD(Math.round(ev.atk||0))+' قوة · جيشك '+ar(ev.total0||0)+' وحدة — حاميتهم '+aD(Math.round(ev.def||0))+' قوة دفاع (تقديري)';
+  document.getElementById('atkFl').src='img/flags/'+(S?S.iso:'EGY')+'.svg';
+  document.getElementById('defFl').src='img/flags/'+iso+'.svg';
+  var A0=ev.army0||(S&&S.army)||{}, LOSS=ev.losses||{};
+  var T0=ev.total0; if(T0==null){ T0=0; for(var q0 in A0) T0+=A0[q0]||0; }
+  var dU=ev.defUnits||[], dTot=0; for(var q1=0;q1<dU.length;q1++) dTot+=dU[q1].n;
+  document.getElementById('defSt').textContent='قوة دفاع الحامية '+ar(ev.def)+' · وحداتها '+ar(dTot)+' · يعني '+(Math.round(100*ev.def/Math.max(1,ev.atk)))+'% من قوتك';
+  document.getElementById('atkSt').textContent='وحداتك في المعركة '+ar(T0);
+  var names={}, icons={};
+  for(var ui=0;ui<O.UNITS.length;ui++){ var un=O.UNITS[ui]; names[un.id]=un.name; icons[un.id]='img/br/'+un.id+'.png'; }
+  var au='', du='', kinds=0;
+  for(var ui2=0;ui2<O.UNITS.length;ui2++){ var k=O.UNITS[ui2].id, n=A0[k]||0; if(!n) continue; kinds++;
+    au+='<div class="us" data-k="'+k+'" title="'+names[k]+'"><img src="'+icons[k]+'"><span class="cr"><span class="cn">'+names[k]+'</span><span class="c">'+fmt(n)+'</span></span></div>'; }
+  var ua=document.getElementById('atkUnits');
+  ua.className='units'+(kinds>4?' two':'');
+  ua.innerHTML=au;
+  var dsplit=(O.defUnits?O.defUnits(iso,ev.def):[]);
+  if(!dsplit.length) dsplit=[{k:'air',n:Math.round(ev.def*0.34/11)},{k:'armor',n:Math.round(ev.def*0.36/7)},{k:'inf',n:Math.round(ev.def*0.30/3)}];
+  for(var j=0;j<dsplit.length;j++) if(dsplit[j].n>0)
+    du+='<div class="us" data-d="'+dsplit[j].k+'" title="'+names[dsplit[j].k]+'"><img src="'+icons[dsplit[j].k]+'"><span class="cr"><span class="cn">'+names[dsplit[j].k]+'</span><span class="c">'+fmt(dsplit[j].n)+'</span></span></div>';
+  document.getElementById('defUnits').innerHTML=du||'<div class="us"><span class="cr"><span class="cn">حامية ثابتة</span><span class="c">'+fmt(ev.def)+'</span></span></div>';
+  var rounds=ev.rounds||[];
+  function skipped(r){
+    for(var kk in A0){ if(kk===r.k||(r.k==='inf'&&['inf','aa','art','apc','sub'].indexOf(kk)>=0)) { if((A0[kk]||0)>0) return false; } }
+    return true;
+  }
+  var bestI=0, bestScore=-1e9;
+  /* قرار main 18/12: الجولة اللي اتخطت مش «الأفضل» — ومش بتاخد أكبر بلوك على الشاشة */
+  for(var bi=0;bi<rounds.length;bi++){ var rr=rounds[bi]; if(skipped(rr)) continue; var sc=(rr.dl||0)-(rr.al||0); if(sc>bestScore){bestScore=sc;bestI=bi;} }
+  var ph='', lg='';
+  for(var i=0;i<rounds.length;i++){
+    var r0=rounds[i];
+    /* قرار main 18/12: شلنا شريط الجولات اللي فوق — كان بيكرّر نفس الجولات اللي تحت كعنصر تحكّم تاني */
+    var _sk=skipped(r0);
+    lg+='<div class="lg'+(_sk?' skip':(i===bestI?' best':' weak'))+'" data-i="'+i+'">'+
+      '<div class="lt">'+r0.t+((! _sk && i===bestI)?' <em class="bst">الأفضل</em>':'')+'</div>'+
+      (skipped(r0)
+        ? '<div class="lr"><em>مفيش وحدات من النوع ده — الجولة اتخطت</em></div>'
+        : '<div class="lr"><span>ضربتك</span><b>'+ar(r0.aw)+'</b></div>'+
+          '<div class="lr"><span>ردهم</span><b>'+ar(r0.dw)+'</b></div>'+
+          '<div class="lr pairs"><b class="p los">خسائرك '+ar(r0.al)+'</b><b class="p gain">خسائرهم '+ar(r0.dl)+'</b></div>')+
+      '</div>';
+  }
+  document.getElementById('phases').innerHTML=ph;
+  document.getElementById('log').innerHTML='<div class="lcap">جولات المعركة — النتيجة محسومة، الزرار بيعرضها</div>'+lg;
+  var maxP=Math.max(ev.atk,ev.def,1);
+  setTimeout(function(){
+    document.getElementById('atkBar').style.width=Math.round(ev.atk/maxP*100)+'%';
+    document.getElementById('defBar').style.width=Math.round(ev.def/maxP*100)+'%';
+    document.getElementById('atkPw').textContent=aD(Math.round(ev.atk));
+    document.getElementById('defPw').textContent=aD(Math.round(ev.def));
+  },150);
+  var step=0, runTimer=null;
+  function applyRound(i, preview){
+    var r=rounds[i];
+    var p=document.querySelectorAll('#phases .ph');
+    for(var j=0;j<p.length;j++){ p[j].classList.remove('on'); if(j<i) p[j].classList.add('done'); }
+    if(p[i]) p[i].classList.add('on');
+    var l=document.querySelectorAll('#log .lg'); if(l[i]) l[i].classList.add('on');
+    var cl=document.getElementById('clash')||document.getElementById('vs'); if(cl){ cl.classList.remove('on'); void cl.offsetWidth; cl.classList.add('on'); }
+    if(preview) return;
+    var armOfK=function(k){ return k==='air'?'air':(k==='armor'?'armor':'inf'); };
+    document.getElementById('atkUnits').querySelectorAll('.us').forEach(function(el){
+      var k=el.getAttribute('data-k');
+      if(armOfK(k)!==r.k) return;
+      el.classList.add('hit'); setTimeout(function(){el.classList.remove('hit');},450);
+      var lost=LOSS[k]||0; if(!lost) return;
+      var cEl=el.querySelector('.c'); var cur=A0[k]||0;
+      var left=Math.max(0,cur-lost); cEl.innerHTML=fmt(left)+'<s> من '+fmt(cur)+'</s>';
+    });
+    UI.beep&&UI.beep();
+  }
+  function runRound(){
+    if(step>=rounds.length){ setTimeout(finish, 520); return; }
+    applyRound(step); step++;
+    runTimer=setTimeout(runRound, 900);
+  }
+  window.jumpTo=function(i){
+    if(!rounds.length) return;
+    clearTimeout(runTimer);
+    document.querySelectorAll('#phases .ph').forEach(function(e){ e.classList.remove('on'); e.classList.remove('done'); });
+    document.querySelectorAll('#log .lg').forEach(function(e){ e.classList.remove('on'); });
+    document.querySelectorAll('#atkUnits .us').forEach(function(el){
+      var k=el.getAttribute('data-k'), cEl=el.querySelector('.c'); cEl.innerHTML=fmt(A0[k]||0);
+    });
+    for(var j=0;j<=i;j++) applyRound(j);
+    step=i+1;
+    if(step>=rounds.length){ setTimeout(finish, 520); } else { runTimer=setTimeout(runRound, 900); }
+  };
+  window.startFight=function(){
+    if(window._fighting) return; window._fighting=1;
+    document.body.classList.add('fighting');
+    applyRound(bestI); step=bestI+1; runTimer=setTimeout(runRound,700);
+  };
+  /* افتراضيًا: بنوريك أفضل تكتيك للوضع الحالي قبل ما تبدأ */
+  applyRound(bestI, true);
+  function finish(){
+    document.body.classList.add('done');
+    var p=document.querySelectorAll('#phases .ph');
+    for(var i=0;i<p.length;i++){ p[i].classList.remove('on'); p[i].classList.add('done'); }
+    var T=document.getElementById('rT'), M=document.getElementById('rM'), SP=document.getElementById('rS');
+    T.textContent=ev.win?('سقطت '+c.name):('فشل الهجوم على '+c.name);
+    T.className='t '+(ev.win?'win':'lose');
+    var lostTot=0; for(var kk3 in LOSS) lostTot+=LOSS[kk3];
+    /* قرار main 18/12: لحظة الكسب هي لحظة الاستمرار — الشاشة تقول الهدف الجاي */
+    var NEXT=null;
+    if(ev.win){
+      try{
+        var _s=JSON.parse(ST.get('occ.save')||'null');
+        if(_s && window.OCC){ try{ OCC.migrate(_s); }catch(e3){}
+          var _nb=OCC.borders(_s)||[], _best=null;
+          for(var _i=0;_i<_nb.length;_i++){ var _o=OCC.attackOdds(_s,_nb[_i]); if(_o && _o.pTrue>=0.60){ var _g=OCC.garrison(_s,_nb[_i]); if(!_best||_g>_best.g) _best={iso:_nb[_i],p:_o.pTrue,g:_g}; } }
+          NEXT=_best? {name:((C[_best.iso]||{}).name||_best.iso), pct:Math.round(_best.p*100)} : {none:1};
+        }
+      }catch(e4){}
+    }
+    var ratio = ev.def/Math.max(1,ev.atk);
+    var why;
+    if(ev.win){ why='الحامية انهارت وقواتك دخلت المدينة. الأرض بقت جزء من حدودك.'; }
+    else if(ratio>=2){ why='الفرق كان كبير: حاميتهم '+aD(Math.round(ev.def))+' وقوتك '+aD(Math.round(ev.atk))+' — يعني أكتر من ضعفك. الحامية صمدت لأنها أقوى من جيشك، مش لأنك لعبت غلط.'; }
+    else if(ratio>=1.15){ why='حاميتهم كانت أعلى من قوتك بشوية ('+aD(Math.round(ev.def))+' مقابل '+aD(Math.round(ev.atk))+'). لو كنت زوّدت وحدات أو استنيت دفاع جوي كان الهجوم نجح.'; }
+    else { why='كانت معركة قريبة: قوتك '+aD(Math.round(ev.atk))+' وحاميتهم '+aD(Math.round(ev.def))+'، والحامية صمدت بفارق بسيط. هجوم تاني بعد تعويض الخسائر بيكفي.'; }
+    M.innerHTML='<div style="font-size:13px;line-height:1.7;margin-bottom:7px">جيشك <b style="color:#f0d894">'+fmt(T0)+'</b> وحدة بقوة هجوم <b style="color:#f0d894">'+aD(Math.round(ev.atk))+'</b>، ضد حامية <b style="color:#ffbdb2">'+fmt(dTot)+'</b> وحدة بقوة دفاع <b style="color:#ffbdb2">'+aD(Math.round(ev.def))+'</b> — خسرت <b>'+fmt(lostTot)+'</b> من '+fmt(T0)+'، وخسروا <b style="color:#ffbdb2">'+fmt(ev.defLost||0)+'</b> من '+fmt(dTot)+'.</div><div style="font-size:13px;line-height:1.7">'+why+'</div>'+
+      (NEXT? '<div style="margin-top:7px;padding:6px 9px;border-radius:8px;background:rgba(240,216,148,.10);border:1px solid rgba(240,216,148,.45);color:#f6e3a6;font-weight:800">'+(NEXT.none? 'جيشك مش جاهز للمعركة الجاية — عزّزه من «قاعدتي» أو «نشر القوات»' : 'هدفك الجاي: '+NEXT.name+' — فرصتك '+NEXT.pct+'%')+'</div>' : '');
+    var sp='';
+    if(ev.win && ev.plunder) sp+='<span>'+full(ev.plunder.gold)+' ذهب</span><span>'+full(ev.plunder.oil)+' نفط</span><span>'+full(ev.plunder.steel)+' حديد</span><span>سيطرة '+aD(ev.control.toFixed(2))+'%</span>';
+    sp+='<span style="color:#ffbdb2;border-color:rgba(255,150,120,.4);background:rgba(255,120,100,.1)">خسائرك '+full(lostTot)+' وحدة</span>';
+    SP.innerHTML=sp;
+    document.getElementById('res').classList.add('on');
+    try{ if(ev.win){ AUDIO.boost(1.5); AUDIO.sfx('win'); } else { AUDIO.sfx('lose'); } }catch(e){}
+    document.getElementById('atkBar').style.width=Math.round((ev.atk*0.6)/maxP*100)+'%';
+  }
+})();
+</script><script src="js/nav.js?v=20261217b"></script><style>
+/* الجولة 6 — أهداف اللمس في الشريط الجانبي (أعلى أولوية ممكنة) */
+html body #railL .rl,html body #railR .rl,html body .rl{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+</style>
+<style>
+/* البورتريه: الـHUD بيتصغّر بـtransform، فبنكبّر الأساس لحد ما الناتج يبقى ≥44 */
+@media (max-width:560px){
+  html body #railL .rl,html body #railR .rl,html body .rl{width:54px!important;height:54px!important}
+}
+</style>
+<script>try{AUDIO.boot();AUDIO.music(true);AUDIO.mode('battle');}catch(e){}</script></body></html>

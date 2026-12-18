@@ -1,0 +1,128 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="emblem-alpha.png"><meta name="theme-color" content="#0a1f33"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="js/occ_num.js?v=20261218a"></script><script src="js/occ_audio.js?v=20261218b"></script><link rel="stylesheet" href="css/app.css?v=20261217b"><style>
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1 1 auto;min-height:0;align-content:stretch;overflow-y:auto;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 14px),rgba(0,0,0,.2) 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 14px),rgba(0,0,0,.2) 100%)}
+#grid::-webkit-scrollbar{width:4px}#grid::-webkit-scrollbar-thumb{background:rgba(226,189,99,.4);border-radius:2px}
+.ac{position:relative;border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;
+ background:linear-gradient(180deg,rgba(16,42,66,.95),rgba(6,18,30,.97));border:1.2px solid rgba(226,189,99,.35);
+ box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.ac.mine{border-color:#f6e3a6;box-shadow:0 0 0 1px rgba(246,227,166,.4),0 0 22px rgba(226,189,99,.3)}
+.ac .top{display:flex;align-items:center;gap:8px}
+.ac h3{font-size:12.5px;font-weight:900;color:#f4e7c6;flex:1}
+.ac .cnt{font-size:11px;color:#9fb4c9}
+.flags{display:flex;gap:3px;flex-wrap:wrap}
+.flags img{width:19px;height:12px;border-radius:2px;object-fit:cover;border:1px solid rgba(226,189,99,.3)}
+.rel{display:flex;align-items:center;gap:6px}
+.rel .bar{flex:1;height:7px;border-radius:4px;background:#0a1a29;border:1px solid rgba(226,189,99,.3);overflow:hidden}
+.rel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c39433,#f0d894)}
+.rel .v{font-size:11px;color:#f0d894;font-weight:800;min-width:34px;text-align:left}
+.ac .foot{display:flex;gap:6px;margin-top:auto}
+.ac .foot .btn{flex:1;height:40px;font-size:11px}
+.ac .foot .btn.locked{opacity:.5;background:linear-gradient(180deg,#16344f,#0b1f31)!important;border-color:rgba(158,152,142,.45)!important;color:#c9d4de!important;cursor:pointer}
+.ac.mine .foot .btn:first-child{background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);border-color:#f6e3a6;color:#1c1505}
+#stance>.hd{gap:8px;padding:3px 10px}
+#stance>.hd .ttl{font-weight:900;font-size:12px;color:#22190a;flex:0 0 auto}
+#head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;justify-content:space-between}
+#head .st{font-size:11px;color:#f6e7c0;background:rgba(9,20,32,.86);border:1px solid rgba(9,20,32,.5);border-radius:5px;padding:3px 9px;white-space:nowrap}
+#head .st b{color:#ffe9a8}
+
+/* شاشات قصيرة (موبايل بالعرض): نضغط الكروت عشان صفحتين يظهروا كاملين بدون قص */
+@media (max-height:420px){
+  #grid{gap:4px}
+  .rc{padding:4px 8px;gap:3px}
+  .rc .ico{width:26px;height:26px;flex:0 0 26px}
+  .rc h3{font-size:12px}
+  .rc .ef{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rc .foot{padding-top:4px}
+  .rc .btn{height:40px;font-size:11px}
+  .ac{padding:4px 8px;gap:3px}
+  .ac h3{font-size:12px}
+  .ac .cnt{font-size:11px}
+  .ac .foot .btn{height:40px;font-size:11px}
+  .bc{height:104px;min-height:104px}
+  .bc .art{flex:0 0 42px;height:42px}
+  .bc .art img{height:40px}
+  .bc .ef{display:none}
+  .bc .nm{font-size:11px}
+  .bc .row .btn{height:40px;font-size:11px}
+}
+@media (max-width:560px){
+ #grid{grid-template-columns:1fr}
+ .ac{min-width:0}
+ .flags{min-width:0}
+ .wrap{overflow-y:auto}
+}
+
+/* ===== لمس الموبايل: منطقة ضغط 44×44 من غير ما الشكل أو التخطيط يتغيّر ===== */
+.chip,.nb,.ib,.tb,.bt,.tab,.ph,.ab,.px,.sb,.rb{position:relative}
+.chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
+</style></head><body>
+<div id="bg"></div><div id="veil"></div>
+<div id="bar"><div class="nb" onclick="ST.go(ST.get('occ.save')?'world.html':'index.html')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>رجوع</div><h1>مجلس التحالف</h1><div class="sp"></div>
+ <div class="nb" onclick="location.href='world.html'">الخريطة</div></div>
+<div class="wrap">
+  <div class="col">
+    <div class="pnl" id="stance"><div class="hd"><span class="d"></span><span class="ttl">موقفك</span><div id="head"></div></div></div>
+    <div id="grid"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217e"></script><script>
+function aD(x){ return window.NUM? NUM.d(x) : String(x); }
+var S=UI.load(); if(!S){ location.href='campaign.html'; }
+var O=window.OCC, C=window.OCC_COUNTRIES; O.ensureMeta(S);
+function render(){
+  var mine=S.alliance.bloc, mb=mine?O.blocById(mine):null;
+  var al=O.alliesOf(S);
+  document.getElementById('head').innerHTML =
+    '<div class="st">التحالف <b>'+(mb?mb.name:'لا شيء')+'</b></div>'+
+    '<div class="st">دول حليفة <b>'+aD(al.length)+'</b></div>'+
+    '<div class="st">أهداف متاحة <b>'+aD(O.targets(S).length)+'</b></div>'+
+    '<div class="st">إنتاج <b>'+(mb?'+15%':'عادي')+'</b></div>'+
+    '<button class="btn" id="aidBtn" onclick="aidNow()" style="margin-top:6px;min-height:40px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>اجمع مساعدات الحلفاء</button>'+
+    '<button class="btn gold" id="giftAllBtn" onclick="giftAll()" style="margin-top:6px;min-height:40px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>حسّن العلاقات مع الكل (800)</button>';
+  var h='';
+  O.BLOCS.forEach(function(b){
+    var mem=b.members.filter(function(k){ return !!C[k]; });
+    var rel=S.alliance.rel[b.id]||0, isMine=(mine===b.id);
+    var flags=mem.slice(0,8).map(function(k){ return '<img src="img/flags/'+k+'.svg">'; }).join('');
+    var canJoin = !mine && rel>=40 && (S.res.gold||0)>=3000;
+    var why = mine ? '' : (rel<40 ? ('محتاج علاقة 40 · عندك '+UI.fmt(rel)) : ((S.res.gold||0)<3000 ? ('ناقص '+UI.fmt(Math.ceil(3000-(S.res.gold||0)))+' ذهب') : ''));
+    h+='<div class="ac'+(isMine?' mine':'')+'"><div class="top"><h3>'+b.name+'</h3><div class="cnt">'+aD(mem.length)+' دولة</div></div>'+
+       '<div class="flags">'+flags+'</div>'+
+       '<div class="rel"><div class="bar"><i style="width:'+rel+'%"></i></div><div class="v">'+aD(rel)+'%</div></div>'+
+       '<div class="foot">'+
+         (isMine
+           ? '<button class="btn danger" onclick="leave(\''+b.id+'\')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H4M9 7l-5 5 5 5"/><path d="M14 4h6v16h-6"/></svg>انسحاب من التحالف</button>'
+           : '<button class="btn" onclick="gift(\''+b.id+'\')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 9.6h5M9.5 14.4h5"/></svg>دعم 800 ذهب</button>'+
+             '<button class="btn'+(canJoin?' gold':'')+(canJoin?'':' locked')+'" '+(canJoin?'':'title="'+why+'"')+' onclick="'+((rel>=40&&(S.res.gold||0)>=3000)?('join(\''+b.id+'\')'):('needAlliance(\''+b.id+'\')'))+'"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h9l-1 3.5L14 11H5"/><path d="M5 4h9"/></svg>'+(canJoin?'طلب انضمام 3000':(rel<40?'محتاج علاقة 40':'ناقص '+UI.fmt(3000-(S.res.gold||0))+' ذهب'))+'</button>')+
+       '</div></div>';
+  });
+  document.getElementById('grid').innerHTML=h;
+}
+function gift(id){ var r=O.reduce(S,{type:'GIFT_ALLIANCE',bloc:id},Date.now()); S=r.state; r.ev.ok?UI.beep('gold'):UI.beep('bad'); UI.toast(r.ev.msg); UI.store(S); render(); }
+function aidNow(){
+  var r=O.reduce(S,{type:'AID_CLAIM'},Date.now()); S=r.state;
+  r.ev.ok?UI.beep('gold'):UI.beep('bad');
+  UI.toast(r.ev.msg); UI.store(S); render();
+}
+function giftAll(){
+  var r=O.reduce(S,{type:'GIFT_ALL'},Date.now()); S=r.state;
+  r.ev.ok?UI.beep('gold'):UI.beep('bad');
+  UI.toast(r.ev.msg); UI.store(S); render();
+}
+function needAlliance(id){
+  var b=null, L=O.BLOCS||[]; for(var i=0;i<L.length;i++) if(L[i].id===id) b=L[i];
+  O.ensureMeta(S);
+  var rel=(S.rel&&S.rel[id]!=null)?S.rel[id]:20, gold=Math.floor(S.res.gold||0), need=[];
+  if(rel<40) need.push('محتاج علاقة 40 · عندك '+UI.fmt(rel));
+  if(gold<3000) need.push('ومحتاج '+UI.fmt(3000-gold)+' ذهب');
+  if(!need.length) need.push('مش قادر تنضم دلوقتي');
+  UI.toast(need.join(' · '));
+}
+function join(id){ var r=O.reduce(S,{type:'JOIN_ALLIANCE',bloc:id},Date.now()); S=r.state; r.ev.ok?UI.beep('gold'):UI.beep('bad'); UI.toast(r.ev.msg); UI.store(S); render(); }
+function leave(id){ var r=O.reduce(S,{type:'LEAVE_ALLIANCE'},Date.now()); S=r.state; UI.toast(r.ev.msg); UI.store(S); render(); }
+setInterval(function(){ if(!S) return; O.tick(S,Date.now()); },1000);
+setInterval(function(){ if(!S) return; UI.store(S); },5000);
+if(S) render();
+</script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>

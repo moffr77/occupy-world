@@ -1,0 +1,210 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="img/menu/campaign.png"><meta name="theme-color" content="#08080a"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="js/occ_num.js?v=20261218a"></script><script src="js/occ_audio.js?v=20261218b"></script><title>عرش العالم</title><style>
+@font-face{font-family:'NotoAr';src:url(fonts/NotoSansArabic-Regular.ttf) format('truetype');font-weight:400;font-display:block}
+@font-face{font-family:'NotoAr';src:url(fonts/NotoSansArabic-Bold.ttf) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:'NotoAr';src:url(fonts/NotoSansArabic-Black.ttf) format('truetype');font-weight:900;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#08080a;font-family:'NotoAr',sans-serif;color:#efe6cf;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ---------- 04 القائمة الرئيسية ---------- */
+#bg{position:absolute;inset:0;background:url(img/banners/battle.jpg) center 42%/cover no-repeat}
+#veil{position:absolute;inset:0;background:
+ radial-gradient(70% 78% at 50% 40%,rgba(8,8,10,.18),rgba(8,8,10,.80) 78%),
+ linear-gradient(180deg,rgba(6,6,8,.90),rgba(6,6,8,.28) 34%,rgba(6,6,8,.84) 88%);pointer-events:none}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column}
+#topbar{position:relative;z-index:5;height:auto;min-height:52px;display:flex;align-items:center;gap:8px;padding:4px 10px;flex:0 0 auto}
+#gearTop{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(20,40,60,.9),rgba(8,18,30,.92));border:1px solid rgba(212,175,55,.45);border-radius:9px;cursor:pointer;padding:0}
+#gearTop svg{width:22px;height:22px}
+#ver{font-size:9px;color:rgba(214,196,152,.85);border:1px solid rgba(212,175,55,.30);border-radius:4px;padding:2px 7px;direction:rtl}
+#ver .vn{display:inline-flex;flex-direction:row;direction:ltr;align-items:baseline}
+#ver .vn i{font-style:normal;display:inline-block}
+#topbar .sp{flex:1}
+.ib{width:30px;height:26px;display:grid;place-items:center;border-radius:5px;cursor:pointer;background:linear-gradient(180deg,rgba(30,26,16,.9),rgba(12,10,6,.92));border:1px solid rgba(212,175,55,.45)}
+.ib svg{width:14px;height:14px;stroke:#f0d078;fill:none;stroke-width:1.8}
+.ib:active{transform:scale(.96)}
+#main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0 12px 10px;min-height:0}
+#glow{position:absolute;left:50%;top:44%;width:min(560px,100vw);max-width:100%;height:260px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(212,175,55,.16),rgba(212,175,55,.04) 48%,transparent 70%);pointer-events:none}
+#hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}
+#crown{width:34px;height:26px;margin-bottom:-2px}
+#word{font-size:43px;font-weight:900;line-height:1.06;letter-spacing:.5px;
+ background:linear-gradient(180deg,#fffdf0 4%,#f9e7b4 32%,#e2bd6a 62%,#a8812a 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:.7px rgba(52,36,8,.7);filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))}
+#tag{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;color:#e6d19a;letter-spacing:.4px}
+#tag:before,#tag:after{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,#d4af37)}
+#tag:after{background:linear-gradient(90deg,#d4af37,transparent)}
+#cta{margin-top:6px;width:min(330px,84vw);height:56px;border-radius:9px;cursor:pointer;position:relative;
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ background:linear-gradient(180deg,#f6e3a6 0%,#d9b053 42%,#a37d26 62%,#7c5c15 100%);
+ border:1.6px solid #ffeeb8;box-shadow:0 8px 20px rgba(0,0,0,.7),0 0 22px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .1s}
+#cta:active{transform:scale(.977)}
+#cta b{font-size:20px;font-weight:900;color:#1a1204;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+#cta svg{width:18px;height:18px;stroke:#1a1204;fill:none;stroke-width:2.6}
+#row{position:relative;z-index:3;display:flex;gap:7px;margin-top:4px;width:100%;justify-content:center}
+.sc{width:88px;height:50px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:linear-gradient(180deg,rgba(26,22,12,.94),rgba(10,9,5,.95));border:1px solid rgba(212,175,55,.42);box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.sc:active{transform:scale(.96);border-color:#f0d078}
+.sc img{width:22px;height:22px;object-fit:contain}
+.sc b{font-size:10px;font-weight:700;color:#f2e3ba;white-space:nowrap}
+/* ---------- 03 شاشة البداية ---------- */
+#splash{position:absolute;inset:0;z-index:60;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ transition:opacity .34s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash:before{content:'';position:absolute;width:min(520px,100vw);max-width:100vw;height:min(520px,100vw);border-radius:50%;
+ background:radial-gradient(circle,rgba(212,175,55,.20),rgba(212,175,55,.05) 46%,transparent 68%)}
+#globe{width:186px;height:186px;object-fit:contain;animation:fl 5.5s ease-in-out infinite alternate;position:relative}
+@keyframes fl{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+#splash .wm{font-size:34px;font-weight:900;line-height:1.1;position:relative;
+ background:linear-gradient(180deg,#fffdf0,#f9e7b4 40%,#d9b053 74%,#a8812a);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:.6px rgba(52,36,8,.65)}
+#splash .st{font-size:9.5px;color:#bfa870;letter-spacing:.5px;margin-top:1px}
+#pwrap{position:relative;margin-top:9px;width:210px;display:flex;flex-direction:column;align-items:center;gap:5px}
+#pbar{width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.09);border:1px solid rgba(212,175,55,.38);overflow:hidden}
+#pfill{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f6a1e,#f0d078);transition:width .18s linear}
+#plab{font-size:9.5px;color:#d6c498}
+#splash.nojump #pwrap{opacity:0}
+
+/* ===== لمس الموبايل: منطقة ضغط 44×44 من غير ما الشكل أو التخطيط يتغيّر ===== */
+.chip,.nb,.ib,.tb,.bt,.tab,.ph,.ab,.px,.sb,.rb{position:relative}
+.chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
+
+#cont{position:relative;z-index:5;width:min(340px,88vw);box-sizing:border-box;margin:8px auto 0;padding:10px 12px;border-radius:12px;
+ background:linear-gradient(180deg,rgba(22,52,79,.97),rgba(8,22,36,.97));border:1.5px solid #e8c877;
+ box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);text-align:center}
+#cont .ct1{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+#cont .ct1 b{font-size:14px;color:#f6e3a6}
+#cont .ct1 span{font-size:11px;color:#cfe0ee;line-height:1.45}
+#contB{width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border-radius:10px;border:1.5px solid #f6e3a6;cursor:pointer;font-family:inherit;font-size:14px;font-weight:900;color:#12210f;
+ background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#newWarn{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(2,6,11,.8)}
+#newWarn.on{display:grid}
+#newWarn .b{width:min(360px,90vw);box-sizing:border-box;padding:16px 16px 14px;border-radius:14px;text-align:center;
+ background:linear-gradient(180deg,#0f2a44,#061422);border:1.5px solid #e8c877;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+#newWarn h3{margin:0 0 6px;font-size:16px;color:#ffd9cf}
+#newWarn p{margin:0 0 12px;font-size:12px;color:#cfe0ee;line-height:1.6}
+#newWarn .bs{display:flex;gap:8px;justify-content:center}
+#newWarn button{min-height:44px;padding:0 16px;border-radius:10px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+#newWarn .ok{background:linear-gradient(180deg,#f0d894,#c39433);border:1.5px solid #f6e3a6;color:#1c1505}
+#newWarn .no{background:linear-gradient(180deg,#14324f,#0a1e30);border:1.5px solid rgba(232,200,119,.6);color:#f0dcae}
+/* قرار main 18/12: على الأفقي القصير (800×360) الزرار الذهبي والقائمة السفلية يبقوا أنحف */
+@media (orientation:landscape) and (max-height:430px){
+  #cta{height:46px;width:min(300px,60vw);margin-top:4px}
+  #cta b{font-size:17px}
+  .sc{height:44px;width:80px}
+  .sc img{width:20px;height:20px}
+  .sc b{font-size:9.5px}
+  #row{margin-top:2px}
+  #topbar{min-height:44px}
+}
+</style><script src="js/occ_store.js?v=20261217b"></script><script src="js/nav.js?v=20261217b"></script><link rel="prefetch" href="campaign.html"><link rel="prefetch" href="world.html"><link rel="prefetch" href="base.html"></head><body>
+
+<div id="menu">
+  <div id="bg"></div><div id="veil"></div>
+  <div id="topbar">
+    <div id="ver">النسخة <span class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>10</i></span></div>
+    <div class="sp"></div>
+    <button type="button" id="gearTop" onclick="location.href='settings.html'" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+    </div>
+  <div id="main">
+    <div id="glow"></div><div id="hero">
+      <svg id="crown" viewBox="0 0 64 46"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cd"/><stop offset=".45" stop-color="#e8c877"/><stop offset="1" stop-color="#9a7326"/></linearGradient></defs><path d="M6 40h52l4-26-15 10L32 4 17 24 2 14z" fill="url(#g1)" stroke="#4a3410" stroke-width="1.6"/><circle cx="32" cy="4" r="3.4" fill="url(#g1)" stroke="#4a3410" stroke-width="1.4"/><circle cx="2" cy="14" r="2.8" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/><circle cx="62" cy="14" r="2.8" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/><rect x="6" y="40" width="52" height="4" rx="1.6" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/></svg>
+      <div id="word">عرش العالم</div>
+      <div id="tag">استراتيجية .. إدارة .. قوة</div>
+    </div>
+    <div id="cont" style="display:none">
+      <div class="ct1"><b>كمّل حملتك</b><span id="contS">—</span></div>
+      <button type="button" id="contB"><svg width="14" height="14" viewBox="0 0 24 24" fill="#12210f" stroke="none"><path d="M7 4l13 8-13 8z"/></svg> كمّل</button>
+    </div>
+    <div id="cta">
+      <b id="ctaT">ابدأ اللعبة</b>
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </div>
+    <div id="row">
+      <div class="sc" data-go="world.html"><img src="img/menu/map.png" alt=""><b>الخريطة</b></div>
+      <div class="sc" data-go="base.html"><img src="img/menu/base.png" alt=""><b>قاعدتي</b></div>
+      <div class="sc" data-go="research.html"><img src="img/menu/rnd.png" alt=""><b>الأبحاث</b></div>
+      <div class="sc" data-go="settings.html"><img src="img/menu/settings.png" alt=""><b>الإعدادات</b></div>
+    </div>
+  </div>
+</div>
+
+<div id="splash">
+  <img id="globe" src="img/ui/globe760.png" alt="">
+  <div class="wm">عرش العالم</div>
+  <div class="st">استراتيجية .. إدارة .. قوة</div>
+  <div id="pwrap"><div id="pbar"><i id="pfill"></i></div><div id="plab">جارى التحميل…</div></div>
+</div>
+
+<script>
+(function(){
+  /* متابعة الحملة بقت في كارت مستقل تحت — الكود القديم ده كان بيفحص .country
+     والحفظ بيستخدم .iso فماكانش بيتنفّذ أبدًا، وكان هيتعارض مع الكارت الجديد. */
+
+  /* 03 شاشة البداية: تحميل حقيقي، وسقف 1500 مللي — لو عدّى بنشيل الشريط ونكمل في الخلفية */
+  var T0=performance.now(), MIN=650, CAP=1500, done=false;
+  var A=['img/ui/globe760.png','img/banners/battle.jpg','img/menu/map.png','img/menu/base.png','img/menu/rnd.png','img/menu/settings.png','img/menu/campaign.png'];
+  var ok=0, tot=A.length;
+  var ar='0123456789';
+  function num(n){ if(Number(n)===0) return 'صفر'; return String(n).replace(/\d/g,function(d){return ar[+d];}); }
+  var fill=document.getElementById('pfill'), lab=document.getElementById('plab'), sp=document.getElementById('splash');
+  function paint(){ var p=Math.round(ok/tot*100); fill.style.width=p+'%'; lab.textContent='جارى التحميل… '+num(p)+'%'; }
+  function fin(){
+    if(done) return; done=true;
+    sp.classList.add('out');
+    setTimeout(function(){ if(sp&&sp.parentNode) sp.parentNode.removeChild(sp); },380);
+  }
+  paint();
+  A.forEach(function(u){
+    var im=new Image();
+    im.onload=im.onerror=function(){ ok++; paint(); if(ok>=tot) setTimeout(fin,Math.max(0,MIN-(performance.now()-T0))); };
+    im.src=u;
+  });
+  setTimeout(function(){
+    if(!done){
+      if(ok<tot) sp.classList.add('nojump');   /* عدّى السقف: نشيل الشريط، التحميل يكمّل في الخلفية */
+      fin();
+    }
+  },CAP);
+  sp.addEventListener('pointerdown',fin);
+})();
+</script>
+<script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script>
+<div id="newWarn"><div class="b"><h3>فيه حملة محفوظة</h3><p id="nwTxt">لو بدأت لعبة جديدة، الحملة المحفوظة هتتمسح.</p>
+<div class="bs"><button type="button" class="ok" id="nwOk">امسح وابدأ جديد</button><button type="button" class="no" id="nwNo">رجوع</button></div></div></div>
+<script>window.OCC_NAME={"FJI":"فيجي","TZA":"تنزانيا","SAH":"الصحراء الغربية","CAN":"كندا","USA":"الولايات المتحدة","KAZ":"كازاخستان","UZB":"أوزبكستان","PNG":"بابوا غينيا الجديدة","IDN":"إندونيسيا","ARG":"الأرجنتين","CHL":"تشيلي","COD":"الكونغو الديمقراطية","SOM":"الصومال","KEN":"كينيا","SDN":"السودان","TCD":"تشاد","HTI":"هايتي","DOM":"الدومينيكان","RUS":"روسيا","BHS":"الباهاما","FLK":"جزر فوكلاند","NOR":"النرويج","GRL":"غرينلاند","TLS":"تيمور الشرقية","ZAF":"جنوب أفريقيا","LSO":"ليسوتو","MEX":"المكسيك","URY":"أوروغواي","BRA":"البرازيل","BOL":"بوليفيا","PER":"بيرو","COL":"كولومبيا","PAN":"بنما","CRI":"كوستاريكا","NIC":"نيكاراغوا","HND":"هندوراس","SLV":"السلفادور","GTM":"غواتيمالا","BLZ":"بليز","VEN":"فنزويلا","GUY":"غيانا","SUR":"سورينام","FRA":"فرنسا","ECU":"الإكوادور","PRI":"بورتوريكو","JAM":"جامايكا","CUB":"كوبا","ZWE":"زيمبابوي","BWA":"بوتسوانا","NAM":"ناميبيا","SEN":"السنغال","MLI":"مالي","MRT":"موريتانيا","BEN":"بنين","NER":"النيجر","NGA":"نيجيريا","CMR":"الكاميرون","TGO":"توغو","GHA":"غانا","CIV":"ساحل العاج","GIN":"غينيا","GNB":"غينيا بيساو","LBR":"ليبيريا","SLE":"سيراليون","BFA":"بوركينا فاسو","CAF":"أفريقيا الوسطى","COG":"الكونغو","GAB":"الغابون","GNQ":"غينيا الاستوائية","ZMB":"زامبيا","MWI":"مالاوي","MOZ":"موزمبيق","SWZ":"إسواتيني","AGO":"أنغولا","BDI":"بوروندي","ISR":"إسرائيل","LBN":"لبنان","MDG":"مدغشقر","PSX":"فلسطين","GMB":"غامبيا","TUN":"تونس","DZA":"الجزائر","JOR":"الأردن","ARE":"الإمارات","QAT":"قطر","KWT":"الكويت","IRQ":"العراق","OMN":"عُمان","VUT":"فانواتو","KHM":"كمبوديا","THA":"تايلاند","LAO":"لاوس","MMR":"ميانمار","VNM":"فيتنام","PRK":"كوريا الشمالية","KOR":"كوريا الجنوبية","MNG":"منغوليا","IND":"الهند","BGD":"بنغلاديش","BTN":"بوتان","NPL":"نيبال","PAK":"باكستان","AFG":"أفغانستان","TJK":"طاجيكستان","KGZ":"قيرغيزستان","TKM":"تركمانستان","IRN":"إيران","SYR":"سوريا","ARM":"أرمينيا","SWE":"السويد","BLR":"بيلاروسيا","UKR":"أوكرانيا","POL":"بولندا","AUT":"النمسا","HUN":"المجر","MDA":"مولدوفا","ROU":"رومانيا","LTU":"ليتوانيا","LVA":"لاتفيا","EST":"إستونيا","DEU":"ألمانيا","BGR":"بلغاريا","GRC":"اليونان","TUR":"تركيا","ALB":"ألبانيا","HRV":"كرواتيا","CHE":"سويسرا","LUX":"لوكسمبورغ","BEL":"بلجيكا","NLD":"هولندا","PRT":"البرتغال","ESP":"إسبانيا","IRL":"أيرلندا","NCL":"كاليدونيا الجديدة","SLB":"جزر سليمان","NZL":"نيوزيلندا","AUS":"أستراليا","LKA":"سريلانكا","CHN":"الصين","TWN":"تايوان","ITA":"إيطاليا","DNK":"الدنمارك","GBR":"بريطانيا","ISL":"آيسلندا","AZE":"أذربيجان","GEO":"جورجيا","PHL":"الفلبين","MYS":"ماليزيا","BRN":"بروناي","SVN":"سلوفينيا","FIN":"فنلندا","SVK":"سلوفاكيا","CZE":"التشيك","ERI":"إريتريا","JPN":"اليابان","PRY":"باراغواي","YEM":"اليمن","SAU":"السعودية","CYN":"شمال قبرص","CYP":"قبرص","MAR":"المغرب","EGY":"مصر","LBY":"ليبيا","ETH":"إثيوبيا","DJI":"جيبوتي","SOL":"صوماليلاند","UGA":"أوغندا","RWA":"رواندا","BIH":"البوسنة","MKD":"مقدونيا الشمالية","SRB":"صربيا","MNE":"الجبل الأسود","KOS":"كوسوفو","TTO":"ترينيداد وتوباغو","SDS":"جنوب السودان"};
+</script>
+<script>
+(function(){
+  var raw=null; try{ raw=ST.get('occ.save'); }catch(e){ raw=null; }
+  var S=null; try{ S=raw?JSON.parse(raw):null; }catch(e){ S=null; }
+  if(S && ((!S.iso && !S.country) || !S.owned)) S=null;                 /* ملف تالف = مفيش حملة */
+  var cta=document.getElementById('cta'), cont=document.getElementById('cont');
+  function go(u){ if(window.occGo) occGo(u); else location.href=u; }
+  /* الأرقام كلها من الحارس الواحد: تجميع الآلاف لازم يحصل قبل تحويل الأرقام لهندية */
+  function fmt(n){ var v=Math.round(Number(n)||0); if(v===0) return '0'; return (window.NUM? NUM.n(v) : String(v)); }
+  if(!S){
+    cta.addEventListener('click',function(e){ e.preventDefault(); go('campaign.html'); });
+  } else {
+    var _k=S.iso||S.country; var nm=(S.cname || (window.OCC_NAME&&window.OCC_NAME[_k]) || _k || '—');
+    var day=(S.dayIdx!=null? (S.dayIdx+1) : 1);
+    var g=(S.res&&S.res.gold)||0;
+    document.getElementById('contS').textContent=nm+' · اليوم '+fmt(day)+' · '+fmt(g)+' ذهب';
+    cont.style.display='block';
+    var _ct=document.getElementById('ctaT'); if(_ct) _ct.textContent='لعبة جديدة';
+    document.getElementById('contB').addEventListener('click',function(e){ e.preventDefault(); go('world.html'); });
+    cta.addEventListener('click',function(e){
+      e.preventDefault();
+      document.getElementById('nwTxt').textContent='عندك حملة محفوظة لـ'+nm+' (اليوم '+fmt(day)+'). لو بدأت لعبة جديدة هتتمسح.';
+      document.getElementById('newWarn').classList.add('on');
+    });
+    document.getElementById('nwNo').addEventListener('click',function(){ document.getElementById('newWarn').classList.remove('on'); });
+    document.getElementById('nwOk').addEventListener('click',function(){
+      try{ ST.del('occ.save'); ST.del('occ.save.bak'); }catch(e){}
+      document.getElementById('newWarn').classList.remove('on');
+      go('campaign.html');
+    });
+  }
+})();
+</script>
+</body></html>
