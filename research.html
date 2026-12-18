@@ -184,3 +184,25 @@ body .btn,body #cta,body .cta,body #goalcard .gbtn{background:linear-gradient(18
 body .rc .btn,body #mid .btn,body #bar .btn,body .rc button.btn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;background-image:linear-gradient(180deg,#357F3D,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 body .rc .btn[disabled],body .rc button.btn[disabled]{background:linear-gradient(180deg,#EDF1F4,#DCE3E9)!important;background-image:none!important;border-color:#B9C4CC!important;color:#5A6B78!important;-webkit-text-fill-color:#5A6B78!important}
 </style>
+<style>
+/* عرض 800×360: ٣ أعمدة عشان الخمس كروت تبان من غير سكرول */
+@media (orientation:landscape) and (max-height:480px){
+  #grid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  .rc{padding:6px 9px!important;gap:4px!important}
+  .rc h3{font-size:12px!important}
+  .rc .ef{font-size:10.5px!important}
+}
+</style>
+<style>
+/* عرض: تصغير الحشو بس (أزرار اللمس تفضل 44) عشان صفّين الكروت يدخلوا 360 */
+@media (orientation:landscape) and (max-height:480px){
+  #grid{gap:6px!important}
+  .rc{padding:4px 8px!important;gap:3px!important}
+  .rc .top{gap:6px!important}
+  .rc .ico{width:24px!important;height:24px!important;flex:0 0 24px!important}
+  .rc h3{font-size:11.5px!important;line-height:1.1!important}
+  .rc .ef{font-size:10px!important;line-height:1.15!important;-webkit-line-clamp:1!important}
+  .rc .foot{padding-top:3px!important}
+  .rc .cost{font-size:10px!important;line-height:1.15!important}
+}
+</style>

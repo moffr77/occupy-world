@@ -122,7 +122,7 @@ body #bg{filter:saturate(1.15) brightness(1.06)!important}
 <div id="menu">
   <div id="bg"></div><div id="veil"></div>
   <div id="topbar">
-    <div id="ver">النسخة <span class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>11</i></span></div>
+    <div id="ver">النسخة <span class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>12</i></span></div>
     <div class="sp"></div>
     <button type="button" id="gearTop" onclick="location.href='settings.html'" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
     </div>
@@ -255,4 +255,23 @@ body #cont #contB{background:linear-gradient(180deg,#F8E7B8,#D8AE55)!important;b
 <style>
 body #cont #contB{background:#F3DFA6!important;background-image:none!important;border:2px solid #A97F2A!important;color:#4A3208!important;-webkit-text-fill-color:#4A3208!important;font-weight:900!important}
 body #cont #contB svg,body #cont #contB svg *{fill:#4A3208!important}
+</style>
+<style>
+/* عرض 800×360: كل حاجة تدخل الشاشة من غير قطع */
+@media (orientation:landscape) and (max-height:480px){
+  #word{font-size:34px!important;line-height:1!important}
+  #tag{font-size:10px!important;margin-top:1px!important}
+  #crown{width:34px!important}
+  #cont{margin-top:4px!important;padding:6px 10px!important;width:min(420px,70vw)!important}
+  #cont .ct1{margin-bottom:4px!important}
+  #cont .ct1 b{font-size:12.5px!important}
+  #cont .ct1 span{font-size:10px!important;line-height:1.25!important}
+  #contB{min-height:34px!important;font-size:13px!important}
+  #cta{height:42px!important;margin-top:4px!important;width:min(330px,52vw)!important}
+  #cta b{font-size:16px!important}
+  #row{margin-top:3px!important}
+  #row .sc{height:44px!important;width:78px!important}
+  #row .sc b{font-size:9.5px!important}
+  #row .sc img{width:18px!important;height:18px!important}
+}
 </style>
