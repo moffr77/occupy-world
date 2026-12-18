@@ -63,7 +63,29 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 .chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
-</style></head><body>
+</style><style>
+/* الأبحاث: عنصر عنصر — خلفية فاتحة، ألواح بيضاء، نص غامق */
+html,body{background:linear-gradient(180deg,#CFE9FF,#E8F6FF 50%,#DFF3D6)!important}
+body #bg{display:none!important}
+body #veil{background:none!important}
+body .pnl{background:#FFFFFF!important;border:2px solid #ECC576!important;border-radius:12px!important;box-shadow:0 2px 6px rgba(18,48,63,.12)!important}
+body .hd{color:#8A5A12!important;font-weight:900!important}
+body .hd .d,body .hd span{color:#8A5A12!important}
+body .bd{color:#12303F!important}
+body .bd div{background:#F2F8FF!important;color:#12303F!important;border:1px solid #D7E8F4!important;border-radius:6px!important}
+body .bd b{color:#1F6F9E!important}
+body .col .ico svg,body .col .ic svg{stroke:#1F6F9E!important}
+body .col{background:#FFFFFF!important;border:2px solid #ECC576!important;border-radius:14px!important}
+</style>
+<style>body .rc{background-image:linear-gradient(180deg,#FFFFFF,#EFF7FF)!important;border:2px solid #ECC576!important;border-radius:12px!important}
+body .rc *{color:#12303F!important}
+body .rc .ttl,body .rc .nm,body .rc b{color:#8A5A12!important}
+body .rc .q,body .rc .desc{color:#2A4653!important}
+body .rc button,body .rc .go{background:linear-gradient(180deg,#57CC72,#3FB65A)!important;color:#0B2A12!important;border:2px solid #2C8B43!important;border-radius:10px!important;font-weight:900!important}
+body .rc button *,body .rc .go *{color:#0B2A12!important;stroke:#0B2A12!important}
+body .rc .dot,body .rc .pips i{background:#CFE3F2!important}
+</style>
+</head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="bar"><div class="nb" onclick="ST.go(ST.get('occ.save')?'world.html':'index.html')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>رجوع</div><h1>الأبحاث</h1>
  <div id="chips"><div class="chip gold"><div class="ic"></div><div><div class="lb">الذهب</div><div class="vl" id="r-gold">0</div></div></div>
@@ -130,3 +152,35 @@ setInterval(function(){ if(!S) return; O.tick(S,Date.now()); paintRes(); },1000)
 setInterval(function(){ if(!S) return; UI.store(S); },5000);
 if(S) render();
 </script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>
+<style>
+body #bar{background:#FFFFFF!important;background-image:none!important;border-bottom:2px solid #ECC576!important}
+body #bar,body #bar *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+body #bar button,body #bar .bk{background:#F2F8FF!important;border:1px solid #ECC576!important;border-radius:8px!important}
+</style>
+<style>
+/* شريط العنوان وزر الرجوع: فاتح بدل الكحلي */
+body .hd{background:linear-gradient(180deg,#FFF7E2,#FDEBC0)!important;border-bottom:2px solid #ECC576!important;border-radius:10px 10px 0 0!important}
+body .hd,body .hd *{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important;text-shadow:none!important}
+body .hd .d{background:linear-gradient(135deg,#F6DFA6,#E2BD63)!important;border:1px solid #A97F2A!important}
+body .nb{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .nb svg,body .nb svg *{stroke:#12303F!important;fill:none!important}
+body .ico{background:linear-gradient(180deg,#EAF7E4,#CDE7BC)!important;border:2px solid #85C3A9!important;color:#12303F!important}
+body .ico svg,body .ico svg *{stroke:#12303F!important;fill:none!important}
+</style>
+<style>
+/* أزرار الإجراء: أخضر أغمق + نص أبيض (تباين ≥ 4.5) */
+body .btn,body .b2,body button.pri{background:linear-gradient(180deg,#3E9A4A,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important}
+body .btn svg,body .btn svg *,body .b2 svg,body .b2 svg *{stroke:#FFFFFF!important;fill:none!important}
+body .btn[disabled],body .btn.off{background:linear-gradient(180deg,#EDF1F4,#DCE3E9)!important;border-color:#B9C4CC!important;color:#5A6B78!important;-webkit-text-fill-color:#5A6B78!important}
+body .hd{background:linear-gradient(180deg,#FFF9EC,#FDF0D2)!important}
+body .hd,body .hd *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+</style>
+<style>
+/* أخضر أغمق: نص أبيض بتباين ≥ 4.5 */
+body .btn,body #cta,body .cta,body #goalcard .gbtn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;border-color:#256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+</style>
+<style>
+/* زر «ابحث» داخل كروت الأبحاث: أخضر أغمق + نص أبيض */
+body .rc .btn,body #mid .btn,body #bar .btn,body .rc button.btn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;background-image:linear-gradient(180deg,#357F3D,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body .rc .btn[disabled],body .rc button.btn[disabled]{background:linear-gradient(180deg,#EDF1F4,#DCE3E9)!important;background-image:none!important;border-color:#B9C4CC!important;color:#5A6B78!important;-webkit-text-fill-color:#5A6B78!important}
+</style>

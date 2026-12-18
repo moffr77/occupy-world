@@ -25,7 +25,21 @@
 .chip:after,.nb:after,.ib:after,.tb:after,.bt:after,.tab:after,.ph:after,.ab:after,.px:after,.sb:after,.rb:after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:100%;height:100%;min-width:44px;min-height:44px;pointer-events:auto}
-</style></head><body>
+</style><style>
+/* الإعدادات: عنصر عنصر — خلفية فاتحة وألواح بيضاء ونص غامق */
+html,body{background:linear-gradient(180deg,#CFE9FF,#E8F6FF 50%,#DFF3D6)!important}
+body #bg{display:none!important}
+body #veil{background:none!important}
+body .pnl{background:#FFFFFF!important;border:2px solid #ECC576!important;border-radius:12px!important}
+body .pnl .hd,body .pnl .hd *{color:#8A5A12!important;font-weight:900!important}
+body .row{background:#F2F8FF!important;border:1px solid #D7E8F4!important;border-radius:8px!important}
+body .row,body .row *{color:#12303F!important}
+body .row .tt{color:#1F6F9E!important;font-weight:800!important}
+body .btn{background:linear-gradient(180deg,#57CC72,#3FB65A)!important;color:#0B2A12!important;border:2px solid #2C8B43!important;border-radius:10px!important;font-weight:900!important}
+body .btn *{color:#0B2A12!important}
+body .info div{background:#FFF7E0!important;border:1px solid #ECC576!important;color:#5A4318!important}
+</style>
+</head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="bar"><div class="nb" onclick="ST.go(ST.get('occ.save')?'world.html':'index.html')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>رجوع</div><h1>الإعدادات</h1><div class="sp"></div><div class="nb" onclick="location.href='world.html'">الخريطة</div></div>
 <div class="wrap">
@@ -46,7 +60,7 @@
       <div class="row"><div class="tt"><b>جودة عالية</b><span>توهج وظلال كاملة — إيقافها يرفع السلاسة.</span></div><div class="sw" id="sw-quality"><i></i></div></div>
     </div></div>
     <div class="pnl"><div class="hd"><span class="d"></span>عن اللعبة</div><div class="bd">
-      <div class="info"><div>النسخة <b class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>10</i></b></div><div>الدول <b>175</b></div><div>الخريطة <b>حقيقية</b></div><div>اللعب <b>بدون إنترنت</b></div></div>
+      <div class="info"><div>النسخة <b class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>11</i></b></div><div>الدول <b>175</b></div><div>الخريطة <b>حقيقية</b></div><div>اللعب <b>بدون إنترنت</b></div></div>
     </div></div>
   </div>
   <div class="col">
@@ -111,3 +125,50 @@ function askWipe(on){ document.getElementById('wipebox').style.display=(on===fal
 function wipe(){ ST.del('occ.save'); S=null; paint(); askWipe(false); UI.toast('تم مسح الحملة'); setTimeout(function(){ ST.go('campaign.html'); },700); }
 paint();
 </script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>
+<style>
+body .pnl,body .pnl *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .pnl .hd,body .pnl .hd *,body .pnl .tt{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important;font-weight:900!important}
+body .pnl b{color:#1F6F9E!important;-webkit-text-fill-color:#1F6F9E!important}
+body .btn,body .btn *{color:#0B2A12!important;-webkit-text-fill-color:#0B2A12!important}
+</style>
+<style>
+body .top,body .top *,body .hdr,body .hdr *,body #top,body #top *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+body .sub,body .sub *{color:#2A4653!important;-webkit-text-fill-color:#2A4653!important}
+</style>
+<style>
+body .nav-in,body .nav-in *,body .nb,body .nb *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+</style>
+<style>
+body .nav-in div,body .nav-in span,body .nav-in b,body .nav-in h1{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important;text-shadow:none!important}
+</style>
+<style>
+body .nav-in{background:#FFFFFF!important;border-bottom:2px solid #ECC576!important;box-shadow:0 2px 6px rgba(18,48,63,.10)!important}
+body .nav-in,body .nav-in *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+</style>
+<style>
+body #bar{background:#FFFFFF!important;background-image:none!important;border-bottom:2px solid #ECC576!important}
+body #bar,body #bar *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+body #bar button,body #bar .bk{background:#F2F8FF!important;border:1px solid #ECC576!important;border-radius:8px!important}
+</style>
+<style>
+/* شريط العنوان وأزرار الرجوع والمفاتيح: فاتحة بدل الكحلي */
+body .hd{background:linear-gradient(180deg,#FFF7E2,#FDEBC0)!important;border-bottom:2px solid #ECC576!important;border-radius:10px 10px 0 0!important}
+body .hd,body .hd *{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important;text-shadow:none!important}
+body .hd .d{background:linear-gradient(135deg,#F6DFA6,#E2BD63)!important;border:1px solid #A97F2A!important}
+body .nb{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .nb svg,body .nb svg *{stroke:#12303F!important;fill:none!important}
+body .sw{background:linear-gradient(180deg,#EAF7E4,#D6EEC8)!important;border:2px solid #85C3A9!important;border-radius:20px!important}
+body .sw i{background:linear-gradient(180deg,#F6DFA6,#E2BD63)!important;border:2px solid #A97F2A!important}
+</style>
+<style>
+/* أزرار الإجراء: أخضر أغمق + نص أبيض */
+body .btn{background:linear-gradient(180deg,#3E9A4A,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important}
+body .btn svg,body .btn svg *{stroke:#FFFFFF!important;fill:none!important}
+body .btn.danger{background:linear-gradient(180deg,#C0392B,#8E2A20)!important;border-color:#7A231A!important}
+body .hd{background:linear-gradient(180deg,#FFF9EC,#FDF0D2)!important}
+body .hd,body .hd *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
+</style>
+<style>
+/* أخضر أغمق: نص أبيض بتباين ≥ 4.5 */
+body .btn,body #cta,body .cta,body #goalcard .gbtn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;border-color:#256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+</style>

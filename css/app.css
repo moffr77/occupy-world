@@ -50,3 +50,14 @@ body.lowq #lbl .lb text{ stroke-width:1.1; }
 body.lowq .bt .g img, body.lowq .chip .ic{ filter:none; }
 body.lowq #land path.sel{ filter:none; }
 body.lowq #mapwrap{ box-shadow:none; }
+
+/* ===== الشريط العلوي المبهج — مشترك بين كل الصفحات (قرار main 19/12) ===== */
+body .chip{background:#FFFFFF!important;border:2px solid #ECC576!important;border-radius:12px!important}
+body .chip .cn,body .chip .cv,body .chip span,body .chip b,body .chip .vl,body .chip .pv,body .chip .dl{
+  color:#12303F!important;-webkit-text-fill-color:#12303F!important;opacity:1!important;text-shadow:none!important;font-weight:800!important}
+body .chip .dl{color:#2E7D32!important;-webkit-text-fill-color:#2E7D32!important}
+body .chip.gold{border-color:#E0B24A!important}
+body .chip.oil{border-color:#3D9ED5!important}
+body .chip.steel{border-color:#8FA6B8!important}
+body .chip,body .chip *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .chip svg,body .chip svg *{stroke:#12303F!important}
