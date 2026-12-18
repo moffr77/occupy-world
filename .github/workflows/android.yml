@@ -11,10 +11,6 @@ on:
         description: "Release tag to wrap (empty = latest)"
         required: false
         default: ""
-      app_id:
-        description: "Application id (com.ghazw.occupy2 installs alongside the old one)"
-        required: false
-        default: "com.ghazw.occupy"
       dry_run:
         description: "Build test only — do not publish the APK on the release"
         required: false
@@ -76,7 +72,7 @@ jobs:
         env:
           VNAME: ${{ steps.web.outputs.vname }}
           VCODE: ${{ steps.web.outputs.vcode }}
-          APPID: ${{ inputs.app_id || 'com.ghazw.occupy' }}
+          APPID: com.ghazw.occupy3
         run: |
           set -euo pipefail
           PKGDIR=$(printf '%s' "$APPID" | tr '.' '/')
@@ -336,7 +332,8 @@ jobs:
           echo "APK=$APK" >> "$GITHUB_ENV"
 
       - name: Publish the APK on the release
-        if: ${{ inputs.dry_run != 'true' }}
+        # قرار main 18/12: أي بناء حد تاني بدأه ماينشرش. النشر لتشغيل يدوي بس وdry_run=false
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
