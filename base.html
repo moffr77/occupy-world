@@ -373,7 +373,16 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
   #res .chip{height:44px!important}
   #railL .rl,#railR .rl{width:44px!important;height:44px!important}
 }
-</style><link rel="prefetch" href="world.html"></head><body>
+</style><link rel="prefetch" href="world.html"><style>
+/* كروت القاعدة ملوّنة — نفس الشبكة ونفس المقاسات، اللون بس */
+body .bc:nth-child(4n+1) .cardhead,body .bc:nth-child(4n+1){--bcc:#C0392B}
+body .bc:nth-child(4n+2){--bcc:#1F6F9E}
+body .bc:nth-child(4n+3){--bcc:#2E7D32}
+body .bc:nth-child(4n+4){--bcc:#ECC576}
+body .bc{background:var(--bcc,#1F6F9E)!important;border:2px solid #ECC576!important}
+body .bc .nm,body .bc .ttl{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+</style>
+</head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="top">
   <div id="who"><img class="fl" id="wflag" src="img/flags/EGY.svg"><div><div class="nm" id="wname">مصر</div><div class="sb" id="wdoc">هجوم مدرع</div></div></div>
@@ -508,3 +517,38 @@ html body #railL .rl,html body #railR .rl,html body .rl{
 }
 </style>
 <script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>
+<style>
+body .bc .nm,body .bc .ttl,body .bc .bcname,body .bc b{color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
+body .bc:nth-child(4n+4) .nm,body .bc:nth-child(4n+4) .ttl,body .bc:nth-child(4n+4) b{color:#4A3208!important;text-shadow:none!important}
+</style>
+<style>
+/* الشريط العلوي وكروت القواعد: فاتح بدل الكحلي */
+body #top{background:linear-gradient(180deg,#FFFFFF,#EAF7E4)!important;border-bottom:2px solid #ECC576!important;box-shadow:0 3px 10px rgba(18,48,63,.10)!important}
+body #top,body #top *{color:#12303F!important;-webkit-text-fill-color:#12303F!important;text-shadow:none!important}
+body #who{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;border-radius:10px!important}
+body #who b,body #who strong{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
+body #top .chip{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;border-radius:10px!important;box-shadow:0 2px 5px rgba(18,48,63,.10)!important}
+body #top .chip.gold{border-color:#D8AE55!important}
+body #top .chip.oil{border-color:#3D9ED5!important}
+body #top .chip.steel{border-color:#9AA7B2!important}
+body #top .chip.ur{border-color:#85C3A9!important}
+body #top .chip.wc{border-color:#ECC576!important}
+body #top .nb{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;border-radius:10px!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #top .nb svg,body #top .nb svg *{stroke:#12303F!important;fill:none!important}
+body .bc .buy{background:linear-gradient(180deg,#FFFFFF,#FFF3D6)!important;border-top:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important;font-weight:900!important}
+body .bc .buy svg,body .bc .buy svg *{stroke:#8A5A12!important;fill:none!important}
+body .bc .nm,body .bc .ef{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+body .bc.gold .nm,body .bc.gold .ef{color:#12303F!important;-webkit-text-fill-color:#12303F!important;text-shadow:none!important}
+</style>
+<style>
+/* خلفية الصفحة وعنوان القسم: فاتحة */
+body{background:linear-gradient(180deg,#F4FBEF,#EAF7E4 40%,#DFF3D6)!important}
+body h2.sec,body h2.sec *{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important;background:linear-gradient(180deg,#FFF7E2,#FDEBC0)!important;text-shadow:none!important;border-bottom:2px solid #ECC576!important;border-radius:8px!important;padding:3px 8px!important}
+body .bc .art{background:radial-gradient(64% 92% at 50% 76%,rgba(255,255,255,.55),rgba(255,255,255,0) 72%)!important}
+</style>
+<style>
+/* الكروت الذهبية: نص غامق (التباين ≥ 4.5) */
+body .bc:nth-child(4n+4) .nm,body .bc:nth-child(4n+4) .ef,body .bc:nth-child(4n+4) .buy{color:#4A3208!important;-webkit-text-fill-color:#4A3208!important;text-shadow:none!important}
+body .bc:nth-child(4n+4) .buy{background:linear-gradient(180deg,#FFFFFF,#FFF3D6)!important}
+</style>
+<style>body h2.sec,body h2.sec *{color:#4A3208!important;-webkit-text-fill-color:#4A3208!important}</style>

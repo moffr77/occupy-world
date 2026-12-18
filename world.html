@@ -438,9 +438,9 @@ body.panon #objchip{display:none}
 body.newui #leftcol{display:none!important}
 /* قرار main 18/12 (تعديل 6:35): الفراغ فوق الخريطة بيتلوّن بلون حدّها العلوي بالظبط، واللي تحتها بلون حدّها السفلي،
    بشريطين بيتحسبوا من مكان الخريطة نفسها (paintSea) — مش متدرّج على طول الـwrap لأن الخريطة بتاخد الشريط اللي في النص بس. */
-#mapwrap{min-height:0!important;overflow:hidden!important;background:#39546d!important}
-#seaT,#seaB{position:absolute;left:0;right:0;z-index:0;pointer-events:none;display:none;background:#3c5773!important}
-#seaB{background:#39546d!important}
+#mapwrap{min-height:0!important;overflow:hidden!important;background:#3D9ED5!important}
+#seaT,#seaB{position:absolute;left:0;right:0;z-index:0;pointer-events:none;display:none;background:#3D9ED5!important}
+#seaB{background:#3D9ED5!important}
 /* لما تصغّر لآخر حد الخريطة بتبقى شريط في النص — الخلفية بتكمّل شكل البحر بدل ما تبان مساحة فاضية */
 
 #zoomctl{display:flex!important;position:absolute!important;left:52px!important;top:auto!important;bottom:64px!important;flex-direction:row!important;gap:5px!important;pointer-events:auto!important;z-index:40!important}
@@ -547,6 +547,17 @@ body #obj{background:#FFFFFF!important;border:2px solid var(--br-gold)!important
 body #obj *{color:var(--br-ink)!important}
 </style>
 <style></style>
+<style>
+/* كبسولات الموارد: فاتحة ونص غامق — اللون الأصلي لكل مورد على الحد بس */
+body #res .chip{background:#FFFFFF!important;border:2px solid #ECC576!important;border-radius:12px!important}
+body #res .chip .cn,body #res .chip .cv,body #res .chip span,body #res .chip b{color:#12303F!important;text-shadow:none!important}
+body #res .chip.gold{border-color:#E0B24A!important}
+body #res .chip.oil{border-color:#3D9ED5!important}
+body #res .chip.steel{border-color:#8FA6B8!important}
+</style>
+<style>body #res .chip div.vl,body #res .chip .vl{color:#12303F!important;-webkit-text-fill-color:#12303F!important;opacity:1!important;filter:none!important}
+body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+</style>
 </head><body>
 <div id="mapload"><div class="sp"></div><div>بنجهّز الخريطة…</div></div>
 
@@ -3664,4 +3675,60 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   <div class="cn bl"><svg viewBox="0 0 40 40" fill="none"><path d="M2 20 L2 6 Q2 2 6 2 L20 2" stroke="#e8c877" stroke-width="1.4"/><path d="M6 20 L6 9 Q6 6 9 6 L20 6" stroke="rgba(232,200,119,.45)" stroke-width="1"/><path d="M14 2.6 L18 6.6 L14 10.6 L10 6.6 Z" fill="#e8c877" opacity=".95"/><circle cx="6.6" cy="6.6" r="1.5" fill="#f6e3b6"/></svg></div>
   <div class="cn br"><svg viewBox="0 0 40 40" fill="none"><path d="M2 20 L2 6 Q2 2 6 2 L20 2" stroke="#e8c877" stroke-width="1.4"/><path d="M6 20 L6 9 Q6 6 9 6 L20 6" stroke="rgba(232,200,119,.45)" stroke-width="1"/><path d="M14 2.6 L18 6.6 L14 10.6 L10 6.6 Z" fill="#e8c877" opacity=".95"/><circle cx="6.6" cy="6.6" r="1.5" fill="#f6e3b6"/></svg></div>
 </div>
-<script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>
+<script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html><style>
+body #res .chip,body #res .chip *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #res .chip svg,body #res .chip svg *{stroke:#12303F!important}
+body #objchip,body #objchip *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #objchip b,body #objchip .g{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
+</style>
+<style>
+body #res .chip .lb,body #res .chip .pv,body #res .chip .pv *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .gt,body .gt *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body .gt b{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
+</style>
+<style>
+body #objchip,body #objchip *,body #obj *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #objchip b,body #obj b,body #objchip .hi,body #obj .hi{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
+body #objchip button,body #obj button{background:#F2F8FF!important;border:2px solid #ECC576!important;color:#12303F!important;border-radius:10px!important}
+body #objchip button.atk,body #obj button.atk{background:linear-gradient(180deg,#57CC72,#3FB65A)!important;color:#0B2A12!important;border-color:#2C8B43!important}
+</style>
+<style>
+/* كارت الهدف: فاتح بدل الكحلي — آخر سطح غامق في شاشة الخريطة */
+body #goalcard{background:linear-gradient(180deg,#FFFFFF,#FFF7E2)!important;border:2px solid #ECC576!important;border-radius:12px!important;box-shadow:0 6px 18px rgba(18,48,63,.20)!important;backdrop-filter:none!important}
+body #goalcard,body #goalcard *{color:#12303F!important;-webkit-text-fill-color:#12303F!important;text-shadow:none!important}
+body #goalcard .gt,body #goalcard .gt *{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
+body #goalcard .gt svg,body #goalcard .gt svg *{stroke:#8A5A12!important;fill:none!important}
+body #goalcard .gb2 b{color:#C0392B!important;-webkit-text-fill-color:#C0392B!important}
+body #goalcard .gp{color:#2E5E4E!important;-webkit-text-fill-color:#2E5E4E!important}
+body #goalcard .gbtn{background:linear-gradient(180deg,#57CC72,#3FB65A)!important;border:2px solid #2C8B43!important;color:#0B2A12!important;-webkit-text-fill-color:#0B2A12!important;font-weight:900!important}
+body #goalcard .gbtn svg,body #goalcard .gbtn svg *{stroke:#0B2A12!important;fill:none!important}
+body #goalcard .gbtn.ghost{background:#F2F8FF!important;border-color:#ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #goalcard .gbtn.ghost svg,body #goalcard .gbtn.ghost svg *{stroke:#12303F!important}
+</style>
+<style>
+/* أزرار الشريط العلوي والسفلي والتاريخ: فاتحة بدل الكحلي */
+body .rb2{background:linear-gradient(180deg,#FFFFFF,#EAF7E4)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important;box-shadow:0 2px 6px rgba(18,48,63,.14)!important}
+body .rb2 svg,body .rb2 svg *{stroke:#12303F!important;fill:none!important}
+body #bottom .tb,body #bottom .tab{background:linear-gradient(180deg,#FFFFFF,#EAF7E4)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #bottom .tb svg,body #bottom .tb svg *,body #bottom .tab svg,body #bottom .tab svg *{stroke:#12303F!important;fill:none!important}
+body #bottom .tb.on{background:linear-gradient(180deg,#F6DFA6,#E2BD63)!important;border-color:#A97F2A!important}
+body #bottom .tb.on svg,body #bottom .tb.on svg *{stroke:#12303F!important}
+body #bottom .tab.on{background:linear-gradient(180deg,#CDE7BC,#A9D6BE)!important;border-color:#2E7D32!important}
+body #gdate{background:linear-gradient(180deg,#FFFFFF,#EAF7E4)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #gdate *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+</style>
+<style>body{background:linear-gradient(180deg,#BFE3FF,#E8F6FF 45%,#DFF3D6)!important}</style>
+<style>
+/* زر الهجوم: أخضر أغمق + نص أبيض */
+body #goalcard .gbtn{background:linear-gradient(180deg,#3E9A4A,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body #goalcard .gbtn svg,body #goalcard .gbtn svg *{stroke:#FFFFFF!important;fill:none!important}
+body #goalcard .gbtn.ghost{background:#FFFFFF!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+body #goalcard .gbtn.ghost svg,body #goalcard .gbtn.ghost svg *{stroke:#12303F!important}
+</style>
+<style>
+/* أخضر أغمق: نص أبيض بتباين ≥ 4.5 */
+body .btn,body #cta,body .cta,body #goalcard .gbtn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;border-color:#256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+</style>
+<style>
+body #goalcard .gbtn.ghost{background:#FFFFFF!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+</style>
