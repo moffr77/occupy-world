@@ -507,6 +507,46 @@ body.newui #mission{display:none!important}
 }
 html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,.06)}
 </style>
+<style>
+/* ===== اتجاه مبهج — قرار محمد 19/12: ألوان زاهية، الذهبي للعناوين والحدود بس ===== */
+:root{--br-sky:#CFE9FF;--br-grass:#7FD06A;--br-panel:#FFFFFF;--br-ink:#12303F;--br-gold:#C8952F;--br-btn:#2F9BE0;--br-go:#3FB65A}
+html,body{background:linear-gradient(180deg,#BFE3FF 0%,#E8F6FF 55%,#DFF3D6 100%)!important;color:var(--br-ink)!important}
+/* الشريط العلوي: فاتح */
+body #top{background:linear-gradient(180deg,#FFFFFF,#EAF6FF)!important;border-bottom:2px solid var(--br-gold)!important;color:var(--br-ink)!important}
+body #top *{color:var(--br-ink)!important}
+/* أزرار الخريطة الوظيفية: أيقونة + كلمة، ٦٤ × ٤٨، ملوّنة وواضحة */
+body #zoomctl .zb{width:auto!important;min-width:64px!important;max-width:80px!important;height:48px!important;
+  padding:0 8px!important;font-size:13px!important;line-height:1!important;gap:5px!important;justify-content:center!important;
+  background:var(--br-panel)!important;border:2px solid var(--br-btn)!important;color:var(--br-ink)!important;border-radius:12px!important;
+  box-shadow:0 2px 0 rgba(0,0,0,.08)!important}
+body #zoomctl .zb svg{width:15px!important;height:15px!important;flex:0 0 auto;stroke:var(--br-btn)}
+body #zoomctl .zb::after{content:attr(data-ar);font-size:13px;font-weight:800;white-space:nowrap}
+body #zoomctl .zb.cmp{border-color:var(--br-go)!important}
+body #zoomctl .zb.cmp svg{stroke:var(--br-go)}
+/* زر الهجوم الأساسي: ١٤٤–١٦٨ × ٤٨ وخط ١٥ */
+body .ab.atk{min-width:144px!important;max-width:168px!important;height:48px!important;font-size:15px!important;font-weight:900!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  background:linear-gradient(180deg,#57CC72,#3FB65A)!important;color:#0B2A12!important;border:2px solid #2C8B43!important;border-radius:12px!important;
+  box-shadow:0 3px 0 #2C8B43!important}
+body .ab.atk.off{background:#DDE7EC!important;color:#7A8B93!important;border-color:#B9C8CF!important;box-shadow:none!important}
+/* الألواح: بيضاء بحافة ذهبية رقيقة */
+body .card,body .panel,body .pc,body #obj,body .sheet{background:var(--br-panel)!important;border:2px solid var(--br-gold)!important;color:var(--br-ink)!important}
+</style>
+<style>
+/* أسطح الواجهة: فاتحة — بعد قياس الـDOM */
+body #top{background:linear-gradient(180deg,#FFFFFF,#E6F5FF)!important;border-bottom:2px solid var(--br-gold)!important}
+body #top *{color:var(--br-ink)!important;fill:var(--br-ink)}
+body #bottom{background:linear-gradient(180deg,#FFFFFF,#EAF7E4)!important;border-top:2px solid var(--br-gold)!important}
+body #bottom *{color:var(--br-ink)!important}
+body #railL,body #railR,body #railScroll{background:rgba(255,255,255,.86)!important;border:1px solid #BEE0F2!important}
+body #railL .rl,body #railR .rl{background:#FFFFFF!important;border:1px solid #BEE0F2!important;color:var(--br-ink)!important}
+body #railL .rl .rt,body #railR .rl .rt{color:var(--br-ink)!important}
+body #objchip{background:#FFFFFF!important;color:var(--br-ink)!important;border:2px solid var(--br-gold)!important}
+body #maplegend{background:rgba(255,255,255,.92)!important;color:var(--br-ink)!important;border:1px solid #BEE0F2!important}
+body #obj{background:#FFFFFF!important;border:2px solid var(--br-gold)!important}
+body #obj *{color:var(--br-ink)!important}
+</style>
+<style></style>
 </head><body>
 <div id="mapload"><div class="sp"></div><div>بنجهّز الخريطة…</div></div>
 
@@ -574,10 +614,10 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 <div id="ccard"></div>
 <div id="maplegend"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد</div>
 <div id="zoomctl">
-  <button class="zb" onclick="zoomBy(1.35)" title="تقريب"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
-  <button class="zb" onclick="zoomBy(0.74)" title="تباعد"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>
-  <button class="zb cmp" onclick="resetView()" title="العالم كله"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 5.4l1.9 5.2 5.2 1.9-5.2 1.9L12 19.6l-1.9-5.2L4.9 12.5l5.2-1.9z" stroke-linejoin="round"/></svg></button>
-  <button class="zb" id="back" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="zb" data-ar="تكبير" onclick="zoomBy(1.35)" title="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
+  <button class="zb" data-ar="تصغير" onclick="zoomBy(0.74)" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>
+  <button class="zb cmp" data-ar="تمركز" onclick="resetView()" title="تمركز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 5.4l1.9 5.2 5.2 1.9-5.2 1.9L12 19.6l-1.9-5.2L4.9 12.5l5.2-1.9z" stroke-linejoin="round"/></svg></button>
+  <button class="zb" id="back" data-ar="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div></div>
 <script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_paths.js?v=20261217a"></script><script src="js/occ_geo.js?v=20261217c"></script><script src="js/occ_cities.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217g"></script><script src="js/occ_map.js?v=20261217c"></script><script>
 var C=window.OCC_COUNTRIES, P=window.OCC_PATHS, O=window.OCC;
