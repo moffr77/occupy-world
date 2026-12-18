@@ -15,6 +15,10 @@ on:
         description: "Application id (com.ghazw.occupy2 installs alongside the old one)"
         required: false
         default: "com.ghazw.occupy"
+      dry_run:
+        description: "Build test only — do not publish the APK on the release"
+        required: false
+        default: "false"
   push:
     branches: [main]
     paths:
@@ -332,6 +336,7 @@ jobs:
           echo "APK=$APK" >> "$GITHUB_ENV"
 
       - name: Publish the APK on the release
+        if: ${{ inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
