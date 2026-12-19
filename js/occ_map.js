@@ -475,6 +475,16 @@
         }
       }
       if(!spot){ dropped.push(it); continue; }
+      /* حارس الحافة (main 19/12): أي بلوك طرفه أقرب من 4px لحافة الشاشة يتزحزح لجوه،
+         ولو مالقاش مكان يتزحزح له من غير تعارض يتشال — ممنوع اسم مقطوع. */
+      var M4=4/k, sdx=0, sdy=0;
+      if(spot.r.x0<VX0+M4) sdx=(VX0+M4)-spot.r.x0; else if(spot.r.x1>VX1-M4) sdx=(VX1-M4)-spot.r.x1;
+      if(spot.r.y0<VY0+M4) sdy=(VY0+M4)-spot.r.y0; else if(spot.r.y1>VY1-M4) sdy=(VY1-M4)-spot.r.y1;
+      if(sdx||sdy){
+        var rs={x0:spot.r.x0+sdx,y0:spot.r.y0+sdy,x1:spot.r.x1+sdx,y1:spot.r.y1+sdy};
+        if(free(rs)){ spot.r=rs; spot.cx+=sdx; spot.cy+=sdy; }
+        else { dropped.push(it); continue; }
+      }
       /* قرار main 18/12: الأعلام لكل الأسماء. لو العلم نفسه مش لاقي مكان، الاسم يتشال
          (ويرجع مع التقريب) — إلا بلدك/أراضيك/المختار فبيظهر بلا علم. */
       if(spot.noflag){
