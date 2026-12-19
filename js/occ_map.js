@@ -143,7 +143,7 @@
 
   function measure(fs,txt){ CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif'; return CX.measureText(txt).width; }
 
-  var FGAP=3.6;
+  var FGAP=2.0;   /* العلم لازق في اسمه: الفجوة الكلية على الشاشة ≤4px */
   function dims(fs,tw,kk){
     kk=kk||1;
     var gap=FGAP/kk;                     /* فجوة العلم/الاسم ببكسل شاشة ثابت */
@@ -179,8 +179,11 @@
       CX.strokeStyle='rgba(4,14,24,.92)'; CX.lineWidth=0.7;
       CX.strokeRect(x-fw/2, fy, fw, fh);
     }
-    var ty=fy+fh+gap+fs*0.75;
     CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
+    /* الفجوة بتتحسب من حبر الاسم نفسه (actualBoundingBox) — مش من صندوق الخط:
+       أسماء زي «مصر» مفيهاش حروف طويلة، فصندوق الخط بيسيب فجوة أكبر من المسموح */
+    var _mt=CX.measureText(it.n), _asc=(_mt.actualBoundingBoxAscent||fs*0.56);
+    var ty=fy+fh+gap+_asc-0.3/kk;
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.4,fs*0.21); CX.strokeStyle='rgba(3,12,20,.92)';
     CX.strokeText(it.n, x, ty);
@@ -199,7 +202,7 @@
     return false;
   }
   /* اسم بخط رفيع بره البلد الصغير جدًا، بخط واصل من مركزه */
-  function drawLeader(it,fs,cx,cy,bh,col){
+  function drawLeader(it,fs,cx,cy,bh,col,noText){
     col=col||colOf(it.id);
     var gx=it.x, gy=it.y;
     /* خط طويل قافز عبر البحر بيبان كأنه شرطة غلط على الخريطة — لو بعيد، الاسم يتشال أحسن */
@@ -209,6 +212,7 @@
     CX.strokeStyle='rgba(255,255,255,.35)'; CX.lineWidth=1/k;
     CX.beginPath(); CX.moveTo(gx,gy); CX.lineTo(cx,ey); CX.stroke();
     CX.beginPath(); CX.arc(gx,gy,1.0/k,0,6.2832); CX.fillStyle='rgba(255,255,255,.55)'; CX.fill();
+    if(noText) return;   /* البلوك رسم اسمه بالفعل — ممنوع اسم تاني لنفس الدولة */
     CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.3,fs*0.22); CX.strokeStyle='rgba(3,12,20,.92)';
@@ -350,7 +354,7 @@
        بنحوّلها لهامش إضافي حوالي كل ليبل = 0.6 من ارتفاعه، فوق GAP الأصلي. */
     function free(r){
       if(r.x0<VX0+0.4||r.y0<VY0+0.4||r.x1>VX1-0.4||r.y1>VY1-0.4) return false;
-      var i, pad=Math.max(0,(r.y1-r.y0))*0.75;
+      var i, pad=Math.max(0,(r.y1-r.y0))*0.22;
       for(i=0;i<ui.length;i++){ var u=ui[i];
         if(r.x0<u.x1+GAP/k+pad&&r.x1>u.x0-GAP/k-pad&&r.y0<u.y1+GAP/k+pad&&r.y1>u.y0-GAP/k-pad) return false; }
       for(i=0;i<placed.length;i++){ var p=placed[i];
@@ -372,12 +376,12 @@
        العرض الكامل: الأكبر مساحة بس (زي ما اتطلب) */
     function tier(it){ return (it.p>=92)?3:((it.imp)?2:1); }
     /* العرض الكامل: بلدك الأول، وبعده المهم (مساحة أو سكان أو اقتصاد) بالأهمية، والباقي بره */
-    items.sort(FULL ? function(A,B){ return (tier(B)-tier(A))||(B.sc-A.sc)||(B.a-A.a); }
-                     : function(A,B){ return (B.p-A.p)||((B.imp?1:0)-(A.imp?1:0))||(B.sc-A.sc); });
+    items.sort(FULL ? function(A,B){ return (tier(B)-tier(A))||(B.a-A.a)||(B.sc-A.sc); }
+                     : function(A,B){ return (B.p-A.p)||((B.imp?1:0)-(A.imp?1:0))||(B.a-A.a)||(B.sc-A.sc); });
     var SEGS=[];
 
     var dropped=[];
-    var CAPN=(k<2.6)?70:1e9;
+    var CAPN=(k<2.6)?90:1e9;
     var _nb={}; try{ var _S=window.S; if(_S&&window.OCC&&window.OCC.borders){ window.OCC.borders(_S).forEach(function(x){_nb[x]=1;}); } }catch(e){}
     LNB=_nb;
     var LBL=[];
@@ -385,9 +389,10 @@
       var it=items[i2];
       if(!_nb[it.id] && it.p<90 && placed.length>=CAPN){ dropped.push(it); continue; }
       /* العرض الكامل: أكبر 30 دولة بس، من غير خطوط واصلة */
-      if(FULL && it.p<90 && placed.length>=46){ dropped.push(it); continue; }
+      if(FULL && it.p<90 && placed.length>=90){ dropped.push(it); continue; }
       var fsA=fontFor(it.sc,k)/k;
-      var fs0=Math.min(fsA,FMAX);
+      var FSOFT=(k<1.2)?12.6:((k<1.45)?15.5:1e9);   /* الزوم البعيد: خط أصغر = أسماء أكتر من غير زحمة */
+      var fs0=Math.min(fsA,FMAX,FSOFT);
       var tw0=measure(fs0,it.n);
       if(tw0>MAXW && tw0>0) fs0=Math.max(fs0*(MAXW/tw0), fsA*0.62);
       fs0=Math.min(fs0,FMAX*1.35);
@@ -415,6 +420,45 @@
           if(free(r)&&inside(r)&&inCountry(it.id,cx0,r.y0+d.fh*0.55)&&inCountry(it.id,cx0,cy0)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
         }
       }
+      /* بحث خشن جوه حدود الدولة: الكبيرة ممنوع تنسى اسمها (قرار main 19/12) */
+      if(!spot && bb && bb.w>6 && bb.h>6){
+        var gxs=[-0.30,-0.15,0,0.15,0.30], gys=[-0.28,0,0.28];
+        for(var sg=0;sg<steps.length && !spot;sg++){
+          var fsg=fs0*steps[sg];
+          if(fsg<(it.p>=90?FMINP:FMIN)) break;
+          var twg=Math.min(measure(fsg,it.n),MAXW);
+          var dg=dims(fsg,twg,k);
+          for(var gyi=0;gyi<gys.length && !spot;gyi++){
+            for(var gxi=0;gxi<gxs.length && !spot;gxi++){
+              var cxg=it.x+gxs[gxi]*bb.w, cyg=it.y+gys[gyi]*bb.h;
+              var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
+              if(free(rg)&&inside(rg)&&inCountry(it.id,cxg,cyg)){ spot={r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it.id,noflag:false}; }
+            }
+          }
+        }
+      }
+      /* مرحلة تالتة: الاسم بره حدود البلد شوية مع خط واصل — بس للدول اللي ليها مساحة ظاهرة معقولة */
+      if(!spot && bb && bb.w*bb.h>=70 && k<1.35){
+        var offs3=null;
+        for(var sn=0; sn<steps.length && !spot; sn++){
+          var fsn=fs0*steps[sn];
+          if(fsn<(it.p>=90?FMINP:FMIN)) break;
+          var twn=Math.min(measure(fsn,it.n),MAXW);
+          var dn=dims(fsn,twn,k);
+          var g6=6/k, rr=[1,1.9,2.8], offs3=[];
+          for(var ri=0;ri<rr.length;ri++){
+            var R=ri?rr[ri]*(dn.bh*0.5+g6):(dn.bh*0.5+g6);
+            offs3.push([0,-R],[0,R],[-dn.bw*0.55*ri,-R],[dn.bw*0.55*ri,-R],[-dn.bw*0.55*ri,R],[dn.bw*0.55*ri,R],[-dn.bw*0.6*ri,0],[dn.bw*0.6*ri,0]);
+          }
+          for(var on=0;on<offs3.length;on++){
+            var cxn=it.x+offs3[on][0], cyn=it.y+offs3[on][1];
+            var rn={x0:cxn-dn.bw/2,y0:cyn-dn.bh/2,x1:cxn+dn.bw/2,y1:cyn+dn.bh/2};
+            var nm3=(it.p>=92?34:30)/k;
+            var near3=!bb||(cxn>=bb.x0-nm3-dn.bw*0.5&&cxn<=bb.x1+nm3+dn.bw*0.5&&cyn>=bb.y0-nm3-dn.bh*0.5&&cyn<=bb.y1+nm3+dn.bh*0.5);
+            if(free(rn)&&near3){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
+          }
+        }
+      }
       /* مفيش مكان للعلم+الاسم جوه البلد؟ الاسم لوحده بخط أصغر، وبرضه جوه البلد */
       if(!spot && bb){
         for(var si2=0;si2<steps.length && !spot;si2++){
@@ -431,6 +475,16 @@
         }
       }
       if(!spot){ dropped.push(it); continue; }
+      /* حارس الحافة (main 19/12): أي بلوك طرفه أقرب من 4px لحافة الشاشة يتزحزح لجوه،
+         ولو مالقاش مكان يتزحزح له من غير تعارض يتشال — ممنوع اسم مقطوع. */
+      var M4=4/k, sdx=0, sdy=0;
+      if(spot.r.x0<VX0+M4) sdx=(VX0+M4)-spot.r.x0; else if(spot.r.x1>VX1-M4) sdx=(VX1-M4)-spot.r.x1;
+      if(spot.r.y0<VY0+M4) sdy=(VY0+M4)-spot.r.y0; else if(spot.r.y1>VY1-M4) sdy=(VY1-M4)-spot.r.y1;
+      if(sdx||sdy){
+        var rs={x0:spot.r.x0+sdx,y0:spot.r.y0+sdy,x1:spot.r.x1+sdx,y1:spot.r.y1+sdy};
+        if(free(rs)){ spot.r=rs; spot.cx+=sdx; spot.cy+=sdy; }
+        else { dropped.push(it); continue; }
+      }
       /* قرار main 18/12: الأعلام لكل الأسماء. لو العلم نفسه مش لاقي مكان، الاسم يتشال
          (ويرجع مع التقريب) — إلا بلدك/أراضيك/المختار فبيظهر بلا علم. */
       if(spot.noflag){
@@ -440,7 +494,7 @@
       spot.r.id=it.id; spot.r.n=it.n; spot.r.fs=spot.fs; placed.push(spot.r);
       var _col=colOf(it.id), _st=landState(it.id);
       drawBlock(spot,it,_col);
-      if(spot.lead) drawLeader(it,spot.fs,spot.cx,spot.cy,spot.d.bh,_col);
+      if(spot.lead) drawLeader(it,spot.fs,spot.cx,spot.cy,spot.d.bh,_col,true);
       LBL.push({id:it.id,n:it.n,st:_st,col:_col,lead:!!spot.lead,fs:+(spot.fs||0).toFixed(2)});
     }
 

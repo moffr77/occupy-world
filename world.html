@@ -2155,7 +2155,7 @@ function drawLabels(force){
   var mw=document.getElementById('mapwrap'), W=mw.clientWidth, H=mw.clientHeight;
   if(CV.width!==Math.round(W*Math.min(2,window.devicePixelRatio||1))) cvSize();
   /* أثناء الإيماءة: ارسم صورة الليبلات المخزّنة مرة واحدة بدل إعادة حساب كل ليبل */
-  if(LBL_CACHE && !force && window._gesture && LBL_AT.w===W && LBL_AT.h===H){
+  if(LBL_CACHE && !force && window._gesture && LBL_AT.w===W && LBL_AT.h===H && Math.abs(k-LBL_AT.k)<0.002){
     var sc2=k/LBL_AT.k, dx=tx-LBL_AT.tx, dy=ty-LBL_AT.ty;
     CX.save(); CX.globalCompositeOperation='copy'; CX.imageSmoothingEnabled=true;
     CX.translate(W/2+dx, H/2+dy); CX.scale(sc2,sc2); CX.translate(-W/2,-H/2);
@@ -2219,7 +2219,10 @@ function drawLabels(force){
   var items=labelItems();
   CX.textAlign='center'; CX.textBaseline='middle';
   var _cap = (k<2.6) ? 34 : 1e9;   /* عند الزوم البعيد: أكبر 34 دولة بس، والباقي يظهر مع التقريب */
-  for(i=0;i<items.length;i++){
+  /* قرار main 19/12: مسار الليبلات القديم ده اتقفل — بقى في مسار واحد بس (occ_map.drawBlock)
+     عشان كان بيرسم فوق مسار occ_map ويكسر حساب التصادم (علم فوق اسم + أسماء متداخلة). */
+  var __LEGACY_LABELS=false;
+  for(i=0;i<items.length && __LEGACY_LABELS;i++){
     var it=items[i], sp=toScreen(it.cx,it.cy);
     if(sp[0]<-160||sp[0]>W+160||sp[1]<-60||sp[1]>H+60) continue;
     if(i>=_cap){ var _ip=false; try{ _ip=!!(S&&(it.id===S.iso||it.id===sel||(S.owned||[]).indexOf(it.id)>=0)); }catch(e){} if(!_ip) continue; }
@@ -3792,3 +3795,25 @@ body #gdate{direction:rtl!important;unicode-bidi:isolate!important}
 #ccard .ab.atk{grid-column:1 / -1!important;min-width:100%!important;width:auto!important}
 #ccard .ab:not(.atk){flex:none!important}
 </style>
+<style>
+/* كارت «هدفك الأول» قابل للطي — الخريطة هي المنتج (قرار main 19/12) */
+#goalcard{left:8px!important;top:52px!important;width:auto!important;max-width:210px!important;padding:4px 9px!important;cursor:pointer}
+#goalcard .gt{margin-bottom:0!important;cursor:pointer;font-size:11px!important}
+#goalcard.collapsed .gb2,#goalcard.collapsed .gp,#goalcard.collapsed .ga{display:none!important}
+#goalcard .gt .gchev{width:11px;height:11px;stroke:#f0d894;fill:none;stroke-width:2.2;transition:transform .18s}
+#goalcard:not(.collapsed) .gt .gchev{transform:rotate(180deg)}
+</style>
+<script>
+(function(){
+  var g=document.getElementById('goalcard'); if(!g) return;
+  var t=g.querySelector('.gt'); if(!t) return;
+  if(!t.querySelector('.gchev')){
+    var sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    sv.setAttribute('class','gchev'); sv.setAttribute('viewBox','0 0 24 24');
+    sv.innerHTML='<path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>';
+    t.appendChild(sv);
+  }
+  g.classList.add('collapsed');
+  t.addEventListener('click',function(e){ e.stopPropagation(); g.classList.toggle('collapsed'); });
+})();
+</script>
