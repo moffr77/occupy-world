@@ -363,7 +363,7 @@
        بنحوّلها لهامش إضافي حوالي كل ليبل = 0.6 من ارتفاعه، فوق GAP الأصلي. */
     function free(r){
       if(r.x0<VX0+0.4||r.y0<VY0+0.4||r.x1>VX1-0.4||r.y1>VY1-0.4) return false;
-      var i, pad=Math.max(0,(r.y1-r.y0))*0.10;   /* نفس تنفّس أقل = أسماء أكتر من غير تعارض */
+      var i, pad=Math.max(0,(r.y1-r.y0))*0.06;   /* نفس تنفّس أقل = أسماء أكتر من غير تعارض */
       for(i=0;i<ui.length;i++){ var u=ui[i];
         if(r.x0<u.x1+GAP/k+pad&&r.x1>u.x0-GAP/k-pad&&r.y0<u.y1+GAP/k+pad&&r.y1>u.y0-GAP/k-pad) return false; }
       for(i=0;i<placed.length;i++){ var p=placed[i];
@@ -387,8 +387,11 @@
     /* العرض الكامل: بلدك الأول، وبعده المهم (مساحة أو سكان أو اقتصاد) بالأهمية، والباقي بره */
     /* قرار main 19/12: الترتيب بالمساحة تنازليًا — أكبر دولة في العالم أولًا،
        مهما كانت أهميتها. بلدك وأراضيك والمختار ليهم الأولوية فوق الكل. */
+    /* دول لازم يكون اسمها ظاهر مهما كان (قرار main 19/12) — بتتحجز أول قبل الزحمة */
+    var MUSTSET={'NGA':1,'ETH':1,'KEN':1,'TZA':1,'ZAF':1,'DZA':1,'LBY':1,'EGY':1,'SDN':1,'SAU':1,
+              'COD':1,'AGO':1,'MOZ':1,'MDG':1,'MAR':1,'MLI':1,'NER':1,'TCD':1,'SOM':1};
     items.sort(function(A,B){
-      var pa=(A.p>=90?1:0), pb=(B.p>=90?1:0);
+      var pa=(A.p>=90?3:(MUSTSET[A.id]?2:1)), pb=(B.p>=90?3:(MUSTSET[B.id]?2:1));
       if(pa!==pb) return pb-pa;
       return ((B.ak||0)-(A.ak||0))||(B.a-A.a)||(B.sc-A.sc);
     });
@@ -430,25 +433,28 @@
         if(r.length>=4) out.push([r[r.length-2],r[r.length-1],r[0],r[1]]); }
       return (_SEGS[id]=out);
     }
-    function distRing(id,x,y){
-      var sg=segsOf(id), best=1e18;
+    function nearestRing(id,x,y){
+      var sg=segsOf(id), best=1e18, bx=x, by=y;
       for(var i=0;i<sg.length;i++){ var s=sg[i];
         var dx=s[2]-s[0], dy=s[3]-s[1], L=dx*dx+dy*dy;
         var t=L>0?((x-s[0])*dx+(y-s[1])*dy)/L:0; if(t<0)t=0; if(t>1)t=1;
-        var px=s[0]+t*dx-x, py=s[1]+t*dy-y, d=px*px+py*py;
-        if(d<best) best=d; }
-      return Math.sqrt(best);
+        var qx=s[0]+t*dx, qy=s[1]+t*dy, px=qx-x, py=qy-y, d=px*px+py*py;
+        if(d<best){ best=d; bx=qx; by=qy; } }
+      return {d:Math.sqrt(best), x:bx, y:by};
     }
-    /* قرار main 19/12: مركز الاسم لازم يكون جوّه أرض بلده أو على ≤٥.٣px شاشة (٨px في كادر ١٢٠٠) من حدوده.
-       ممنوع في البحر وممنوع جوّه الجار — دقة أهم من كمية. */
-    var EDGE=8/1.5;   /* px شاشة */
-    function onOwnLand(id,x,y){
+    /* قرار main 19/12 (نهائي): مركز الاسم ≤٢٠px في كادر ١٢٠٠ (١٣.٣px شاشة) من حدود دولته،
+       وصندوق الاسم لازم يلامس مضلع دولته — ممنوع يغرق في البحر. وممنوع جوّه الجار. */
+    var EDGE=20/1.5;   /* px شاشة = ٢٠px في كادر ١٢٠٠ */
+    function onOwnLand(id,x,y,r){
       if(inCountry(id,x,y)) return true;
-      return distRing(id,x,y)*k<=EDGE;
+      var nr=nearestRing(id,x,y);
+      if(nr.d*k>EDGE) return false;
+      if(!r) return true;
+      return nr.x>=r.x0&&nr.x<=r.x1&&nr.y>=r.y0&&nr.y<=r.y1;
     }
-    function okSpot(cx,cy,it,cap){ var a=anchorOf(it.id), dx=cx-a.x, dy=cy-a.y;
+    function okSpot(cx,cy,it,cap,r){ var a=anchorOf(it.id), dx=cx-a.x, dy=cy-a.y;
       cap=cap||(BIG15[it.id]?DMAXB:DMAX);
-      return Math.sqrt(dx*dx+dy*dy)*k<=cap && !inOther(cx,cy,it.id) && onOwnLand(it.id,cx,cy); }
+      return Math.sqrt(dx*dx+dy*dy)*k<=cap && !inOther(cx,cy,it.id) && onOwnLand(it.id,cx,cy,r); }
 
     var dropped=[], DRP=[];
     (function(){
@@ -498,7 +504,7 @@
         for(var oi=0;oi<offs.length;oi++){
           var cx0=it.x+offs[oi][0], cy0=it.y+offs[oi][1];
           var r={x0:cx0-d.bw/2,y0:cy0-d.bh/2,x1:cx0+d.bw/2,y1:cy0+d.bh/2};
-          if(free(r)&&inside(r)&&inCountry(it.id,cx0,r.y0+d.fh*0.55)&&inCountry(it.id,cx0,cy0)&&okSpot(cx0,cy0,it)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
+          if(free(r)&&inside(r)&&inCountry(it.id,cx0,cy0)&&okSpot(cx0,cy0,it,null,r)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
         }
       }
       /* بحث حلزوني: الأول جوه ٣٠px، وبعدين للدول الكبيرة جوه ٦٠px —
@@ -507,7 +513,7 @@
         var _a=anchorOf(it2.id), maxR=cap/k, _R=0;
         for(var sg=0;sg<steps.length;sg++){
           var fsg=fs02*steps[sg];
-          var _fmin=(it2.p>=90?FMINP:FMIN)*(BIG15[it2.id]?0.78:1);   /* الكبيرة تنزّل خطوة كمان */
+          var _fmin=(it2.p>=90?FMINP:FMIN)*(BIG15[it2.id]?0.62:1);   /* الكبيرة تنزّل خطوة كمان */
           if(fsg<_fmin) break;
           var twg=Math.min(measure(fsg,it2.n),MAXW), dg=dims(fsg,twg,k);
           for(_R=0;_R<=maxR+0.01;_R+=(_R<6/k?2/k:3/k)){
@@ -516,7 +522,7 @@
               var ang=(ai*2*Math.PI)/nA;
               var cxg=_a.x+Math.cos(ang)*_R, cyg=_a.y+Math.sin(ang)*_R;
               var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
-              if(free(rg)&&okSpot(cxg,cyg,it2,cap)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
+              if(free(rg)&&okSpot(cxg,cyg,it2,cap,rg)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
             }
           }
         }
@@ -544,7 +550,7 @@
             var rn={x0:cxn-dn.bw/2,y0:cyn-dn.bh/2,x1:cxn+dn.bw/2,y1:cyn+dn.bh/2};
             var nm3=((it.p>=92?34:30)+((it.ak||0)>=BIGA?34:0))/k;   /* دولة كبيرة: مساحة حركة أوسع للخط الواصل */
             var near3=!bb||(cxn>=bb.x0-nm3-dn.bw*0.5&&cxn<=bb.x1+nm3+dn.bw*0.5&&cyn>=bb.y0-nm3-dn.bh*0.5&&cyn<=bb.y1+nm3+dn.bh*0.5);
-            if(free(rn)&&near3&&okSpot(cxn,cyn,it)){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
+            if(free(rn)&&near3&&okSpot(cxn,cyn,it,null,rn)){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
           }
         }
       }
@@ -559,7 +565,7 @@
           for(var oi2=0;oi2<offs2.length;oi2++){
             var cx2=it.x+offs2[oi2][0], cy2=it.y+offs2[oi2][1];
             var r2={x0:cx2-bw2/2,y0:cy2-bh2/2,x1:cx2+bw2/2,y1:cy2+bh2/2};
-            if(free(r2)&&inside(r2)&&inCountry(it.id,cx2,cy2)&&okSpot(cx2,cy2,it)){ spot={r:r2,fs:fs2,cx:cx2,cy:cy2,d:d2,id:it.id,noflag:true}; break; }
+            if(free(r2)&&okSpot(cx2,cy2,it,null,r2)){ spot={r:r2,fs:fs2,cx:cx2,cy:cy2,d:d2,id:it.id,noflag:true}; break; }
           }
         }
       }
@@ -608,7 +614,7 @@
             var ang=(-Math.PI/2)+(ai*Math.PI/6);
             var cx3=it3.x+Math.cos(ang)*R, cy3=it3.y+Math.sin(ang)*R;
             var r3={x0:cx3-bw3/2,y0:cy3-bh3/2,x1:cx3+bw3/2,y1:cy3+bh3/2};
-            if(free(r3)&&okSpot(cx3,cy3,it3)){ found={r:r3,cx:cx3,cy:cy3}; break; }
+            if(free(r3)&&okSpot(cx3,cy3,it3,null,r3)){ found={r:r3,cx:cx3,cy:cy3}; break; }
           }
         }
         if(!found) continue;
