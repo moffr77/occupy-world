@@ -105,7 +105,7 @@
     return out;
   }
 
-  var SHORT={USA:'أمريكا',PNG:'بابوا غينيا',COD:'الكونغو',NCL:'كاليدونيا',MKD:'مقدونيا',TTO:'ترينيداد',GNQ:'غينيا الاستوائية',CAF:'أفريقيا الوسطى'};
+  var SHORT={USA:'أمريكا',PNG:'بابوا غينيا',NCL:'كاليدونيا',MKD:'مقدونيا',TTO:'ترينيداد',GNQ:'غينيا الاستوائية',CAF:'أفريقيا الوسطى'};
 
   function prio(id){
     var S=window.S||null, sel=window.sel||null;
@@ -343,12 +343,13 @@
         }
       }
     }catch(e){}
-    var ui=uiRects();
+    var ui=uiRects(); window.MAP_UI=ui;
     var placed=[];
     var MAXW=0.15*vw;
     var FMAX=0.072*vw;
     var FMIN=((k<2.6)?9.4:(k>=3?6.4:FSMIN))/k;   /* أدنى حجم خط على الشاشة */
-    var FMINP=((k<2.6)?8.0:6.6)/k;     /* سقف أدنى لبلدك/أراضيك: اسمها يبان دايماً */
+    var FMINP=((k<2.6)?8.0:6.6)/k;
+    var BIGA=300000;   /* كم²: فوق كده الاسم ممنوع يسقط عشان العلم */     /* سقف أدنى لبلدك/أراضيك: اسمها يبان دايماً */
 
     /* قاعدة main 18/12: الأسماء لازم يكون بينها «نفس» — مسافة المركزين ≥ ارتفاع الخط ×1.6.
        بنحوّلها لهامش إضافي حوالي كل ليبل = 0.6 من ارتفاعه، فوق GAP الأصلي. */
@@ -368,7 +369,7 @@
       var cc=CNT[id]||{};
       var sc=Math.max((cc.area||0)/1e6,(cc.pop||0)/1e8,(cc.gdp||0)/1e12);
       var imp=((cc.area||0)>=300000)||((cc.pop||0)>=25e6)||((cc.gdp||0)>=5e11)||((cc.pop||0)>=5e6&&(cc.gdp||0)>=2e11);
-      items.push({id:id, x:g.cx, y:g.cy, a:g.a||1, n:SHORT[id]||g.n, p:prio(id), sc:sc, imp:imp});
+      items.push({id:id, x:g.cx, y:g.cy, a:g.a||1, ak:(cc.area||0), n:SHORT[id]||g.n, p:prio(id), sc:sc, imp:imp});
     }
     var FULL=(k<1.5), ZOOMED=!FULL;
     var FULL_MAX=30;
@@ -376,20 +377,25 @@
        العرض الكامل: الأكبر مساحة بس (زي ما اتطلب) */
     function tier(it){ return (it.p>=92)?3:((it.imp)?2:1); }
     /* العرض الكامل: بلدك الأول، وبعده المهم (مساحة أو سكان أو اقتصاد) بالأهمية، والباقي بره */
-    items.sort(FULL ? function(A,B){ return (tier(B)-tier(A))||(B.a-A.a)||(B.sc-A.sc); }
-                     : function(A,B){ return (B.p-A.p)||((B.imp?1:0)-(A.imp?1:0))||(B.a-A.a)||(B.sc-A.sc); });
+    /* قرار main 19/12: الترتيب بالمساحة تنازليًا — أكبر دولة في العالم أولًا،
+       مهما كانت أهميتها. بلدك وأراضيك والمختار ليهم الأولوية فوق الكل. */
+    items.sort(function(A,B){
+      var pa=(A.p>=90?1:0), pb=(B.p>=90?1:0);
+      if(pa!==pb) return pb-pa;
+      return ((B.ak||0)-(A.ak||0))||(B.a-A.a)||(B.sc-A.sc);
+    });
     var SEGS=[];
 
-    var dropped=[];
+    var dropped=[], DRP=[];
     var CAPN=(k<2.6)?90:1e9;
     var _nb={}; try{ var _S=window.S; if(_S&&window.OCC&&window.OCC.borders){ window.OCC.borders(_S).forEach(function(x){_nb[x]=1;}); } }catch(e){}
     LNB=_nb;
     var LBL=[];
     for(var i2=0;i2<items.length;i2++){
       var it=items[i2];
-      if(!_nb[it.id] && it.p<90 && placed.length>=CAPN){ dropped.push(it); continue; }
+      if(!_nb[it.id] && it.p<90 && placed.length>=CAPN){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'cap'}); continue; }
       /* العرض الكامل: أكبر 30 دولة بس، من غير خطوط واصلة */
-      if(FULL && it.p<90 && placed.length>=90){ dropped.push(it); continue; }
+      if(FULL && it.p<90 && placed.length>=90){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'fullmax'}); continue; }
       var fsA=fontFor(it.sc,k)/k;
       var FSOFT=(k<1.2)?12.6:((k<1.45)?15.5:1e9);   /* الزوم البعيد: خط أصغر = أسماء أكتر من غير زحمة */
       var fs0=Math.min(fsA,FMAX,FSOFT);
@@ -422,7 +428,7 @@
       }
       /* بحث خشن جوه حدود الدولة: الكبيرة ممنوع تنسى اسمها (قرار main 19/12) */
       if(!spot && bb && bb.w>6 && bb.h>6){
-        var gxs=[-0.30,-0.15,0,0.15,0.30], gys=[-0.28,0,0.28];
+        var gxs=[0,-0.12,0.12,-0.24,0.24,-0.36,0.36,-0.46,0.46], gys=[0,-0.12,0.12,-0.24,0.24,-0.36,0.36];
         for(var sg=0;sg<steps.length && !spot;sg++){
           var fsg=fs0*steps[sg];
           if(fsg<(it.p>=90?FMINP:FMIN)) break;
@@ -438,14 +444,14 @@
         }
       }
       /* مرحلة تالتة: الاسم بره حدود البلد شوية مع خط واصل — بس للدول اللي ليها مساحة ظاهرة معقولة */
-      if(!spot && bb && bb.w*bb.h>=70 && k<1.35){
+      if(!spot && bb && bb.w*bb.h>=70 && (k<1.35||(it.ak||0)>=BIGA) && (it.ak||0)>=BIGA){
         var offs3=null;
         for(var sn=0; sn<steps.length && !spot; sn++){
           var fsn=fs0*steps[sn];
           if(fsn<(it.p>=90?FMINP:FMIN)) break;
           var twn=Math.min(measure(fsn,it.n),MAXW);
           var dn=dims(fsn,twn,k);
-          var g6=6/k, rr=[1,1.9,2.8], offs3=[];
+          var g6=6/k, rr=((it.ak||0)>=BIGA?[1,1.6,2.4,3.4,4.6,6]:[1,1.9,2.8]), offs3=[];
           for(var ri=0;ri<rr.length;ri++){
             var R=ri?rr[ri]*(dn.bh*0.5+g6):(dn.bh*0.5+g6);
             offs3.push([0,-R],[0,R],[-dn.bw*0.55*ri,-R],[dn.bw*0.55*ri,-R],[-dn.bw*0.55*ri,R],[dn.bw*0.55*ri,R],[-dn.bw*0.6*ri,0],[dn.bw*0.6*ri,0]);
@@ -453,7 +459,7 @@
           for(var on=0;on<offs3.length;on++){
             var cxn=it.x+offs3[on][0], cyn=it.y+offs3[on][1];
             var rn={x0:cxn-dn.bw/2,y0:cyn-dn.bh/2,x1:cxn+dn.bw/2,y1:cyn+dn.bh/2};
-            var nm3=(it.p>=92?34:30)/k;
+            var nm3=((it.p>=92?34:30)+((it.ak||0)>=BIGA?34:0))/k;   /* دولة كبيرة: مساحة حركة أوسع للخط الواصل */
             var near3=!bb||(cxn>=bb.x0-nm3-dn.bw*0.5&&cxn<=bb.x1+nm3+dn.bw*0.5&&cyn>=bb.y0-nm3-dn.bh*0.5&&cyn<=bb.y1+nm3+dn.bh*0.5);
             if(free(rn)&&near3){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
           }
@@ -474,7 +480,7 @@
           }
         }
       }
-      if(!spot){ dropped.push(it); continue; }
+      if(!spot){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'nofree'}); continue; }
       /* حارس الحافة (main 19/12): أي بلوك طرفه أقرب من 4px لحافة الشاشة يتزحزح لجوه،
          ولو مالقاش مكان يتزحزح له من غير تعارض يتشال — ممنوع اسم مقطوع. */
       var M4=4/k, sdx=0, sdy=0;
@@ -483,13 +489,14 @@
       if(sdx||sdy){
         var rs={x0:spot.r.x0+sdx,y0:spot.r.y0+sdy,x1:spot.r.x1+sdx,y1:spot.r.y1+sdy};
         if(free(rs)){ spot.r=rs; spot.cx+=sdx; spot.cy+=sdy; }
-        else { dropped.push(it); continue; }
+        else { dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'edge'}); continue; }
       }
       /* قرار main 18/12: الأعلام لكل الأسماء. لو العلم نفسه مش لاقي مكان، الاسم يتشال
          (ويرجع مع التقريب) — إلا بلدك/أراضيك/المختار فبيظهر بلا علم. */
       if(spot.noflag){
         var _pri=false; try{ var _S=window.S; _pri=!!(_S&&(it.id===_S.iso||it.id===window.sel||(_S.owned||[]).indexOf(it.id)>=0)); }catch(e){}
-        if(!_pri){ dropped.push(it); continue; }
+        /* دولة كبيرة: اسمها يفضل حتى لو العلم مالوش مكان — الاسم أهم من العلم */
+        if(!_pri && (it.ak||0)<BIGA){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'noflag'}); continue; }
       }
       spot.r.id=it.id; spot.r.n=it.n; spot.r.fs=spot.fs; placed.push(spot.r);
       var _col=colOf(it.id), _st=landState(it.id);
@@ -588,7 +595,7 @@
     /* مستطيلات الليبلات بكوردينات الخريطة (للدليل) */
     window.MAP_LEADS=SEGS.slice();
     window.MAP_RECTS=placed.map(function(r){ return {x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1,id:r.id||'',n:r.n||'',fs:r.fs||0}; });
-    window.MAP_LABELS=LBL;
+    window.MAP_LABELS=LBL; window.MAP_DROP=DRP;
     window.MAP_DEBUG={placed:placed.length,dropped:dropped.length,k:k};
   };
 
