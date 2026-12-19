@@ -350,7 +350,7 @@
        بنحوّلها لهامش إضافي حوالي كل ليبل = 0.6 من ارتفاعه، فوق GAP الأصلي. */
     function free(r){
       if(r.x0<VX0+0.4||r.y0<VY0+0.4||r.x1>VX1-0.4||r.y1>VY1-0.4) return false;
-      var i, pad=Math.max(0,(r.y1-r.y0))*0.75;
+      var i, pad=Math.max(0,(r.y1-r.y0))*0.22;
       for(i=0;i<ui.length;i++){ var u=ui[i];
         if(r.x0<u.x1+GAP/k+pad&&r.x1>u.x0-GAP/k-pad&&r.y0<u.y1+GAP/k+pad&&r.y1>u.y0-GAP/k-pad) return false; }
       for(i=0;i<placed.length;i++){ var p=placed[i];
@@ -372,12 +372,12 @@
        العرض الكامل: الأكبر مساحة بس (زي ما اتطلب) */
     function tier(it){ return (it.p>=92)?3:((it.imp)?2:1); }
     /* العرض الكامل: بلدك الأول، وبعده المهم (مساحة أو سكان أو اقتصاد) بالأهمية، والباقي بره */
-    items.sort(FULL ? function(A,B){ return (tier(B)-tier(A))||(B.sc-A.sc)||(B.a-A.a); }
-                     : function(A,B){ return (B.p-A.p)||((B.imp?1:0)-(A.imp?1:0))||(B.sc-A.sc); });
+    items.sort(FULL ? function(A,B){ return (tier(B)-tier(A))||(B.a-A.a)||(B.sc-A.sc); }
+                     : function(A,B){ return (B.p-A.p)||((B.imp?1:0)-(A.imp?1:0))||(B.a-A.a)||(B.sc-A.sc); });
     var SEGS=[];
 
     var dropped=[];
-    var CAPN=(k<2.6)?70:1e9;
+    var CAPN=(k<2.6)?90:1e9;
     var _nb={}; try{ var _S=window.S; if(_S&&window.OCC&&window.OCC.borders){ window.OCC.borders(_S).forEach(function(x){_nb[x]=1;}); } }catch(e){}
     LNB=_nb;
     var LBL=[];
@@ -385,9 +385,10 @@
       var it=items[i2];
       if(!_nb[it.id] && it.p<90 && placed.length>=CAPN){ dropped.push(it); continue; }
       /* العرض الكامل: أكبر 30 دولة بس، من غير خطوط واصلة */
-      if(FULL && it.p<90 && placed.length>=46){ dropped.push(it); continue; }
+      if(FULL && it.p<90 && placed.length>=90){ dropped.push(it); continue; }
       var fsA=fontFor(it.sc,k)/k;
-      var fs0=Math.min(fsA,FMAX);
+      var FSOFT=(k<1.2)?12.6:((k<1.45)?15.5:1e9);   /* الزوم البعيد: خط أصغر = أسماء أكتر من غير زحمة */
+      var fs0=Math.min(fsA,FMAX,FSOFT);
       var tw0=measure(fs0,it.n);
       if(tw0>MAXW && tw0>0) fs0=Math.max(fs0*(MAXW/tw0), fsA*0.62);
       fs0=Math.min(fs0,FMAX*1.35);
@@ -413,6 +414,45 @@
           var cx0=it.x+offs[oi][0], cy0=it.y+offs[oi][1];
           var r={x0:cx0-d.bw/2,y0:cy0-d.bh/2,x1:cx0+d.bw/2,y1:cy0+d.bh/2};
           if(free(r)&&inside(r)&&inCountry(it.id,cx0,r.y0+d.fh*0.55)&&inCountry(it.id,cx0,cy0)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
+        }
+      }
+      /* بحث خشن جوه حدود الدولة: الكبيرة ممنوع تنسى اسمها (قرار main 19/12) */
+      if(!spot && bb && bb.w>6 && bb.h>6){
+        var gxs=[-0.30,-0.15,0,0.15,0.30], gys=[-0.28,0,0.28];
+        for(var sg=0;sg<steps.length && !spot;sg++){
+          var fsg=fs0*steps[sg];
+          if(fsg<(it.p>=90?FMINP:FMIN)) break;
+          var twg=Math.min(measure(fsg,it.n),MAXW);
+          var dg=dims(fsg,twg,k);
+          for(var gyi=0;gyi<gys.length && !spot;gyi++){
+            for(var gxi=0;gxi<gxs.length && !spot;gxi++){
+              var cxg=it.x+gxs[gxi]*bb.w, cyg=it.y+gys[gyi]*bb.h;
+              var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
+              if(free(rg)&&inside(rg)&&inCountry(it.id,cxg,cyg)){ spot={r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it.id,noflag:false}; }
+            }
+          }
+        }
+      }
+      /* مرحلة تالتة: الاسم بره حدود البلد شوية مع خط واصل — بس للدول اللي ليها مساحة ظاهرة معقولة */
+      if(!spot && bb && bb.w*bb.h>=70 && k<1.35){
+        var offs3=null;
+        for(var sn=0; sn<steps.length && !spot; sn++){
+          var fsn=fs0*steps[sn];
+          if(fsn<(it.p>=90?FMINP:FMIN)) break;
+          var twn=Math.min(measure(fsn,it.n),MAXW);
+          var dn=dims(fsn,twn,k);
+          var g6=6/k, rr=[1,1.9,2.8], offs3=[];
+          for(var ri=0;ri<rr.length;ri++){
+            var R=ri?rr[ri]*(dn.bh*0.5+g6):(dn.bh*0.5+g6);
+            offs3.push([0,-R],[0,R],[-dn.bw*0.55*ri,-R],[dn.bw*0.55*ri,-R],[-dn.bw*0.55*ri,R],[dn.bw*0.55*ri,R],[-dn.bw*0.6*ri,0],[dn.bw*0.6*ri,0]);
+          }
+          for(var on=0;on<offs3.length;on++){
+            var cxn=it.x+offs3[on][0], cyn=it.y+offs3[on][1];
+            var rn={x0:cxn-dn.bw/2,y0:cyn-dn.bh/2,x1:cxn+dn.bw/2,y1:cyn+dn.bh/2};
+            var nm3=(it.p>=92?34:30)/k;
+            var near3=!bb||(cxn>=bb.x0-nm3-dn.bw*0.5&&cxn<=bb.x1+nm3+dn.bw*0.5&&cyn>=bb.y0-nm3-dn.bh*0.5&&cyn<=bb.y1+nm3+dn.bh*0.5);
+            if(free(rn)&&near3){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
+          }
         }
       }
       /* مفيش مكان للعلم+الاسم جوه البلد؟ الاسم لوحده بخط أصغر، وبرضه جوه البلد */
