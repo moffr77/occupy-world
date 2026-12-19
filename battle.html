@@ -5,7 +5,8 @@
 <style>
 html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#05090f;color:#eaf1f8;
  font-family:'NotoAr',system-ui,sans-serif;user-select:none;display:flex;flex-direction:column}
-#bg{position:absolute;inset:0;background:url(img/banners/battle.jpg) center 38%/cover no-repeat;filter:brightness(.92) saturate(1.06)}
+#bg{position:absolute;inset:0;background:url(img/banners/battle.jpg) center 38%/cover no-repeat;filter:brightness(.92) saturate(1.06);animation:dusk .5s ease-out both}
+@keyframes dusk{from{filter:brightness(1.28) saturate(.86) blur(2px)}to{filter:brightness(.92) saturate(1.06) blur(0)}}
 #sky{position:absolute;inset:0;background:
  radial-gradient(120% 90% at 50% 6%,rgba(255,176,96,.22),rgba(255,90,40,.04) 40%,rgba(3,7,12,.30) 82%),
  linear-gradient(180deg,rgba(10,20,34,.10),rgba(4,10,16,.30) 52%,rgba(6,13,21,.56))}

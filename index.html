@@ -97,49 +97,82 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:#08080a;font-famil
   #row{margin-top:2px}
   #topbar{min-height:44px}
 }
-</style><script src="js/occ_store.js?v=20261217b"></script><script src="js/nav.js?v=20261217b"></script><link rel="prefetch" href="campaign.html"><link rel="prefetch" href="world.html"><link rel="prefetch" href="base.html"><style>
-/* أول شاشة: بانر خشب وذهب للعنوان بس، والـ٤ كروت ملوّنة (قرار main 19/12) */
-body #word{background:linear-gradient(180deg,#A2663E,#895234)!important;border:3px solid #ECC576!important;border-radius:14px!important;
-  padding:6px 18px!important;color:#FFF6DF!important;text-shadow:0 2px 0 rgba(0,0,0,.35)!important;box-shadow:0 4px 0 rgba(0,0,0,.25)!important}
-body #tag{color:#F4E7C6!important}
-body #row .sc{border:2px solid #ECC576!important;border-radius:12px!important;color:#fff!important}
-body #row .sc:nth-child(1){background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.12)),#1F6F9E!important}
-body #row .sc:nth-child(2){background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.12)),#C0392B!important}
-body #row .sc:nth-child(3){background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.12)),#2E7D32!important}
-body #row .sc:nth-child(4){background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.12)),#ECC576!important;color:#12303F!important}
-body #row .sc b{color:inherit!important}
-body #cta{background:linear-gradient(180deg,#57CC72,#3FB65A)!important;border:2px solid #2C8B43!important;color:#0B2A12!important;border-radius:12px!important}
-</style>
+</style><script src="js/occ_store.js?v=20261217b"></script><script src="js/nav.js?v=20261217b"></script><link rel="prefetch" href="campaign.html"><link rel="prefetch" href="world.html"><link rel="prefetch" href="base.html">
+
 <style>
-/* ستارة أخف: الشاشة الأولى تنوّر — نفس التخطيط ونفس مكان الأزرار */
-body #veil{background:
- radial-gradient(70% 78% at 50% 40%,rgba(10,26,44,.06),rgba(10,26,44,.34) 80%),
- linear-gradient(180deg,rgba(12,30,52,.38),rgba(12,30,52,.10) 36%,rgba(12,30,52,.40) 90%)!important}
-body #bg{filter:saturate(1.15) brightness(1.06)!important}
+/* ===== الشاشة الأولى — نسخة موحّدة 0.9.13: عنوان واضح + زرار واحد كبير ===== */
+html body{background:linear-gradient(180deg,#CFE9FF,#EAF7FF 46%,#E4F4D8)}
+#bg{background:url(earth_bright.jpg) center 46%/cover no-repeat;filter:saturate(1.08) brightness(1.04)}
+#veil{background:
+  radial-gradient(62% 74% at 50% 32%,rgba(255,255,255,.34),rgba(255,255,255,.08) 60%,rgba(255,255,255,.30) 100%),
+  linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.10) 32%,rgba(255,255,255,.58) 94%)}
+#ver{background:rgba(255,255,255,.94);border:2px solid #ECC576;color:#12303F;font-size:10px;padding:3px 8px}
+#gearTop{background:linear-gradient(180deg,#FFFFFF,#F4FBEF);border:2px solid #ECC576;box-shadow:0 3px 9px rgba(18,48,63,.18)}
+#gearTop svg *{stroke:#12303F;fill:none}
+#word{background:linear-gradient(180deg,#FFFDF3,#F9E7B4 44%,#E8C877)!important;border:3px solid #C79A3E!important;border-radius:14px!important;
+  padding:5px 20px!important;color:#4A3208!important;-webkit-text-fill-color:#4A3208!important;-webkit-text-stroke:0!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9)!important;box-shadow:0 6px 18px rgba(18,48,63,.22)!important;letter-spacing:0}
+#tag{color:#12303F!important;font-size:12px!important;font-weight:800!important;text-shadow:0 1px 0 rgba(255,255,255,.9)!important;margin-top:4px!important}
+#tag:before,#tag:after{background:linear-gradient(90deg,transparent,#A97F2A)!important;width:26px!important}
+#cta{width:min(360px,78vw)!important;height:clamp(50px,9.4vh,66px)!important;border-radius:14px!important;margin-top:8px!important;
+  background:linear-gradient(180deg,#FFE9AE,#EFC96A 48%,#C79A3E)!important;border:2.5px solid #A97F2A!important;
+  box-shadow:0 9px 22px rgba(18,48,63,.30),inset 0 1px 0 rgba(255,255,255,.85)!important}
+#cta b{font-size:clamp(18px,4.6vh,24px)!important;color:#3A2604!important;-webkit-text-fill-color:#3A2604!important;font-weight:900!important}
+#cta svg *{stroke:#3A2604!important}
+#cont{background:rgba(255,255,255,.95)!important;border:2px solid #ECC576!important;border-radius:12px!important;
+  padding:5px 14px!important;box-shadow:0 6px 16px rgba(18,48,63,.16)!important;width:auto!important;max-width:min(430px,84vw)!important;margin-top:2px!important}
+#cont{display:flex;align-items:center;gap:8px}
+#cont,#cont *{color:#12303F!important;-webkit-text-fill-color:#12303F!important;text-shadow:none!important}
+#cont .ct1,body #cont #contB{display:none!important}
+#newBtn{display:none;align-items:center;justify-content:center;height:22px;padding:0 10px;border-radius:8px;
+  background:rgba(255,255,255,.94)!important;border:2px solid #C79A3E!important;color:#4A3208!important;
+  -webkit-text-fill-color:#4A3208!important;font-size:10.5px;font-weight:900;margin:0;cursor:pointer}
+#row{gap:8px!important;margin-top:6px!important}
+#row .sc{width:clamp(72px,21vw,98px)!important;height:clamp(44px,12vh,56px)!important;border:2px solid #ECC576!important;border-radius:12px!important}
+#row .sc:nth-child(1){background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.10)),#1F6F9E!important}
+#row .sc:nth-child(2){background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.10)),#C0392B!important}
+#row .sc:nth-child(3){background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.10)),#2E7D32!important}
+#row .sc:nth-child(4){background:linear-gradient(180deg,#FFF6DC,#EFD79A)!important}
+#row .sc b{font-size:clamp(9.5px,2.6vh,11.5px)!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+#row .sc:nth-child(4) b{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
+#splash{background:linear-gradient(180deg,#CFE9FF,#EAF7FF 50%,#E6F5DA)}
+#splash .wm{background:none!important;color:#4A3208!important;-webkit-text-fill-color:#4A3208!important;-webkit-text-stroke:0!important}
+#splash .st{color:#5A4A2A!important}
+#plab{color:#12303F!important}
+/* عرض قصير (800×360 و 360×780): كل حاجة تدخل الشاشة من غير قطع */
+@media (max-height:480px){
+  #word{font-size:32px!important}
+  #tag{font-size:10px!important;margin-top:1px!important}
+  #crown{width:28px!important;height:22px!important}
+  #cta{height:46px!important;margin-top:4px!important;width:min(300px,58vw)!important}
+  #cta b{font-size:17px!important}
+  #cont{padding:3px 10px!important;font-size:10px!important}
+  #newBtn{height:26px!important;font-size:10.5px!important;margin-top:3px!important}
+  #row{margin-top:3px!important}
+  #row .sc{height:40px!important;width:80px!important}
+  #row .sc img{width:16px!important;height:16px!important}
+  #row .sc b{font-size:9.5px!important}
+}
 </style>
 </head><body>
 
 <div id="menu">
   <div id="bg"></div><div id="veil"></div>
   <div id="topbar">
-    <div id="ver">النسخة <span class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>12</i></span></div>
+    <div id="ver">النسخة <span class="vn"><i>0</i><i>.</i><i>9</i><i>.</i><i>13</i></span></div>
     <div class="sp"></div>
     <button type="button" id="gearTop" onclick="location.href='settings.html'" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
     </div>
   <div id="main">
-    <div id="glow"></div><div id="hero">
+    <div id="glow"></div>
+    <div id="hero">
       <svg id="crown" viewBox="0 0 64 46"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3cd"/><stop offset=".45" stop-color="#e8c877"/><stop offset="1" stop-color="#9a7326"/></linearGradient></defs><path d="M6 40h52l4-26-15 10L32 4 17 24 2 14z" fill="url(#g1)" stroke="#4a3410" stroke-width="1.6"/><circle cx="32" cy="4" r="3.4" fill="url(#g1)" stroke="#4a3410" stroke-width="1.4"/><circle cx="2" cy="14" r="2.8" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/><circle cx="62" cy="14" r="2.8" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/><rect x="6" y="40" width="52" height="4" rx="1.6" fill="url(#g1)" stroke="#4a3410" stroke-width="1.2"/></svg>
       <div id="word">عرش العالم</div>
-      <div id="tag">استراتيجية .. إدارة .. قوة</div>
+      <div id="tag">اختار دولتك · ابنِ جيشك · واحتل العالم دولة دولة</div>
     </div>
-    <div id="cont" style="display:none">
-      <div class="ct1"><b>كمّل حملتك</b><span id="contS">—</span></div>
-      <button type="button" id="contB"><svg width="14" height="14" viewBox="0 0 24 24" fill="#12210f" stroke="none"><path d="M7 4l13 8-13 8z"/></svg> كمّل</button>
-    </div>
-    <div id="cta">
-      <b id="ctaT">ابدأ اللعبة</b>
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-    </div>
+    <div id="cont" style="display:none"><span id="contS">—</span></div>
+    <button type="button" id="cta"><b id="ctaT">ابدأ</b><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="newBtn" style="display:none">لعبة جديدة</button>
     <div id="row">
       <div class="sc" data-go="world.html"><img src="img/menu/map.png" alt=""><b>الخريطة</b></div>
       <div class="sc" data-go="base.html"><img src="img/menu/base.png" alt=""><b>قاعدتي</b></div>
@@ -147,9 +180,8 @@ body #bg{filter:saturate(1.15) brightness(1.06)!important}
       <div class="sc" data-go="settings.html"><img src="img/menu/settings.png" alt=""><b>الإعدادات</b></div>
     </div>
   </div>
-</div>
 
-<div id="splash">
+  <div id="splash">
   <img id="globe" src="img/ui/globe760.png" alt="">
   <div class="wm">عرش العالم</div>
   <div class="st">استراتيجية .. إدارة .. قوة</div>
@@ -200,10 +232,22 @@ body #bg{filter:saturate(1.15) brightness(1.06)!important}
   var S=null; try{ S=raw?JSON.parse(raw):null; }catch(e){ S=null; }
   if(S && ((!S.iso && !S.country) || !S.owned)) S=null;                 /* ملف تالف = مفيش حملة */
   var cta=document.getElementById('cta'), cont=document.getElementById('cont');
+  var ctaT=document.getElementById('ctaT'), newBtn=document.getElementById('newBtn');
   function go(u){ if(window.occGo) occGo(u); else location.href=u; }
-  /* الأرقام كلها من الحارس الواحد: تجميع الآلاف لازم يحصل قبل تحويل الأرقام لهندية */
   function fmt(n){ var v=Math.round(Number(n)||0); if(v===0) return '0'; return (window.NUM? NUM.n(v) : String(v)); }
+  function openWarn(nm,day){
+    var w=document.getElementById('newWarn');
+    document.getElementById('nwTxt').textContent='عندك حملة محفوظة لـ'+nm+' (اليوم '+fmt(day)+'). لو بدأت لعبة جديدة هتتمسح.';
+    w.classList.add('on');
+  }
+  document.getElementById('nwNo').addEventListener('click',function(){ document.getElementById('newWarn').classList.remove('on'); });
+  document.getElementById('nwOk').addEventListener('click',function(){
+    try{ ST.del('occ.save'); ST.del('occ.save.bak'); }catch(e){}
+    document.getElementById('newWarn').classList.remove('on');
+    go('campaign.html');
+  });
   if(!S){
+    ctaT.textContent='ابدأ';
     cta.addEventListener('click',function(e){ e.preventDefault(); go('campaign.html'); });
   } else {
     var _k=S.iso||S.country; var nm=(S.cname || (window.OCC_NAME&&window.OCC_NAME[_k]) || _k || '—');
@@ -211,67 +255,21 @@ body #bg{filter:saturate(1.15) brightness(1.06)!important}
     var g=(S.res&&S.res.gold)||0;
     document.getElementById('contS').textContent=nm+' · اليوم '+fmt(day)+' · '+fmt(g)+' ذهب';
     cont.style.display='block';
-    var _ct=document.getElementById('ctaT'); if(_ct) _ct.textContent='لعبة جديدة';
-    document.getElementById('contB').addEventListener('click',function(e){ e.preventDefault(); go('world.html'); });
-    cta.addEventListener('click',function(e){
-      e.preventDefault();
-      document.getElementById('nwTxt').textContent='عندك حملة محفوظة لـ'+nm+' (اليوم '+fmt(day)+'). لو بدأت لعبة جديدة هتتمسح.';
-      document.getElementById('newWarn').classList.add('on');
-    });
-    document.getElementById('nwNo').addEventListener('click',function(){ document.getElementById('newWarn').classList.remove('on'); });
-    document.getElementById('nwOk').addEventListener('click',function(){
-      try{ ST.del('occ.save'); ST.del('occ.save.bak'); }catch(e){}
-      document.getElementById('newWarn').classList.remove('on');
-      go('campaign.html');
-    });
+    ctaT.textContent='كمّل';
+    cta.addEventListener('click',function(e){ e.preventDefault(); go('world.html'); });
+    if(newBtn){
+      try{ cont.appendChild(newBtn); }catch(e){}
+      newBtn.style.display='inline-flex';
+      newBtn.addEventListener('click',function(e){ e.preventDefault(); openWarn(nm,day); });
+    }
   }
 })();
 </script>
 </body></html>
-<style>
-/* كارت «كمّل حملتك» وزر الإعدادات: فاتح بدل الكحلي */
-body #cont{background:linear-gradient(180deg,#FFFFFF,#FFF7E2)!important;border:2px solid #ECC576!important;box-shadow:0 8px 22px rgba(18,48,63,.22)!important}
-body #cont,body #cont *{color:#12303F!important;-webkit-text-fill-color:#12303F!important;text-shadow:none!important}
-body #cont .ct1,body #cont .ct1 *{color:#8A5A12!important;-webkit-text-fill-color:#8A5A12!important}
-body #cont #contB{background:linear-gradient(180deg,#F6DFA6,#E2BD63)!important;border:2px solid #A97F2A!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important;font-weight:900!important}
-body #gearTop{background:linear-gradient(180deg,#FFFFFF,#F4FBEF)!important;border:2px solid #ECC576!important;box-shadow:0 3px 9px rgba(18,48,63,.18)!important}
-body #gearTop svg,body #gearTop svg *{stroke:#12303F!important;fill:none!important}
-body #ver,body .ver{background:rgba(255,255,255,.92)!important;border:2px solid #ECC576!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
-</style>
-<style>body{background:linear-gradient(180deg,#BFE3FF,#E8F6FF 45%,#DFF3D6)!important}</style>
-<style>
-/* الأزرار الخضراء والذهبية: تباين كافٍ */
-body #cta,body .cta{background:linear-gradient(180deg,#3E9A4A,#2E7D32)!important;border:2px solid #256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:900!important}
-body #cta svg,body #cta svg *{stroke:#FFFFFF!important;fill:none!important}
-body #cont #contB{background:linear-gradient(180deg,#F8E7B8,#D8AE55)!important;border:2px solid #A97F2A!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
-</style>
-<style>
-/* أخضر أغمق: نص أبيض بتباين ≥ 4.5 */
-body .btn,body #cta,body .cta,body #goalcard .gbtn{background:linear-gradient(180deg,#357F3D,#2E7D32)!important;border-color:#256B2A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
-</style>
-<style>
-body #cont #contB{background:linear-gradient(180deg,#F8E7B8,#D8AE55)!important;border:2px solid #A97F2A!important;color:#12303F!important;-webkit-text-fill-color:#12303F!important}
-</style>
-<style>
-body #cont #contB{background:#F3DFA6!important;background-image:none!important;border:2px solid #A97F2A!important;color:#4A3208!important;-webkit-text-fill-color:#4A3208!important;font-weight:900!important}
-body #cont #contB svg,body #cont #contB svg *{fill:#4A3208!important}
-</style>
-<style>
-/* عرض 800×360: كل حاجة تدخل الشاشة من غير قطع */
-@media (orientation:landscape) and (max-height:480px){
-  #word{font-size:34px!important;line-height:1!important}
-  #tag{font-size:10px!important;margin-top:1px!important}
-  #crown{width:34px!important}
-  #cont{margin-top:4px!important;padding:6px 10px!important;width:min(420px,70vw)!important}
-  #cont .ct1{margin-bottom:4px!important}
-  #cont .ct1 b{font-size:12.5px!important}
-  #cont .ct1 span{font-size:10px!important;line-height:1.25!important}
-  #contB{min-height:34px!important;font-size:13px!important}
-  #cta{height:42px!important;margin-top:4px!important;width:min(330px,52vw)!important}
-  #cta b{font-size:16px!important}
-  #row{margin-top:3px!important}
-  #row .sc{height:44px!important;width:78px!important}
-  #row .sc b{font-size:9.5px!important}
-  #row .sc img{width:18px!important;height:18px!important}
-}
-</style>
+
+
+
+
+
+
+
