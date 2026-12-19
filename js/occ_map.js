@@ -179,8 +179,11 @@
       CX.strokeStyle='rgba(4,14,24,.92)'; CX.lineWidth=0.7;
       CX.strokeRect(x-fw/2, fy, fw, fh);
     }
-    var ty=fy+fh+gap+fs*0.75;
     CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
+    /* الفجوة بتتحسب من حبر الاسم نفسه (actualBoundingBox) — مش من صندوق الخط:
+       أسماء زي «مصر» مفيهاش حروف طويلة، فصندوق الخط بيسيب فجوة أكبر من المسموح */
+    var _mt=CX.measureText(it.n), _asc=(_mt.actualBoundingBoxAscent||fs*0.56);
+    var ty=fy+fh+gap+_asc-0.3/kk;
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.4,fs*0.21); CX.strokeStyle='rgba(3,12,20,.92)';
     CX.strokeText(it.n, x, ty);
@@ -199,7 +202,7 @@
     return false;
   }
   /* اسم بخط رفيع بره البلد الصغير جدًا، بخط واصل من مركزه */
-  function drawLeader(it,fs,cx,cy,bh,col){
+  function drawLeader(it,fs,cx,cy,bh,col,noText){
     col=col||colOf(it.id);
     var gx=it.x, gy=it.y;
     /* خط طويل قافز عبر البحر بيبان كأنه شرطة غلط على الخريطة — لو بعيد، الاسم يتشال أحسن */
@@ -209,6 +212,7 @@
     CX.strokeStyle='rgba(255,255,255,.35)'; CX.lineWidth=1/k;
     CX.beginPath(); CX.moveTo(gx,gy); CX.lineTo(cx,ey); CX.stroke();
     CX.beginPath(); CX.arc(gx,gy,1.0/k,0,6.2832); CX.fillStyle='rgba(255,255,255,.55)'; CX.fill();
+    if(noText) return;   /* البلوك رسم اسمه بالفعل — ممنوع اسم تاني لنفس الدولة */
     CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.3,fs*0.22); CX.strokeStyle='rgba(3,12,20,.92)';
@@ -480,7 +484,7 @@
       spot.r.id=it.id; spot.r.n=it.n; spot.r.fs=spot.fs; placed.push(spot.r);
       var _col=colOf(it.id), _st=landState(it.id);
       drawBlock(spot,it,_col);
-      if(spot.lead) drawLeader(it,spot.fs,spot.cx,spot.cy,spot.d.bh,_col);
+      if(spot.lead) drawLeader(it,spot.fs,spot.cx,spot.cy,spot.d.bh,_col,true);
       LBL.push({id:it.id,n:it.n,st:_st,col:_col,lead:!!spot.lead,fs:+(spot.fs||0).toFixed(2)});
     }
 
