@@ -274,9 +274,17 @@ body.lowq .bt .g img{filter:none}
  display:inline-flex;align-items:center;gap:5px;font-family:inherit;cursor:pointer}
 @media (max-width:900px){#threat{font-size:9.5px;gap:7px;padding:6px 9px}#threat button{height:24px;font-size:9px}}
 @media (orientation:portrait){#threat{top:auto;bottom:96px;white-space:normal;text-align:right}}
-#maplegend{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;display:none;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;
+/* مفتاح الألوان بقى زر صغير مطوي في الركن — كان قاعد فوق وسط أفريقيا وبيبلع أسماء دول
+   كبيرة (قرار main 19/12: مفيش واجهة تقف فوق اسم دولة) */
+#maplegend{position:absolute;left:8px;bottom:56px;display:none;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;
   background:rgba(8,20,33,.82);border:1px solid rgba(226,189,99,.32);font:700 8.5px 'NotoAr',sans-serif;color:#cfdcea;z-index:20}
-body.maploaded #maplegend{display:flex}
+#maplegend.on{display:flex}
+#lgbtn{position:absolute;left:8px;bottom:56px;display:none;width:24px;height:24px;border-radius:7px;z-index:21;
+  background:rgba(8,20,33,.82);border:1px solid rgba(226,189,99,.42);color:#f2e6c8;font:800 12px 'NotoAr',sans-serif;
+  align-items:center;justify-content:center;cursor:pointer}
+body.maploaded #lgbtn{display:flex}
+body.maploaded #maplegend.on{display:flex}
+body.maploaded #maplegend.on~#lgbtn{display:none}
 #maplegend i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-left:3px}
 #maplegend .lg-mine{background:rgba(244,203,88,.85);border:1.5px solid #ffd75e}
 #maplegend .lg-pact{background:rgba(120,158,190,.85);border:1px solid rgba(150,196,232,.95)}
@@ -623,7 +631,8 @@ body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!im
 <div id="sheet"><div class="sh"><div class="shban" id="shBan"><div class="shx" onclick="closeSheet()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff1ec" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="shplaque" id="shTitle">—</div></div><div class="shb" id="shBody"></div></div></div>
 <div id="tst"></div>
 <div id="ccard"></div>
-<div id="maplegend"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد</div>
+<button id="lgbtn" data-ar="مفتاح الألوان" onclick="(function(){var l=document.getElementById('maplegend');l.classList.toggle('on');})()" title="مفتاح الألوان">؟</button>
+<div id="maplegend" onclick="this.classList.remove('on')"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد</div>
 <div id="zoomctl">
   <button class="zb" data-ar="تكبير" onclick="zoomBy(1.35)" title="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
   <button class="zb" data-ar="تصغير" onclick="zoomBy(0.74)" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>

@@ -385,6 +385,35 @@
       return ((B.ak||0)-(A.ak||0))||(B.a-A.a)||(B.sc-A.sc);
     });
     var SEGS=[];
+    /* قرار main 19/12: مركز الاسم مايبعدش أكتر من ٣٠px شاشة (٤٥px في كادر ١٢٠٠) عن مركز الدولة،
+       وممنوع مركز الاسم يقف جوّه يابسة دولة تانية. */
+    var DMAX=30, _BBL=null;
+    function bbList(){ if(_BBL) return _BBL; _BBL=[]; for(var _i in BB){ _BBL.push({id:_i,b:BB[_i]}); } return _BBL; }
+    function inOther(x,y,self){
+      var L=bbList();
+      for(var _i=0;_i<L.length;_i++){ var e=L[_i]; if(e.id===self) continue; var b=e.b;
+        if(x<b.x0||x>b.x1||y<b.y0||y>b.y1) continue;
+        if(inCountry(e.id,x,y)) return e.id; }
+      return null;
+    }
+    /* مرساة البلد: مركزه لو واقف على أرضه، وإلا أقرب نقطة على أرضه جوّه حدوده.
+       (روسيا وكندا والنرويج مراكزهم بتقع على مية/جزر، فالقياس لازم يكون من أرضهم) */
+    var ANCH={};
+    function anchorOf(id){
+      if(ANCH[id]) return ANCH[id];
+      var g=GEO[id]||{}, b=BB[id], p={x:g.cx,y:g.cy};
+      if(b && !inCountry(id,p.x,p.y)){
+        var f=null;
+        for(var gy=0;gy<=10 && !f;gy++) for(var gx=0;gx<=10 && !f;gx++){
+          var x=b.x0+(b.x1-b.x0)*gx/10, y=b.y0+(b.y1-b.y0)*gy/10;
+          if(inCountry(id,x,y)) f={x:x,y:y};
+        }
+        if(f) p=f;
+      }
+      return (ANCH[id]=p);
+    }
+    function okSpot(cx,cy,it){ var a=anchorOf(it.id), dx=cx-a.x, dy=cy-a.y;
+      return Math.sqrt(dx*dx+dy*dy)*k<=DMAX && !inOther(cx,cy,it.id); }
 
     var dropped=[], DRP=[];
     var CAPN=(k<2.6)?90:1e9;
@@ -423,22 +452,26 @@
         for(var oi=0;oi<offs.length;oi++){
           var cx0=it.x+offs[oi][0], cy0=it.y+offs[oi][1];
           var r={x0:cx0-d.bw/2,y0:cy0-d.bh/2,x1:cx0+d.bw/2,y1:cy0+d.bh/2};
-          if(free(r)&&inside(r)&&inCountry(it.id,cx0,r.y0+d.fh*0.55)&&inCountry(it.id,cx0,cy0)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
+          if(free(r)&&inside(r)&&inCountry(it.id,cx0,r.y0+d.fh*0.55)&&inCountry(it.id,cx0,cy0)&&okSpot(cx0,cy0,it)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
         }
       }
-      /* بحث خشن جوه حدود الدولة: الكبيرة ممنوع تنسى اسمها (قرار main 19/12) */
-      if(!spot && bb && bb.w>6 && bb.h>6){
-        var gxs=[0,-0.12,0.12,-0.24,0.24,-0.36,0.36,-0.46,0.46], gys=[0,-0.12,0.12,-0.24,0.24,-0.36,0.36];
+      /* بحث حلزوني جوه حدود الإزاحة المسموحة (٣٠px شاشة) — الكبيرة ممنوع تنسى اسمها
+         من غير ما اسم يبعد عن أرضه (قرار main 19/12) */
+      if(!spot && bb){
+        var _a=anchorOf(it.id), maxR=DMAX/k, _R=0;
         for(var sg=0;sg<steps.length && !spot;sg++){
           var fsg=fs0*steps[sg];
           if(fsg<(it.p>=90?FMINP:FMIN)) break;
-          var twg=Math.min(measure(fsg,it.n),MAXW);
-          var dg=dims(fsg,twg,k);
-          for(var gyi=0;gyi<gys.length && !spot;gyi++){
-            for(var gxi=0;gxi<gxs.length && !spot;gxi++){
-              var cxg=it.x+gxs[gxi]*bb.w, cyg=it.y+gys[gyi]*bb.h;
+          var twg=Math.min(measure(fsg,it.n),MAXW), dg=dims(fsg,twg,k);
+          for(_R=0;_R<=maxR+0.01 && !spot;_R+=(_R<6/k?2/k:3/k)){
+            var nA=(_R<1?1:Math.max(8,Math.round(2*Math.PI*_R/(5/k))));
+            for(var ai=0;ai<nA && !spot;ai++){
+              var ang=(ai*2*Math.PI)/nA;
+              var cxg=_a.x+Math.cos(ang)*_R, cyg=_a.y+Math.sin(ang)*_R;
               var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
-              if(free(rg)&&inside(rg)&&inCountry(it.id,cxg,cyg)){ spot={r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it.id,noflag:false}; }
+              if(free(rg)&&inside(rg)&&inCountry(it.id,cxg,cyg)&&okSpot(cxg,cyg,it)){
+                spot={r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it.id,noflag:false};
+              }
             }
           }
         }
@@ -461,7 +494,7 @@
             var rn={x0:cxn-dn.bw/2,y0:cyn-dn.bh/2,x1:cxn+dn.bw/2,y1:cyn+dn.bh/2};
             var nm3=((it.p>=92?34:30)+((it.ak||0)>=BIGA?34:0))/k;   /* دولة كبيرة: مساحة حركة أوسع للخط الواصل */
             var near3=!bb||(cxn>=bb.x0-nm3-dn.bw*0.5&&cxn<=bb.x1+nm3+dn.bw*0.5&&cyn>=bb.y0-nm3-dn.bh*0.5&&cyn<=bb.y1+nm3+dn.bh*0.5);
-            if(free(rn)&&near3){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
+            if(free(rn)&&near3&&okSpot(cxn,cyn,it)){ spot={r:rn,fs:fsn,cx:cxn,cy:cyn,d:dn,id:it.id,noflag:false,lead:true}; break; }
           }
         }
       }
@@ -476,7 +509,7 @@
           for(var oi2=0;oi2<offs2.length;oi2++){
             var cx2=it.x+offs2[oi2][0], cy2=it.y+offs2[oi2][1];
             var r2={x0:cx2-bw2/2,y0:cy2-bh2/2,x1:cx2+bw2/2,y1:cy2+bh2/2};
-            if(free(r2)&&inside(r2)&&inCountry(it.id,cx2,cy2)){ spot={r:r2,fs:fs2,cx:cx2,cy:cy2,d:d2,id:it.id,noflag:true}; break; }
+            if(free(r2)&&inside(r2)&&inCountry(it.id,cx2,cy2)&&okSpot(cx2,cy2,it)){ spot={r:r2,fs:fs2,cx:cx2,cy:cy2,d:d2,id:it.id,noflag:true}; break; }
           }
         }
       }
@@ -525,7 +558,7 @@
             var ang=(-Math.PI/2)+(ai*Math.PI/6);
             var cx3=it3.x+Math.cos(ang)*R, cy3=it3.y+Math.sin(ang)*R;
             var r3={x0:cx3-bw3/2,y0:cy3-bh3/2,x1:cx3+bw3/2,y1:cy3+bh3/2};
-            if(free(r3)){ found={r:r3,cx:cx3,cy:cy3}; break; }
+            if(free(r3)&&okSpot(cx3,cy3,it3)){ found={r:r3,cx:cx3,cy:cy3}; break; }
           }
         }
         if(!found) continue;
@@ -595,7 +628,7 @@
     /* مستطيلات الليبلات بكوردينات الخريطة (للدليل) */
     window.MAP_LEADS=SEGS.slice();
     window.MAP_RECTS=placed.map(function(r){ return {x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1,id:r.id||'',n:r.n||'',fs:r.fs||0}; });
-    window.MAP_LABELS=LBL; window.MAP_DROP=DRP;
+    window.MAP_LABELS=LBL; window.MAP_DROP=DRP; window.OCC_ANCHOR=ANCH;
     window.MAP_DEBUG={placed:placed.length,dropped:dropped.length,k:k};
   };
 
