@@ -421,9 +421,34 @@
       return (ANCH[id]=p);
     }
     var BIG15={};
+    var _SEGS={};
+    function segsOf(id){
+      if(_SEGS[id]) return _SEGS[id];
+      var rs=rings(id), out=[];
+      for(var i=0;i<rs.length;i++){ var r=rs[i];
+        for(var j=0;j<r.length-2;j+=2) out.push([r[j],r[j+1],r[j+2],r[j+3]]);
+        if(r.length>=4) out.push([r[r.length-2],r[r.length-1],r[0],r[1]]); }
+      return (_SEGS[id]=out);
+    }
+    function distRing(id,x,y){
+      var sg=segsOf(id), best=1e18;
+      for(var i=0;i<sg.length;i++){ var s=sg[i];
+        var dx=s[2]-s[0], dy=s[3]-s[1], L=dx*dx+dy*dy;
+        var t=L>0?((x-s[0])*dx+(y-s[1])*dy)/L:0; if(t<0)t=0; if(t>1)t=1;
+        var px=s[0]+t*dx-x, py=s[1]+t*dy-y, d=px*px+py*py;
+        if(d<best) best=d; }
+      return Math.sqrt(best);
+    }
+    /* قرار main 19/12: مركز الاسم لازم يكون جوّه أرض بلده أو على ≤٥.٣px شاشة (٨px في كادر ١٢٠٠) من حدوده.
+       ممنوع في البحر وممنوع جوّه الجار — دقة أهم من كمية. */
+    var EDGE=8/1.5;   /* px شاشة */
+    function onOwnLand(id,x,y){
+      if(inCountry(id,x,y)) return true;
+      return distRing(id,x,y)*k<=EDGE;
+    }
     function okSpot(cx,cy,it,cap){ var a=anchorOf(it.id), dx=cx-a.x, dy=cy-a.y;
       cap=cap||(BIG15[it.id]?DMAXB:DMAX);
-      return Math.sqrt(dx*dx+dy*dy)*k<=cap && !inOther(cx,cy,it.id); }
+      return Math.sqrt(dx*dx+dy*dy)*k<=cap && !inOther(cx,cy,it.id) && onOwnLand(it.id,cx,cy); }
 
     var dropped=[], DRP=[];
     (function(){
@@ -482,7 +507,8 @@
         var _a=anchorOf(it2.id), maxR=cap/k, _R=0;
         for(var sg=0;sg<steps.length;sg++){
           var fsg=fs02*steps[sg];
-          if(fsg<(it2.p>=90?FMINP:FMIN)) break;
+          var _fmin=(it2.p>=90?FMINP:FMIN)*(BIG15[it2.id]?0.78:1);   /* الكبيرة تنزّل خطوة كمان */
+          if(fsg<_fmin) break;
           var twg=Math.min(measure(fsg,it2.n),MAXW), dg=dims(fsg,twg,k);
           for(_R=0;_R<=maxR+0.01;_R+=(_R<6/k?2/k:3/k)){
             var nA=(_R<1?1:Math.max(8,Math.round(2*Math.PI*_R/(5/k))));
@@ -490,15 +516,15 @@
               var ang=(ai*2*Math.PI)/nA;
               var cxg=_a.x+Math.cos(ang)*_R, cyg=_a.y+Math.sin(ang)*_R;
               var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
-              if(free(rg)&&(!mustIn||inCountry(it2.id,cxg,cyg))&&okSpot(cxg,cyg,it2,cap)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
+              if(free(rg)&&okSpot(cxg,cyg,it2,cap)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
             }
           }
         }
         return null;
       }
       if(!spot && bb){
-        spot=spiralFor(it,fs0,DMAX,true) || spiralFor(it,fs0,DMAX,false);
-        if(!spot && (it.ak||0)>=500000) spot=spiralFor(it,fs0,DMAXB,true) || spiralFor(it,fs0,DMAXB,false);
+        spot=spiralFor(it,fs0,DMAX,false);
+        if(!spot && (it.ak||0)>=500000) spot=spiralFor(it,fs0,DMAXB,false);
       }
       /* مرحلة تالتة: الاسم بره حدود البلد شوية مع خط واصل — بس للدول اللي ليها مساحة ظاهرة معقولة */
       if(!spot && bb && bb.w*bb.h>=70 && (k<1.35||(it.ak||0)>=BIGA) && (it.ak||0)>=BIGA){
