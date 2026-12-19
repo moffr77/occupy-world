@@ -3736,3 +3736,59 @@ body #goalcard .gbtn.ghost{background:#FFFFFF!important;border:2px solid #ECC576
 /* شريط التاريخ: الترتيب العربي من اليمين */
 body #gdate{direction:rtl!important;unicode-bidi:isolate!important}
 </style>
+<style>
+/* كارت الدولة: فاتح بدل الكحلي + خطوط أوضح (0.9.13) */
+#ccard{background:linear-gradient(180deg,#FFFFFF,#FFF6E2)!important;border:2px solid #C79A3E!important;box-shadow:0 10px 24px rgba(18,48,63,.30)!important}
+#ccard .hh .n{color:#12303F!important;font-size:14.5px!important}
+#ccard .hh .s{color:#4A5A66!important;font-size:10px!important}
+#ccard .rw{color:#22414F!important;font-size:11px!important}
+#ccard .rw b{color:#8A5A12!important}
+#ccard .rel .lb{color:#22414F!important;font-size:10.5px!important}
+#ccard .rel .bar{background:rgba(18,48,63,.14)!important}
+#ccard .rel .vv{color:#8A5A12!important;font-size:11px!important}
+#ccard .int{color:#1F5F3A!important;background:rgba(31,122,69,.10)!important;border-color:rgba(31,122,69,.32)!important;font-size:10.5px!important}
+#ccard .cx{color:#8A2B20!important}
+#ccard .ab{height:36px!important;font-size:11.5px!important}
+</style>
+<style>
+#ccard .sg3 b,#ccard .ff b{color:#8A5A12!important;font-size:12px!important}
+#ccard .sg3 span,#ccard .ff span{color:#22414F!important;font-size:9.5px!important}
+#ccard .ec{color:#22414F!important;font-size:10px!important}
+#ccard .ec b{color:#8A5A12!important}
+</style>
+<style>
+/* كارت الدولة 0.9.13: يدخل الشاشة كامل + هجوم أوضح حاجة + الأزرار سطر كامل */
+#ccard{width:332px!important;left:10px!important;bottom:8px!important;padding:6px 8px!important;max-height:calc(100vh - 68px)!important;overflow:hidden!important}
+#ccard .hh{padding-right:44px!important;gap:7px!important}
+#ccard .hh .n{font-size:14px!important}
+#ccard .hh .s{font-size:9.5px!important}
+#ccard .hh img{width:26px!important;height:18px!important}
+#ccard .cx{width:38px!important;height:38px!important}
+#ccard .sg3 b,#ccard .ff b{font-size:11px!important}
+#ccard .sg3 span,#ccard .ff span{font-size:8.5px!important}
+#ccard .sg3 div,#ccard .ff div{padding:1px 1px!important}
+#ccard .ec{font-size:9px!important;margin:1px 0 0!important}
+#ccard .rel{padding:1px 0!important}
+#ccard .rel .lb,#ccard .rel .vv{font-size:9.5px!important}
+#ccard .int{font-size:9px!important;padding:2px 5px!important;margin-top:3px!important}
+#ccard .ag{grid-template-columns:repeat(4,1fr)!important;gap:4px!important;margin-top:5px!important}
+#ccard .ab{height:30px!important;font-size:9.5px!important;gap:3px!important;padding:0 4px!important}
+#ccard .ab svg{width:11px!important;height:11px!important}
+#ccard .ab.atk{grid-column:1 / -1!important;height:44px!important;font-size:15px!important;font-weight:900!important;
+  background:linear-gradient(180deg,#2E9E4B,#1F7A38)!important;border:2px solid #17602C!important;color:#FFFFFF!important;
+  box-shadow:0 4px 12px rgba(23,96,44,.35)!important}
+#ccard .ab.atk svg{width:16px!important;height:16px!important}
+#ccard .ab:not(.atk){background:linear-gradient(180deg,#FFFFFF,#F3E7C9)!important;border:1.5px solid #C79A3E!important;color:#4A3208!important;font-weight:800!important}
+#ccard .ab:not(.atk) svg *{stroke:#8A5A12!important}
+</style>
+<style>
+#ccard .ag{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+#ccard .ab.atk{flex:0 0 100%!important;width:100%!important;grid-column:auto!important}
+#ccard .ab:not(.atk){flex:1 1 0!important;min-width:0!important}
+</style>
+<style>
+/* الأزرار: هجوم سطر كامل لوحده، والتانية تحته */
+#ccard .ag{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:4px!important}
+#ccard .ab.atk{grid-column:1 / -1!important;min-width:100%!important;width:auto!important}
+#ccard .ab:not(.atk){flex:none!important}
+</style>
