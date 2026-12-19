@@ -2155,7 +2155,7 @@ function drawLabels(force){
   var mw=document.getElementById('mapwrap'), W=mw.clientWidth, H=mw.clientHeight;
   if(CV.width!==Math.round(W*Math.min(2,window.devicePixelRatio||1))) cvSize();
   /* أثناء الإيماءة: ارسم صورة الليبلات المخزّنة مرة واحدة بدل إعادة حساب كل ليبل */
-  if(LBL_CACHE && !force && window._gesture && LBL_AT.w===W && LBL_AT.h===H){
+  if(LBL_CACHE && !force && window._gesture && LBL_AT.w===W && LBL_AT.h===H && Math.abs(k-LBL_AT.k)<0.002){
     var sc2=k/LBL_AT.k, dx=tx-LBL_AT.tx, dy=ty-LBL_AT.ty;
     CX.save(); CX.globalCompositeOperation='copy'; CX.imageSmoothingEnabled=true;
     CX.translate(W/2+dx, H/2+dy); CX.scale(sc2,sc2); CX.translate(-W/2,-H/2);
@@ -2219,7 +2219,10 @@ function drawLabels(force){
   var items=labelItems();
   CX.textAlign='center'; CX.textBaseline='middle';
   var _cap = (k<2.6) ? 34 : 1e9;   /* عند الزوم البعيد: أكبر 34 دولة بس، والباقي يظهر مع التقريب */
-  for(i=0;i<items.length;i++){
+  /* قرار main 19/12: مسار الليبلات القديم ده اتقفل — بقى في مسار واحد بس (occ_map.drawBlock)
+     عشان كان بيرسم فوق مسار occ_map ويكسر حساب التصادم (علم فوق اسم + أسماء متداخلة). */
+  var __LEGACY_LABELS=false;
+  for(i=0;i<items.length && __LEGACY_LABELS;i++){
     var it=items[i], sp=toScreen(it.cx,it.cy);
     if(sp[0]<-160||sp[0]>W+160||sp[1]<-60||sp[1]>H+60) continue;
     if(i>=_cap){ var _ip=false; try{ _ip=!!(S&&(it.id===S.iso||it.id===sel||(S.owned||[]).indexOf(it.id)>=0)); }catch(e){} if(!_ip) continue; }

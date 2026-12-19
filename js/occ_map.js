@@ -143,7 +143,7 @@
 
   function measure(fs,txt){ CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif'; return CX.measureText(txt).width; }
 
-  var FGAP=3.6;
+  var FGAP=2.0;   /* العلم لازق في اسمه: الفجوة الكلية على الشاشة ≤4px */
   function dims(fs,tw,kk){
     kk=kk||1;
     var gap=FGAP/kk;                     /* فجوة العلم/الاسم ببكسل شاشة ثابت */
