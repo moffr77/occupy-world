@@ -133,7 +133,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 .c .nm{line-height:1.15!important}
 .c .pw{line-height:1.2!important}
 .c .fl{margin-top:2px}
-#go .btn,#btnnext{min-height:40px!important;font-size:13px!important}
+#go .btn,#btnnext,#btnback{min-height:40px!important;font-size:13px!important}
 #drows .rw .lb,#drows .rw b{font-size:11px!important}
 #steps .st,#steps .st b{font-size:11px!important}
 #bar span,#back span{font-size:11px!important}
@@ -172,7 +172,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
   </div>
 </div>
 <div id="doc"></div>
-<div id="go"><div id="bhint">اختار دولة من القائمة الأول</div><button type="button" class="btn" id="btnnext" disabled onclick="next()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> التالي: العقيدة</button></div>
+<div id="go"><div id="bhint">اختار دولة من القائمة الأول</div><button type="button" class="btn" id="btnback" style="display:none" onclick="back1()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg> رجوع</button><button type="button" class="btn" id="btnnext" disabled onclick="next()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> التالي: العقيدة</button></div>
 <script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_paths.js?v=20261217a"></script><script src="js/occ_engine.js?v=20261217f"></script><script>
 var SUBAR={'Australia and New Zealand':'أستراليا ونيوزيلندا','Caribbean':'منطقة الكاريبي','Central America':'أمريكا الوسطى','Central Asia':'آسيا الوسطى','Eastern Africa':'شرق أفريقيا','Eastern Asia':'شرق آسيا','Eastern Europe':'شرق أوروبا','Melanesia':'ميلانيزيا','Middle Africa':'وسط أفريقيا','Northern Africa':'شمال أفريقيا','Northern America':'أمريكا الشمالية','Northern Europe':'شمال أوروبا','South America':'أمريكا الجنوبية','South-Eastern Asia':'جنوب شرق آسيا','Southern Africa':'الجنوب الأفريقي','Southern Asia':'جنوب آسيا','Southern Europe':'جنوب أوروبا','Western Africa':'غرب أفريقيا','Western Asia':'غرب آسيا','Western Europe':'غرب أوروبا'};
 var REGAR={afr:'أفريقيا',arab:'العالم العربي',asi:'آسيا',eur:'أوروبا',lat:'أمريكا اللاتينية',na:'أمريكا الشمالية',oce:'أوقيانوسيا'};
@@ -254,6 +254,18 @@ function showErr(msg){
   var b=document.getElementById('btnnext');
   if(b){ b.classList.add('shake'); setTimeout(function(){ b.classList.remove('shake'); },420); }
 }
+function back1(){
+  var nb=document.getElementById('btnnext'), bb=document.getElementById('btnback');
+  document.getElementById('doc').classList.remove('on');
+  document.getElementById('p1').style.display='';
+  document.getElementById('s2').classList.remove('on'); document.getElementById('s1').classList.add('on');
+  nb.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> التالي: العقيدة';
+  nb.disabled=!sel; nb.onclick=next;
+  if(bb) bb.style.display='none';
+  curStep=0;
+  render();
+  if(sel){ var c=document.querySelector('[onclick="pick(\''+sel+'\')"]'); if(c) c.classList.add('sel'); }
+}
 function next(){
   if(document.getElementById('btnnext').disabled) return;
   if(!sel){ showErr('اختار دولة من القائمة الأول'); return; }
@@ -275,6 +287,7 @@ function next(){
   document.getElementById('btnnext').innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="#3a2606" stroke="none"><path d="M18 3v18L5 12z"/></svg> ابدأ الحملة';
   document.getElementById('btnnext').disabled=true;
   document.getElementById('btnnext').onclick=start;
+  var _bb=document.getElementById('btnback'); if(_bb) _bb.style.display='';
   curStep=1;
   if(O.DOC && O.DOC.length) setDoc(O.DOC[0].id); else syncGo();
 }

@@ -297,8 +297,8 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 .bc{height:146px!important;min-height:146px!important}
 .bc .art{flex:0 0 80px!important;height:80px!important}
 .bc .art img{height:80px!important}
-.bc .buy{flex-direction:column;gap:0!important;justify-content:center;height:34px;padding:0 4px}
-.bc .buy b{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;line-height:1.1}
+.bc .buy{flex-direction:column;gap:0!important;justify-content:center;height:42px;padding:6px 4px 4px}
+.bc .buy b{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:900;line-height:1.15;margin-bottom:1px}
 .bc .buy .csts{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.1}
 .bc .buy .cst{font-size:11px}
 #who{min-width:0!important;flex:0 0 auto!important;padding:2px 8px!important}
@@ -310,7 +310,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 .bc{height:100%!important;min-height:0!important}
 .bc .art{flex:0 0 74px!important;height:74px!important}
 .bc .art img{height:74px!important}
-.bc .buy{height:32px;flex:0 0 32px}
+.bc .buy{height:42px;flex:0 0 42px;padding:6px 4px 4px}
 #units{max-height:132px!important}
 /* ===== دهبي أقل وأدق: التعبئة كحلي، الدهبي للنص والأيقونة والتأكيد ===== */
 .pnl h4{background:linear-gradient(180deg,#12314f,#0a2033)!important;color:#f0d894!important;text-shadow:none!important;
@@ -582,4 +582,16 @@ body #right .pnl .nm{color:#12303F!important;-webkit-text-fill-color:#12303F!imp
 body #right .pnl h4,body #right .pnl .phead{background:linear-gradient(180deg,#FFF9EC,#FDF0D2)!important;background-image:linear-gradient(180deg,#FFF9EC,#FDF0D2)!important;border-bottom:2px solid #ECC576!important;color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important;border-radius:8px 8px 0 0!important;padding:4px 8px!important}
 body #right .pnl h4 *,body #right .pnl .phead *{color:#6B4A12!important;-webkit-text-fill-color:#6B4A12!important}
 body #right .pnl h4 svg,body #right .pnl h4 svg *{stroke:#8A5A12!important;fill:none!important}
+
+@media (max-height:420px){
+  .bc .art{flex:0 0 44px!important;height:44px!important}
+  .bc .art img{height:42px!important}
+  .bc .nm{font-size:11px!important;line-height:1.15!important}
+  .bc .lv{font-size:8px!important;line-height:1.1!important}
+  .bc .ef{display:none!important}
+  .bc .buy{margin-top:auto!important}
+  .bc .buy{height:36px!important;flex:0 0 36px!important;padding:4px 4px 2px!important}
+  .bc .buy b{font-size:10.5px!important;line-height:1.1!important}
+  .bc .buy .cst{font-size:10px!important}
+}
 </style>
