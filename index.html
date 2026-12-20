@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100vw;height:100vh;overflow:hidden;background:#08080a;font-family:'NotoAr',sans-serif;color:#efe6cf;user-select:none;-webkit-tap-highlight-color:transparent}
 /* ---------- 04 القائمة الرئيسية ---------- */
-#bg{position:absolute;inset:0;background:url(img/banners/battle.jpg) center 42%/cover no-repeat}
+#bg{position:absolute;inset:0;background:url(img/banners/battle.webp) center 42%/cover no-repeat}
 #veil{position:absolute;inset:0;background:
  radial-gradient(70% 78% at 50% 40%,rgba(8,8,10,.18),rgba(8,8,10,.80) 78%),
  linear-gradient(180deg,rgba(6,6,8,.90),rgba(6,6,8,.28) 34%,rgba(6,6,8,.84) 88%);pointer-events:none}
@@ -195,7 +195,7 @@ html body{background:linear-gradient(180deg,#CFE9FF,#EAF7FF 46%,#E4F4D8)}
 
   /* 03 شاشة البداية: تحميل حقيقي، وسقف 1500 مللي — لو عدّى بنشيل الشريط ونكمل في الخلفية */
   var T0=performance.now(), MIN=650, CAP=1500, done=false;
-  var A=['img/ui/globe760.png','img/banners/battle.jpg','img/menu/map.png','img/menu/base.png','img/menu/rnd.png','img/menu/settings.png','img/menu/campaign.png'];
+  var A=['img/ui/globe760.png','img/banners/battle.webp','img/menu/map.png','img/menu/base.png','img/menu/rnd.png','img/menu/settings.png','img/menu/campaign.png'];
   var ok=0, tot=A.length;
   var ar='0123456789';
   function num(n){ if(Number(n)===0) return 'صفر'; return String(n).replace(/\d/g,function(d){return ar[+d];}); }

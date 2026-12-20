@@ -44,6 +44,8 @@ h2.sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(
  background:radial-gradient(65% 100% at 50% 62%,rgba(46,104,150,.55),rgba(6,18,30,0) 78%)}
 .bc .art img{height:56px;width:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.8))}
 .bc .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(9,24,38,.92))}
+.bc .art.lv2 img{transform:scale(1.07);filter:drop-shadow(0 3px 6px rgba(0,0,0,.85)) drop-shadow(0 0 5px rgba(226,189,99,.45))}
+.bc .art.lv3 img{transform:scale(1.13);filter:drop-shadow(0 3px 6px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(240,216,148,.7))}
 .bc .nm{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#eef4fa;padding:0 6px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bc .lv{flex:0 0 auto;font-size:8px;color:#c9b47a;padding:0 6px;line-height:1.3}
 .bc .ef{flex:1 1 auto;font-size:8px;color:#8fa6ba;padding:1px 6px 2px;line-height:1.35;overflow:hidden}
@@ -427,7 +429,7 @@ function renderBld(){
     var _nm={gold:'ذهب',oil:'نفط',steel:'حديد',uranium:'يورانيوم'}, _short='', _sk='';
     if(!max && !can){ for(var k in cost){ if((S.res[k]||0)<cost[k]){ _sk=k; _short=fmt(cost[k]-(S.res[k]||0))+' '+_nm[k]; break; } } }
     h+='<div class="bc'+(max?' max':'')+(can?'':' poor')+'"'+(max?'':' onclick="doBuild(\''+b.id+'\')"')+'>'+
-       '<div class="art"><img src="img/bld/'+b.id+(lv>=3?(lv>=6?'-l3':'-l2'):'')+'.png" alt=""><span class="lvb">'+(max?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f6e3b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>':'')+(lv>0? aD(lv) : 'ابني')+'</span></div>'+
+       '<div class="art lv'+(lv>=3?(lv>=6?'3':'2'):'1')+'"><img src="img/bld/'+b.id+'.png" alt=""><span class="lvb">'+(max?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#f6e3b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>':'')+(lv>0? aD(lv) : 'ابني')+'</span></div>'+
        '<div class="nm">'+b.name+'</div>'+
        '<div class="ef">'+aD(b.eff)+'</div>'+
        '<div class="buy">'+(max?'<b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>مكتمل</b>':'<b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg>تطوير</b><span class="csts">'+cs+'</span>')+(!max&&!can?'<b class="miss"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>ناقص '+_short+'</b>':'')+'</div></div>';
