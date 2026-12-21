@@ -727,6 +727,44 @@
   /* ===== المكافأة اليومية والسلسلة =====
      اليوم التقويمي الحقيقي بتوقيت الجهاز (مش يوم اللعبة): منتصف الليل المحلي = يوم جديد. */
   var DAILY_GOLD = [300, 500, 800, 1200, 1700, 2300, 3000];
+  /* ===== مهام اليوم (قرار main 22/12): ٣ مهام قصيرة كل يوم تقويمي بمكافأة ذهب =====
+     القياس على عدّادات موجودة أصلًا (معارك/ولايات/وحدات/مباني) مش عدّادات جديدة. */
+  var TASKS=[
+    {id:'atk',  n:'اهجم على جولة',        d:'نفّذ هجوم واحد على أي جبهة',      g:400, k:'battles', need:1},
+    {id:'take', n:'افتح ولاية',           d:'احتلال ولاية واحدة',              g:700, k:'taken',   need:1},
+    {id:'rec',  n:'جنّد ٥٠ وحدة',          d:'زوّد جيشك ٥٠ وحدة',               g:500, k:'units',   need:50},
+    {id:'bld',  n:'طوّر مبنيين',           d:'اعمل تطويرين في القاعدة',          g:450, k:'blds',    need:2},
+    {id:'day',  n:'كمّل يوم لعبة',         d:'سيب اللعبة تتحرك لحد ما اليوم يعدّي', g:300, k:'days',  need:1}
+  ];
+  function taskNums(s){
+    var units=0; for(var k in (s.army||{})) units+=s.army[k]||0;
+    for(var f in (s.fronts||{})) for(var u in (s.fronts[f]||{})) units+=s.fronts[f][u]||0;
+    var blds=0; for(var b in (s.bld||{})) blds+=(s.bld[b]||0);
+    return {battles:(s.stats&&s.stats.battles)||0, taken:(s.stats&&s.stats.taken)||0, units:units, blds:blds, days:(s.dayIdx||0)};
+  }
+  function ensureTasks(s, now){
+    if(!s) return s;
+    var today=calDayNum(now);
+    if(!s.tasks || s.tasks.d!==today){
+      /* اختيار ٣ مهام ثابتة لليوم (بتتغير كل يوم) */
+      var pool=TASKS.slice(), pick3=[], seed=today;
+      for(var i=0;i<3 && pool.length;i++){ seed=(seed*1103515245+12345)&0x7fffffff; var idx=seed%pool.length; pick3.push(pool[idx].id); pool.splice(idx,1); }
+      s.tasks={d:today, base:taskNums(s), ids:pick3, got:{}};
+    }
+    return s;
+  }
+  function taskList(s, now){
+    ensureTasks(s, now);
+    var cur=taskNums(s), out=[];
+    for(var i=0;i<s.tasks.ids.length;i++){
+      var id=s.tasks.ids[i], t=null;
+      for(var j=0;j<TASKS.length;j++) if(TASKS[j].id===id) t=TASKS[j];
+      if(!t) continue;
+      var prog=Math.max(0,(cur[t.k]||0)-(s.tasks.base[t.k]||0));
+      out.push({id:t.id,n:t.n,d:t.d,g:t.g,need:t.need,prog:Math.min(t.need,prog),done:prog>=t.need,claimed:!!(s.tasks.got&&s.tasks.got[t.id])});
+    }
+    return out;
+  }
   function calDayNum(now){
     var d = new Date(now || Date.now());
     d.setHours(0, 0, 0, 0);
@@ -782,6 +820,19 @@
     var ev = { ok:false, msg:'' };
     if(!cmd || !cmd.type) return { state:s, ev:ev };
 
+    if(cmd.type==='TASK_CLAIM'){
+      ensureTasks(s, now);
+      var tl=taskList(s, now), tt=null;
+      for(var ti=0;ti<tl.length;ti++) if(tl[ti].id===cmd.id) tt=tl[ti];
+      if(!tt){ ev.msg='مهمة غير معروفة'; return {state:s,ev:ev}; }
+      if(tt.claimed){ ev.msg='استلمت المهمة دي خلاص'; return {state:s,ev:ev}; }
+      if(!tt.done){ ev.msg='لسه ما خلصتش: '+tt.prog+' من '+tt.need; return {state:s,ev:ev}; }
+      s.tasks.got=s.tasks.got||{}; s.tasks.got[tt.id]=1;
+      s.res.gold=(s.res.gold||0)+tt.g;
+      ev.ok=true; ev.msg='استلمت '+tt.g+' ذهب على مهمة «'+tt.n+'»';
+      s.log.push({t:now,k:'task',m:ev.msg});
+      return {state:s,ev:ev};
+    }
     if(cmd.type==='ACH_CLAIM'){
       var a=achOne(s, cmd.id);
       if(!a){ ev.msg='إنجاز غير معروف'; return {state:s,ev:ev}; }
@@ -1241,6 +1292,7 @@
   root.OCC = {
     UNITS:UNITS, RES:RES, BLD:BLD, DOC:DOC,
     newState:newState, tick:tick, reduce:reduce, dailyInfo:dailyInfo, calDayNum:calDayNum, DAILY_GOLD:DAILY_GOLD,
+    TASKS:TASKS, taskList:taskList, ensureTasks:ensureTasks,
     ACH:ACH, achList:achList, achClaimable:achClaimable,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,

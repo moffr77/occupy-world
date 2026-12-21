@@ -1750,6 +1750,13 @@ function claimAch(id){
   try{ ccRes(r.ev.msg, !!r.ev.ok); }catch(e){ try{UI.toast(r.ev.msg);}catch(e2){} }
   syncHud(); openPanel('ach');
 }
+function claimTask(id){
+  if(!S||!O.taskList) return;
+  var r=O.reduce(S,{type:'TASK_CLAIM',id:id},Date.now()); S=r.state; saveNow();
+  try{ AUDIO.sfx(r.ev.ok?'gold':'bad'); }catch(e){}
+  try{ UI.toast(r.ev.msg, 2600); }catch(e){}
+  syncHud(); openSheet('notify');
+}
 function claimAllAch(){
   if(!S||!O.achList) return;
   var l=O.achList(S), got=0, n=0;
@@ -1792,6 +1799,21 @@ function pNotify(){
     h+=row('<div class="sn">'+arNum(ready.length)+' جبهة جاهزة للهجوم<span>'+ready.slice(0,4).map(function(x){return C[x]?C[x].name:x;}).join(' · ')+'</span></div>'); }
   if(S.lastHit && (Date.now()-S.lastHit.t)<600000){ n++;
     h+=row(flImg(S.lastHit.by)+'<div class="sn" style="color:#ffcfc6">فقدت '+((C[S.lastHit.iso]||{}).name||S.lastHit.iso)+'<span>هجوم من '+((C[S.lastHit.by]||{}).name||S.lastHit.by)+' في '+gameDateStr(S.lastHit.day)+' · قوته '+num(S.lastHit.es||0)+' وحاميتك كانت '+num(S.lastHit.def||0)+' — السبب: قوتها كانت أعلى من حاميتك</span></div>'); }
+  /* مهام اليوم — بتظهر في نفس شيت التنبيهات مع زرار استلام */
+  try{
+    var _tl=O.taskList(S, Date.now()), _pend=0, _ready=0;
+    for(var _t=0;_t<_tl.length;_t++){ if(_tl[_t].claimed) continue; _pend++; if(_tl[_t].done) _ready++; }
+    if(_pend){
+      h+='<div class="sbar">مهام اليوم <b>'+arNum(_ready)+' جاهزة</b> من '+arNum(_pend)+'</div>';
+      for(var _t2=0;_t2<_tl.length;_t2++){
+        var _k=_tl[_t2]; if(_k.claimed) continue;
+        h+=row('<div class="sn">'+_k.n+'<span>'+_k.d+' · '+arNum(_k.prog)+' من '+arNum(_k.need)+'</span></div>'+
+          (_k.done? '<button class="sb go" onclick="claimTask(\''+_k.id+'\')">استلم '+arNum(_k.g)+'</button>'
+                  : '<div class="scnt">'+arNum(_k.g)+'</div>'));
+      }
+      n++;
+    }
+  }catch(e){}
   var idle=0; for(var u in S.army) idle+=S.army[u]||0;
   if(idle>0){ n++; h+=row('<div class="sn"><bdi dir="ltr">'+arNum(idle)+'</bdi> وحدة في الجيش<span>تقدر تنشرها من «نشر القوات»</span></div>'); }
   if(!n) h='<div class="snote">مفيش تنبيهات. مفيش عقوبات سارية ولا معاهدات ولا جبهات جاهزة.</div>';
