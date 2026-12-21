@@ -20,7 +20,7 @@ for p in ['index.html','settings.html']:
     open(p,'w',encoding='utf-8').write(s2)
     print(p, 'version ->', new)
 PY
-rm -rf /tmp/pk && mkdir -p /tmp/pk/assets && cp -R . /tmp/pk/assets/www && rm -rf /tmp/pk/assets/www/.git /tmp/pk/assets/www/.github   # الريبو بقى فيه .git — مايدخلش جوه الـAPK
+rm -rf /tmp/pk && mkdir -p /tmp/pk/assets && cp -R . /tmp/pk/assets/www && rm -rf /tmp/pk/assets/www/.git /tmp/pk/assets/www/.github /tmp/pk/assets/www/node_modules /tmp/pk/assets/www/.DS_Store   # الريبو بقى فيه .git — مايدخلش جوه الـAPK
 (cd /tmp/pk && rm -f "/downloads/occupy-world-src-$V.zip" && zip -qr "/downloads/occupy-world-src-$V.zip" assets)
 echo "packed /downloads/occupy-world-src-$V.zip"
 # تحقق: الشارة جوه الـzip = رقم النسخة
