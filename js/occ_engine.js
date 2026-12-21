@@ -743,16 +743,77 @@
     };
   }
 
+  /* ===== الإنجازات =====
+     كل إنجاز مرة واحدة، مكافأة ذهب، و«٧ أيام متتالية» بيدّي حماية سلسلة.
+     كل الشروط بتتحسب من الحفظ — مفيش عدّاد منفصل يضيع. */
+  var ACH = [
+    {id:'first_land', n:'أول احتلال',      d:'احتلال دولة تانية',                 g:500,  f:function(s){ return (s.owned||[]).length>=2; }},
+    {id:'five_land',  n:'خمس ولايات',      d:'٥ ولايات تحت علمك',                 g:1000, f:function(s){ return (s.owned||[]).length>=5; }},
+    {id:'ten_land',   n:'عشر ولايات',      d:'١٠ ولايات تحت علمك',                g:2500, f:function(s){ return (s.owned||[]).length>=10; }},
+    {id:'first_rnd',  n:'أول بحث',         d:'أكمل مستوى بحث واحد',               g:400,  f:function(s){ for(var k in s.research){ if(s.research[k]>0) return true; } return false; }},
+    {id:'rnd_master', n:'عالم',            d:'أكمل مسار بحث كامل',                g:2000, f:function(s){ for(var k in s.research){ if(s.research[k]>=RND_MAX) return true; } return false; }},
+    {id:'b10',        n:'محارب',           d:'١٠ معارك',                          g:800,  f:function(s){ return ((s.stats&&s.stats.battles)||0)>=10; }},
+    {id:'w5',         n:'منتصر',           d:'٥ انتصارات',                        g:1200, f:function(s){ return ((s.stats&&s.stats.won)||0)>=5; }},
+    {id:'rich',       n:'خزنة مليانة',     d:'١٠٠ ألف ذهب في الخزنة',             g:1500, f:function(s){ return (s.res.gold||0)>=100000; }},
+    {id:'builder',    n:'بنّاء',           d:'كل القطاعات المستوى ٣ أو أعلى',     g:3000, f:function(s){ for(var i=0;i<BLD.length;i++){ if(bldLevel(s,BLD[i].id)<3) return false; } return true; }},
+    {id:'week',       n:'سبعة أيام',       d:'٧ أيام متتالية في المكافأة اليومية', g:2000, f:function(s){ return ((s.daily&&s.daily.best)||0)>=7; }},
+    {id:'ally',       n:'حليف',            d:'معاهدة أو انضمام لحلف',             g:900,  f:function(s){ if(s.alliance&&s.alliance.bloc) return true; for(var k in (s.pacts||{})){ if(s.pacts[k]) return true; } return false; }},
+    {id:'ctrl5',      n:'قوة عالمية',      d:'سيطرة ٥٪ من العالم',                g:2500, f:function(s){ return (controlPct(s)||0)>=5; }}
+  ];
+  function achOne(s,id){ for(var i=0;i<ACH.length;i++) if(ACH[i].id===id) return ACH[i]; return null; }
+  function achList(s){
+    var out=[];
+    for(var i=0;i<ACH.length;i++){
+      var a=ACH[i], un=false;
+      try{ un=!!a.f(s); }catch(e){ un=false; }
+      out.push({id:a.id,n:a.n,d:a.d,g:a.g,unlocked:un,claimed:!!((s.ach||{})[a.id]),protect:a.id==='week'});
+    }
+    return out;
+  }
+  function achClaimable(s){
+    var l=achList(s),n=0; for(var i=0;i<l.length;i++) if(l[i].unlocked&&!l[i].claimed) n++;
+    return n;
+  }
+
   function reduce(s, cmd, now){
     now = now||Date.now();
     tick(s, now);
     var ev = { ok:false, msg:'' };
     if(!cmd || !cmd.type) return { state:s, ev:ev };
 
+    if(cmd.type==='ACH_CLAIM'){
+      var a=achOne(s, cmd.id);
+      if(!a){ ev.msg='إنجاز غير معروف'; return {state:s,ev:ev}; }
+      if(!s.ach) s.ach={};
+      if(s.ach[a.id]){ ev.msg='استلمت مكافأة «'+a.n+'» خلاص'; return {state:s,ev:ev}; }
+      var unlocked=false; try{ unlocked=!!a.f(s); }catch(e){}
+      if(!unlocked){ ev.msg='«'+a.n+'» لسه ما اتحققش'; return {state:s,ev:ev}; }
+      s.ach[a.id]=now;
+      s.res.gold += a.g;
+      var ex='';
+      if(a.id==='week'){ s.daily=s.daily||{}; s.daily.protect=(s.daily.protect||0)+1; ex=' + حماية سلسلة'; }
+      ev.ok=true; ev.gold=a.g; ev.msg='إنجاز «'+a.n+'» — '+a.g+' ذهب'+ex;
+      s.log.push({t:now,k:'ach',m:ev.msg});
+      return {state:s,ev:ev};
+    }
+
     if(cmd.type==='DAILY_CLAIM'){
       var di = dailyInfo(s, now);
       if(!di.available){ ev.msg='استلمت مكافأة النهاردة — تعالى بكرة'; ev.streak=di.streak; return {state:s,ev:ev}; }
       var dd = s.daily || (s.daily = {lastDay:0,streak:0,best:0});
+      /* حماية السلسلة: لو فات يوم واحد بس ومعاك حماية، السلسلة بتكمل وتتحرق حماية */
+      if(dd.protect>0 && dd.lastDay>0 && dd.lastDay < di.today-1){
+        dd.protect--; dd.streak = dd.streak + 1;
+        s.res.gold += di.gold;
+        var _x='';
+        if(((dd.streak-1)%7)===6){ var _u=U('inf'); if(_u){ s.army.inf=(s.army.inf||0)+1; _x=' + وحدة مشاة مجانية'; } }
+        dd.lastDay = di.today;
+        if(dd.streak > (dd.best||0)) dd.best = dd.streak;
+        ev.ok=true; ev.gold=di.gold; ev.streak=dd.streak; ev.protected=true;
+        ev.msg='حماية السلسلة اشتغلت — السلسلة '+dd.streak+' يوم · +'+di.gold+' ذهب'+_x;
+        s.log.push({t:now,k:'daily',m:ev.msg});
+        return {state:s,ev:ev};
+      }
       dd.lastDay = di.today; dd.streak = di.nextStreak;
       if(dd.streak > (dd.best||0)) dd.best = dd.streak;
       s.res.gold += di.gold;
@@ -1141,6 +1202,8 @@
     if(!s.army){ s.army={ inf:18, armor:4, art:3, aa:4, apc:2, air:0, navy:0, sub:0 }; changed=true; }
     if(!s.stats){ s.stats={ battles:0, won:0, lost:0, taken:0, landLost:0 }; changed=true; }
     if(!s.daily||typeof s.daily!=='object'){ s.daily={lastDay:0,streak:0,best:0}; changed=true; }
+    if(!s.ach||typeof s.ach!=='object'){ s.ach={}; changed=true; }
+    if(s.daily && typeof s.daily.protect!=='number') s.daily.protect=0;
     if(!s.research){ s.research={nuc:0,space:0,cyber:0,adv:0}; changed=true; }
     if(!s.battles) s.battles=[];
     /* مصفوفات/كائنات بيكتب فيها المحرك كل تِك — سيف قديم من غيرها بيرمي في checkMiles */
@@ -1175,6 +1238,7 @@
   root.OCC = {
     UNITS:UNITS, RES:RES, BLD:BLD, DOC:DOC,
     newState:newState, tick:tick, reduce:reduce, dailyInfo:dailyInfo, calDayNum:calDayNum, DAILY_GOLD:DAILY_GOLD,
+    ACH:ACH, achList:achList, achClaimable:achClaimable,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,
     migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, TRAIN_MAXQ:TRAIN_MAXQ, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay,

@@ -318,6 +318,30 @@ body.maploaded #maplegend.on~#lgbtn{display:none}
 #nextbar .nxin{box-shadow:0 6px 18px rgba(0,0,0,.45)}
 @media (max-height:520px){#nextbar{bottom:70px;left:58px;right:58px}}
 @media (max-height:520px){.dcard{padding:7px 10px}.ddots{margin:5px 0 4px}.ddot{width:16px;height:6px}.dbtn{height:32px;margin-top:6px}}
+
+.achhd{font-size:12px;font-weight:900;color:#f0d894;padding:4px 2px 8px}
+.achc{display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:7px;border-radius:10px;
+ background:linear-gradient(180deg,rgba(16,42,66,.92),rgba(8,22,36,.94));border:1px solid rgba(226,189,99,.22)}
+.achc.ready{background:linear-gradient(180deg,#FFF6DC,#FFE3AE);border-color:#E2BD63;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+.achc.ready .achn{color:#5A3B00}
+.achc.ready .achd{color:#7A5A16}
+.achc.ready .achr{color:#8A6A22}
+.achc.done{background:linear-gradient(180deg,rgba(30,74,52,.92),rgba(14,40,28,.94));border-color:rgba(123,217,165,.35);opacity:1}
+.achb{flex:1 1 auto;min-width:0;text-align:right}
+.achn{font-size:13px;font-weight:900;color:#f6e3b6;line-height:1.2}
+.achd{font-size:10.5px;color:#a8bccf;line-height:1.25;margin-top:2px}
+.achr{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#f0d894;flex:0 0 auto}
+.achr img{width:15px;height:15px;object-fit:contain}
+.achbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border:0;border-radius:8px;
+ font-family:inherit;font-size:12px;font-weight:900;color:#3a2606;cursor:pointer;
+ background:linear-gradient(180deg,#FFE9A8,#E2BD63 55%,#C99A34);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.achbtn:active{transform:translateY(1px)}
+.achs{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8fa6ba;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:2px 8px}
+.achs.ok{color:#7BD9A5;border-color:rgba(123,217,165,.45)}
+.achbadge{position:absolute;top:4px;left:4px;min-width:16px;height:16px;border-radius:9px;background:#e2453a;color:#fff;
+ font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 0 0 2px #0a1f33}
+.card{position:relative}
+@media (max-height:520px){.achc{padding:6px 8px;margin-bottom:5px}.achn{font-size:12px}.achd{font-size:9.5px}.achbtn{height:28px;font-size:11px}}
 </style><style id="newchrome">
 /* ===== الشريط العلوي ===== */
 #top{position:relative!important;direction:ltr;display:flex!important;align-items:center!important;gap:8px!important;height:44px!important;padding:0 8px!important;
@@ -1705,6 +1729,13 @@ function dailyCard(){
     (d.available?'<button class="dbtn" onclick="claimDaily()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3a2606" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>استلام</button>':'')+
     '</div>';
 }
+function claimAch(id){
+  if(!S) return;
+  var r=O.reduce(S,{type:'ACH_CLAIM',id:id},Date.now()); S=r.state; saveNow();
+  try{ AUDIO.sfx(r.ev.ok?'gold':'bad'); }catch(e){}
+  try{ ccRes(r.ev.msg, !!r.ev.ok); }catch(e){ try{UI.toast(r.ev.msg);}catch(e2){} }
+  syncHud(); openPanel('ach');
+}
 function claimDaily(){
   if(!S || !O.dailyInfo) return;
   var r=O.reduce(S,{type:'DAILY_CLAIM'},Date.now()); S=r.state; saveNow();
@@ -2911,12 +2942,31 @@ var PANELS={
   tech:{t:'شجرات البحث',g:function(){ return techView(); }},
   menu:{t:'القائمة',g:function(){
     var items=[['atk','الهجوم','sheet'],['tank','نشر القوات','sheet'],['shield','التحالفات','sheet'],['scope','الاستخبارات','sheet'],
-               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],
+               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],
                ['i-bell','الأحداث','events'],['i-mail','جريدة العصر','news']];
     return items.map(function(i){
       var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : "openPanel('"+i[2]+"')";
-      return "<button class='card' style='cursor:pointer' onclick=\""+act+"\"><div class='cart'><img src='img/ui/"+i[0]+".png' alt=''></div><div class='cnm'>"+i[1]+"</div></button>";
+      var badge='';
+      if(i[2]==='ach' && O.achClaimable){ var _n=O.achClaimable(S); if(_n>0) badge="<div class='achbadge'>"+num(_n)+"</div>"; }
+      return "<button class='card' style='cursor:pointer' onclick=\""+act+"\"><div class='cart'><img src='img/ui/"+i[0]+".png"+"' alt=''></div>"+badge+"<div class='cnm'>"+i[1]+"</div></button>";
     }).join('');
+  }},
+  ach:{t:'الإنجازات',g:function(){
+    if(!S||!O.achList) return '<div class="card"><div class="cnm" style="padding:8px">مفيش حملة.</div></div>';
+    var l=O.achList(S), done=0, h='';
+    for(var i=0;i<l.length;i++) if(l[i].claimed) done++;
+    h+='<div class="achhd">استلمت '+num(done)+' من '+num(l.length)+'</div>';
+    for(var j=0;j<l.length;j++){
+      var a=l[j], st = a.claimed? 'تم' : (a.unlocked? 'جاهز' : 'مقفول');
+      h+='<div class="achc'+(a.claimed?' done':'')+(a.unlocked&&!a.claimed?' ready':'')+'">'+
+         '<div class="achb"><div class="achn">'+a.n+'</div><div class="achd">'+a.d+'</div></div>'+
+         '<div class="achr"><img src="img/ui/r-gold.png" alt=""><span>'+num(a.g)+'</span></div>'+
+         (a.unlocked&&!a.claimed
+           ? '<button class="achbtn" onclick="claimAch(\''+a.id+'\')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3a2606" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>استلام</button>'
+           : '<div class="achs'+(a.claimed?' ok':'')+'">'+st+'</div>')+
+         '</div>';
+    }
+    return h;
   }},
   book:{t:'سجل الحملة',g:function(){
     var l=(S.log||[]).slice(-12).reverse();
