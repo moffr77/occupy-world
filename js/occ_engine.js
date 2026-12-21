@@ -167,6 +167,7 @@
       bld:{ def:1, eco:1, int:1, ind:1, bar:1, fac:0, airf:0, yard:0, acad:0, lab:0, ref:1 },
       army:startArmy(iso),
       owned:[iso], battles:[], won:0, lost:0, generals:0, log:[], research:{nuc:0,space:0,cyber:0,adv:0}, alliance:{bloc:null, rel:{}}, spies:{},
+      daily:{lastDay:0, streak:0, best:0},
       threat:null, fort:{}, miles:[], mile:null, aiHeld:null
     };
     /* بداية الحملة: 4 ولايات (بلدك + أصغر 3 جيران) ومهلة حماية 3 دقايق قبل أول هجوم */
@@ -722,11 +723,48 @@
     return null;
   }
 
+  /* ===== المكافأة اليومية والسلسلة =====
+     اليوم التقويمي الحقيقي بتوقيت الجهاز (مش يوم اللعبة): منتصف الليل المحلي = يوم جديد. */
+  var DAILY_GOLD = [300, 500, 800, 1200, 1700, 2300, 3000];
+  function calDayNum(now){
+    var d = new Date(now || Date.now());
+    d.setHours(0, 0, 0, 0);
+    return Math.round(d.getTime() / 86400000);
+  }
+  function dailyInfo(s, now){
+    var d = s.daily || { lastDay:0, streak:0, best:0 };
+    var today = calDayNum(now);
+    var next = (d.lastDay === today - 1) ? (d.streak + 1) : 1;
+    var idx = (next - 1) % 7;
+    return {
+      available: d.lastDay !== today,
+      streak: d.streak, best: d.best || 0, nextStreak: next,
+      dayIndex: idx, gold: DAILY_GOLD[idx], weekBonus: idx === 6, today: today
+    };
+  }
+
   function reduce(s, cmd, now){
     now = now||Date.now();
     tick(s, now);
     var ev = { ok:false, msg:'' };
     if(!cmd || !cmd.type) return { state:s, ev:ev };
+
+    if(cmd.type==='DAILY_CLAIM'){
+      var di = dailyInfo(s, now);
+      if(!di.available){ ev.msg='استلمت مكافأة النهاردة — تعالى بكرة'; ev.streak=di.streak; return {state:s,ev:ev}; }
+      var dd = s.daily || (s.daily = {lastDay:0,streak:0,best:0});
+      dd.lastDay = di.today; dd.streak = di.nextStreak;
+      if(dd.streak > (dd.best||0)) dd.best = dd.streak;
+      s.res.gold += di.gold;
+      var extra = '';
+      if(di.weekBonus){
+        var free = U('inf'); if(free){ s.army.inf = (s.army.inf||0) + 1; extra = ' + وحدة مشاة مجانية'; }
+      }
+      ev.ok = true; ev.gold = di.gold; ev.streak = dd.streak; ev.day = di.dayIndex + 1; ev.weekBonus = di.weekBonus;
+      ev.msg = 'مكافأة اليوم '+ev.day+' — '+di.gold+' ذهب'+extra+' · السلسلة '+dd.streak+' يوم';
+      s.log.push({t:now, k:'daily', m:ev.msg});
+      return {state:s, ev:ev};
+    }
 
     if(cmd.type==='BUILD'){
       var b=null; for(var i=0;i<BLD.length;i++) if(BLD[i].id===cmd.id) b=BLD[i];
@@ -1102,6 +1140,7 @@
     if(!s.bld){ s.bld={ def:1, eco:1, int:1, ind:1, bar:1, fac:0, airf:0, yard:0, acad:0, lab:0, ref:1 }; changed=true; }
     if(!s.army){ s.army={ inf:18, armor:4, art:3, aa:4, apc:2, air:0, navy:0, sub:0 }; changed=true; }
     if(!s.stats){ s.stats={ battles:0, won:0, lost:0, taken:0, landLost:0 }; changed=true; }
+    if(!s.daily||typeof s.daily!=='object'){ s.daily={lastDay:0,streak:0,best:0}; changed=true; }
     if(!s.research){ s.research={nuc:0,space:0,cyber:0,adv:0}; changed=true; }
     if(!s.battles) s.battles=[];
     /* مصفوفات/كائنات بيكتب فيها المحرك كل تِك — سيف قديم من غيرها بيرمي في checkMiles */
@@ -1135,7 +1174,7 @@
 
   root.OCC = {
     UNITS:UNITS, RES:RES, BLD:BLD, DOC:DOC,
-    newState:newState, tick:tick, reduce:reduce,
+    newState:newState, tick:tick, reduce:reduce, dailyInfo:dailyInfo, calDayNum:calDayNum, DAILY_GOLD:DAILY_GOLD,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,
     migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, TRAIN_MAXQ:TRAIN_MAXQ, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay,

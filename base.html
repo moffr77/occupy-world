@@ -400,6 +400,7 @@ body .bc .nm,body .bc .ttl{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0
 </div>
 <div class="main">
   <div id="mid">
+    <div id="nextbar"></div>
     <h2 class="sec">قاعدتي - قطاعات الدولة</h2>
     <div id="bld"></div>
   </div>
@@ -409,7 +410,7 @@ body .bc .nm,body .bc .ttl{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0
 </div>
 <div id="modal"><div id="card"></div></div>
 <div id="toast"></div>
-<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217g"></script><script>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261221a"></script><script src="js/occ_next.js?v=20261221a"></script><script src="js/occ_ui.js?v=20261217g"></script><script>
 var C=window.OCC_COUNTRIES, O=window.OCC, S=null;
 try{ S=JSON.parse(ST.get('occ.save')||'null'); }catch(e){}
 if(S && window.OCC && OCC.migrate){ var _mg=OCC.migrate(S); if(_mg.changed){ try{ ST.set('occ.save',JSON.stringify(S)); }catch(e){} if(_mg.notes.length){ try{ LS.set('occ.mignote',_mg.notes.join(' · ')); }catch(e){} } } }
@@ -508,6 +509,8 @@ function closeM(){ document.getElementById('modal').classList.remove('on'); }
 setInterval(function(){ if(!S) return; O.tick(S,Date.now()); renderTop(); }, 1000);
 setInterval(function(){ if(!S) return; save(); }, 5000);
 if(S) refresh();
+try{ OCC_NEXT.mount('nextbar'); }catch(e){}
+setTimeout(function(){ try{ OCC_NEXT.mount('nextbar'); }catch(e){} }, 700);
 </script><script src="js/nav.js?v=20261217b"></script><style>
 /* الجولة 6 — أهداف اللمس في الشريط الجانبي (أعلى أولوية ممكنة) */
 html body #railL .rl,html body #railR .rl,html body .rl{

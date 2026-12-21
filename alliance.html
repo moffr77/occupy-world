@@ -62,12 +62,13 @@
  <div class="nb" onclick="location.href='world.html'">الخريطة</div></div>
 <div class="wrap">
   <div class="col">
+    <div id="nextbar"></div>
     <div class="pnl" id="stance"><div class="hd"><span class="d"></span><span class="ttl">موقفك</span><div id="head"></div></div></div>
     <div id="grid"></div>
   </div>
 </div>
 <div id="toast"></div>
-<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261217f"></script><script src="js/occ_ui.js?v=20261217e"></script><script>
+<script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261221a"></script><script src="js/occ_next.js?v=20261221a"></script><script src="js/occ_ui.js?v=20261217e"></script><script>
 function aD(x){ return window.NUM? NUM.d(x) : String(x); }
 var S=UI.load(); if(!S){ location.href='campaign.html'; }
 var O=window.OCC, C=window.OCC_COUNTRIES; O.ensureMeta(S);
@@ -125,4 +126,6 @@ function leave(id){ var r=O.reduce(S,{type:'LEAVE_ALLIANCE'},Date.now()); S=r.st
 setInterval(function(){ if(!S) return; O.tick(S,Date.now()); },1000);
 setInterval(function(){ if(!S) return; UI.store(S); },5000);
 if(S) render();
+try{ OCC_NEXT.mount('nextbar'); }catch(e){}
+setTimeout(function(){ try{ OCC_NEXT.mount('nextbar'); }catch(e){} }, 700);
 </script><script src="js/nav.js?v=20261217b"></script><script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html>
