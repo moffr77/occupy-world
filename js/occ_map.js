@@ -65,6 +65,24 @@
         out.push(r); } }
     RINGS[id]=out; return out;
   }
+  var _BBS=null;
+  function bbsAll(){
+    if(_BBS) return _BBS;
+    _BBS=[];
+    for(var id in GEO){ var g=GEO[id]; if(!g||!g.d) continue;
+      var bb=BB[id]; if(!bb) continue;
+      _BBS.push({id:id,x0:bb.x0,y0:bb.y0,x1:bb.x1,y1:bb.y1}); }
+    return _BBS;
+  }
+  /* نقطة جوّه دولة تانية غير id؟ — بترفض الاسم اللي بيقع على جاره */
+  function inAnyOther(id,x,y){
+    var L=bbsAll();
+    for(var i=0;i<L.length;i++){ var b=L[i];
+      if(b.id===id) continue;
+      if(x<b.x0||x>b.x1||y<b.y0||y>b.y1) continue;
+      if(inCountry(b.id,x,y)) return b.id; }
+    return null;
+  }
   function inCountry(id,x,y){
     var rs=rings(id), ins=false;
     for(var i=0;i<rs.length;i++){ var r=rs[i], c=false;
@@ -267,7 +285,7 @@
   }
 
   /* الرسم كله بكوردينات الخريطة: مرة واحدة بعد نهاية الإيماءة */
-  window.OCC_IN=inCountry;
+  window.OCC_IN=inCountry; window.OCC_BB=BB;
   window.MAPDRAW=function(){
     if(!ensure()) return;
     var k=KW(), mw=MWP();
@@ -512,7 +530,7 @@
         for(var oi=0;oi<offs.length;oi++){
           var cx0=it.x+offs[oi][0], cy0=it.y+offs[oi][1];
           var r={x0:cx0-d.bw/2,y0:cy0-d.bh/2,x1:cx0+d.bw/2,y1:cy0+d.bh/2};
-          if(free(r)&&inside(r)&&inCountry(it.id,cx0,cy0)&&okSpot(cx0,cy0,it,null,r)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
+          if(free(r)&&inside(r)&&inCountry(it.id,cx0,cy0)&&!inAnyOther(it.id,cx0,cy0)&&okSpot(cx0,cy0,it,null,r)){ spot={r:r,fs:fs,cx:cx0,cy:cy0,d:d,id:it.id,noflag:false}; break; }
         }
       }
       /* بحث حلزوني: الأول جوه ٣٠px، وبعدين للدول الكبيرة جوه ٦٠px —
@@ -530,7 +548,7 @@
               var ang=(ai*2*Math.PI)/nA;
               var cxg=_a.x+Math.cos(ang)*_R, cyg=_a.y+Math.sin(ang)*_R;
               var rg={x0:cxg-dg.bw/2,y0:cyg-dg.bh/2,x1:cxg+dg.bw/2,y1:cyg+dg.bh/2};
-              if(free(rg)&&okSpot(cxg,cyg,it2,cap,rg)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
+              if(free(rg)&&!inAnyOther(it2.id,cxg,cyg)&&okSpot(cxg,cyg,it2,cap,rg)) return {r:rg,fs:fsg,cx:cxg,cy:cyg,d:dg,id:it2.id,noflag:false};
             }
           }
         }
@@ -584,9 +602,14 @@
       if(spot.r.x0<VX0+M4) sdx=(VX0+M4)-spot.r.x0; else if(spot.r.x1>VX1-M4) sdx=(VX1-M4)-spot.r.x1;
       if(spot.r.y0<VY0+M4) sdy=(VY0+M4)-spot.r.y0; else if(spot.r.y1>VY1-M4) sdy=(VY1-M4)-spot.r.y1;
       if(sdx||sdy){
-        var rs={x0:spot.r.x0+sdx,y0:spot.r.y0+sdy,x1:spot.r.x1+sdx,y1:spot.r.y1+sdy};
-        if(free(rs)){ spot.r=rs; spot.cx+=sdx; spot.cy+=sdy; }
-        else { dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'edge'}); continue; }
+        /* الزحزحة للداخل ممنوع ترمي الاسم جوّه بلد تانية (مالي كانت بتنزل بوركينا) */
+        var _cands=[[sdx,sdy],[sdx,sdy*0.5],[sdx*0.5,sdy],[sdx*0.5,sdy*0.5],[0,sdy],[sdx,0]], _ok=false;
+        for(var _ci=0;_ci<_cands.length;_ci++){
+          var _dx=_cands[_ci][0], _dy=_cands[_ci][1];
+          var rs={x0:spot.r.x0+_dx,y0:spot.r.y0+_dy,x1:spot.r.x1+_dx,y1:spot.r.y1+_dy};
+          if(free(rs)&&!inAnyOther(it.id,spot.cx+_dx,spot.cy+_dy)){ spot.r=rs; spot.cx+=_dx; spot.cy+=_dy; _ok=true; break; }
+        }
+        if(!_ok){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'edge'}); continue; }
       }
       /* قرار main 18/12: الأعلام لكل الأسماء. لو العلم نفسه مش لاقي مكان، الاسم يتشال
          (ويرجع مع التقريب) — إلا بلدك/أراضيك/المختار فبيظهر بلا علم. */
