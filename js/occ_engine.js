@@ -897,8 +897,10 @@
       var di=cmd.iso, du=cmd.unit; s.fronts=s.fronts||{};
       if(!C[di]||s.owned.indexOf(di)>=0){ ev.msg='جبهة غير صالحة'; return {state:s,ev:ev}; }
       if(!(s.army[du]>0)){ ev.msg='لا توجد وحدات من هذا النوع'; return {state:s,ev:ev}; }
-      s.army[du]--; s.fronts[di]=s.fronts[di]||{}; s.fronts[di][du]=(s.fronts[di][du]||0)+1;
-      var dun=U(du); ev.ok=true; ev.msg='تم نشر '+(dun?dun.name:du)+' على جبهة '+C[di].name;
+      /* نشر دفعة واحدة (قرار main 22/12): كان ب ينشر وحدة واحدة كل ضغطة — ٨٥٠ ضغطة لجيش ٨٥٠ */
+      var _dn=Math.max(1, Math.min(Math.round(cmd.n||1)||1, s.army[du]||0));
+      s.army[du]-=_dn; s.fronts[di]=s.fronts[di]||{}; s.fronts[di][du]=(s.fronts[di][du]||0)+_dn;
+      var dun=U(du); ev.ok=true; ev.n=_dn; ev.msg='تم نشر '+_dn+' '+(dun?dun.name:du)+' على جبهة '+C[di].name;
       s.log.push({t:now,k:'deploy',m:ev.msg}); return {state:s,ev:ev};
     }
     if(cmd.type==='RECALL'){

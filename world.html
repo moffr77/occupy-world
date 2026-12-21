@@ -1832,21 +1832,23 @@ function sheetBuild(id){
 }
 function sheetDeploy(unit){
   if(!S||!unit) return;
-  var ts=O.targets(S), h='<div class="sbar">اختار الجبهة اللي تنشر عليها</div>';
+  /* قرار main 22/12: النشر على جبهة على حدودك بس — مش أي دولة في العالم */
+  var ts=O.borders(S), h='<div class="sbar">اختار الجبهة اللي تنشر عليها</div>';
   for(var i=0;i<ts.length&&i<10;i++){ var iso=ts[i];
     h+=row(flImg(iso)+'<div class="sn">'+C[iso].name+'<span>حامية '+num(O.garrison(S,iso))+'</span></div>'+
-      '<button class="sb go" onclick="sheetDeployTo(\''+unit+'\',\''+iso+'\')">نشر هنا</button>');
+      '<button class="sb go" onclick="sheetDeployTo(\''+unit+'\',\''+iso+'\',10)">نشر ١٠</button>'+
+      '<button class="sb" onclick="sheetDeployTo(\''+unit+'\',\''+iso+'\',9999)">الكل</button>');
   }
-  if(!ts.length) h+='<div class="snote">مفيش جبهات متاحة — كل الحدود تحالفات.</div>';
+  if(!ts.length) h+='<div class="snote">مفيش جبهة على حدودك دلوقتي — وسّع ولاية على الحدود الأول.</div>';
   var el=document.getElementById('sheet');
   document.getElementById('shBan').style.backgroundImage='url(img/banners/tank.jpg)';
   document.getElementById('shTitle').textContent='نشر القوات';
   document.getElementById('shBody').innerHTML=h;
   el.classList.add('on');
 }
-function sheetDeployTo(unit,iso){
+function sheetDeployTo(unit,iso,n){
   if(!S) return;
-  var r=O.reduce(S,{type:'DEPLOY',unit:unit,iso:iso},Date.now()); S=r.state;
+  var r=O.reduce(S,{type:'DEPLOY',unit:unit,iso:iso,n:(n||1)},Date.now()); S=r.state;
   ST.set('occ.save',JSON.stringify(S));
   toastMsg(r.ev.msg); openSheet('tank');
 }
