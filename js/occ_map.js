@@ -151,13 +151,13 @@
 
   function measure(fs,txt){ CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif'; return CX.measureText(txt).width; }
 
-  var FGAP=2.0;   /* العلم لازق في اسمه: الفجوة الكلية على الشاشة ≤4px */
+  var FGAP=1.5;   /* العلم لازق في اسمه: الفجوة الكلية على الشاشة ≤4px */
   function dims(fs,tw,kk){
     kk=kk||1;
     var gap=FGAP/kk;                     /* فجوة العلم/الاسم ببكسل شاشة ثابت */
-    var fh=Math.max(5.4/kk,fs*0.66), fw=fh*1.5;
-    var th=fs*1.5;
-    var bw=Math.max(tw,fw)+4/kk, bh=fh+gap+th;
+    var fh=Math.max(4.6/kk,fs*0.52), fw=fh*1.35;
+    var th=fs*1.28;
+    var bw=Math.max(tw,fw)+3/kk, bh=fh+gap+th;
     return {fh:fh,fw:fw,bw:bw,bh:bh,th:th,gap:gap};
   }
 
@@ -355,7 +355,7 @@
     var placed=[];
     var MAXW=0.15*vw;
     var FMAX=0.072*vw;
-    var FMIN=((k<2.6)?9.4:(k>=3?6.4:FSMIN))/k;   /* أدنى حجم خط على الشاشة */
+    var FMIN=((k<2.6)?8.0:(k>=3?6.4:FSMIN))/k;   /* أدنى حجم خط على الشاشة */
     var FMINP=((k<2.6)?8.0:6.6)/k;
     var BIGA=300000;   /* كم²: فوق كده الاسم ممنوع يسقط عشان العلم */     /* سقف أدنى لبلدك/أراضيك: اسمها يبان دايماً */
 
@@ -472,8 +472,16 @@
     var _nb={}; try{ var _S=window.S; if(_S&&window.OCC&&window.OCC.borders){ window.OCC.borders(_S).forEach(function(x){_nb[x]=1;}); } }catch(e){}
     LNB=_nb;
     var LBL=[];
-    for(var i2=0;i2<items.length;i2++){
-      var it=items[i2];
+    /* ترتيب الوضع: الدول الكبيرة (بالمساحة الحقيقية) الأول — عشان تاخد مكانها قبل الصغيرة.
+       قرار main 21/12: الجزائر والكونغو وليبيا وتشاد وأنغولا والنيجر قبل أيرلندا. */
+    var _ord=items.slice().sort(function(A,B){
+      var aA=(CNT[A.id]&&CNT[A.id].area)||0, aB=(CNT[B.id]&&CNT[B.id].area)||0;
+      if(BIG15[A.id]!==BIG15[B.id]) return (BIG15[B.id]?1:0)-(BIG15[A.id]?1:0);
+      if(aA!==aB) return aB-aA;
+      return (B[A.id]?1:0)-(A[A.id]?1:0);
+    });
+    for(var i2=0;i2<_ord.length;i2++){
+      var it=_ord[i2];
       if(!_nb[it.id] && it.p<90 && placed.length>=CAPN){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'cap'}); continue; }
       /* العرض الكامل: أكبر 30 دولة بس، من غير خطوط واصلة */
       if(FULL && it.p<90 && placed.length>=90){ dropped.push(it); DRP.push({id:it.id,n:it.n,a:it.a,p:it.p,why:'fullmax'}); continue; }

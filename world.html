@@ -1437,7 +1437,9 @@ function fitView(){
   var kw=w/1000, kh=h/394.4;
   if(!(kw>0.05)) kw=0.36;
   window.KMIN=kw;                       /* أقصى تباعد: العالم كله بالعرض */
+  if(w<520) window.KMIN=Math.max(kw,1.35);   /* موبايل: ممنوع زوم بعيد من غير أسماء */
   k=Math.max(kw,kh);
+  if(w<520) k=k*1.10;                   /* موبايل بالطول: زوم أقرب عشان الخريطة تملأ الشاشة */
   if(k>window.KMAX) k=window.KMAX;
   var iso=(typeof S!=='undefined'&&S)?S.iso:null;
   var g=iso&&window.OCC_GEO?window.OCC_GEO[iso]:null;
@@ -3917,6 +3919,14 @@ body #gdate{direction:rtl!important;unicode-bidi:isolate!important}
 #goalcard.collapsed .gb2,#goalcard.collapsed .gp,#goalcard.collapsed .ga{display:none!important}
 #goalcard .gt .gchev{width:11px;height:11px;stroke:#f0d894;fill:none;stroke-width:2.2;transition:transform .18s}
 #goalcard:not(.collapsed) .gt .gchev{transform:rotate(180deg)}
+
+@media (max-width:520px){
+  #goalcard{left:8px!important;right:8px!important;width:auto!important;top:50px!important;max-height:112px!important;overflow:hidden!important;padding:7px 9px!important}
+  #goalcard .gb2{font-size:10.5px!important;line-height:1.4!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+  #goalcard .gp{font-size:9.5px!important;margin-top:2px!important}
+  #goalcard .ga{margin-top:5px!important}
+  #goalcard .gbtn{height:26px!important;font-size:10px!important}
+}
 </style>
 <script>
 (function(){
