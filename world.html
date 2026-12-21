@@ -778,6 +778,13 @@ function pickCountry(id){
     +'<div><b>'+ab(c.f.tk)+'</b><span>مدرعات</span></div>'
     +'<div><b>'+ab(c.f.pl)+'</b><span>طيران</span></div>'
     +'<div><b>'+ab(c.f.sh)+'</b><span>بحرية</span></div></div>';
+  /* قرار main 22/12: فرصة الهجوم تبان في الكارت نفسه بدل ما تحتاج تفتح «هجوم» عشان تعرفها */
+  if(!mine && !pacted && nb && S){
+    try{ var _o=O.attackOdds(S,id), _p=Math.round((_o&&_o.pTrue||0)*100);
+      var _cls=_p>=60?'good':(_p<40?'bad':'');
+      h+='<div class="rw" style="margin:2px 0 3px"><span>فرصتك في الهجوم</span><b class="'+_cls+'">'+(_p>=95?'مضمونة':ar(_p)+'%')+'</b></div>';
+    }catch(e){}
+  }
   h+='<div class="ec">الناتج <b>'+bn(c.gdp)+'</b> · عسكرية <b>'+bn(c.mil)+'</b> · المساحة <b>'+arA(c.area)+'</b></div>';
   var relv = mine?100:rel;
   h+='<div class="rel"><span class="lb">'+(mine?'علاقتك بأرضك':'العلاقة')+'</span><span class="bar"><i style="width:'+relv+'%"></i></span><span class="vv">'+ar(relv)+'</span></div>';
