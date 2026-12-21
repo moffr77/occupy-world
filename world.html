@@ -1743,6 +1743,19 @@ function claimAch(id){
   try{ ccRes(r.ev.msg, !!r.ev.ok); }catch(e){ try{UI.toast(r.ev.msg);}catch(e2){} }
   syncHud(); openPanel('ach');
 }
+function claimAllAch(){
+  if(!S||!O.achList) return;
+  var l=O.achList(S), got=0, n=0;
+  for(var i=0;i<l.length;i++){
+    if(!(l[i].unlocked&&!l[i].claimed)) continue;
+    var r=O.reduce(S,{type:'ACH_CLAIM',id:l[i].id},Date.now());
+    if(r&&r.state){ S=r.state; n++; got+=(l[i].g||0); }
+  }
+  saveNow();
+  try{ AUDIO.sfx(n?'gold':'bad'); }catch(e){}
+  try{ UI.toast(n? ('استلمت '+n+' إنجاز · +'+num(got)+' ذهب') : 'مفيش إنجاز جاهز', 2600); }catch(e){}
+  syncHud(); openPanel('ach');
+}
 function claimDaily(){
   if(!S || !O.dailyInfo) return;
   var r=O.reduce(S,{type:'DAILY_CLAIM'},Date.now()); S=r.state; saveNow();
@@ -2962,7 +2975,10 @@ var PANELS={
     if(!S||!O.achList) return '<div class="card"><div class="cnm" style="padding:8px">مفيش حملة.</div></div>';
     var l=O.achList(S), done=0, h='';
     for(var i=0;i<l.length;i++) if(l[i].claimed) done++;
-    h+='<div class="achhd">استلمت '+num(done)+' من '+num(l.length)+'</div>';
+    var ready=0; for(var q=0;q<l.length;q++) if(l[q].unlocked&&!l[q].claimed) ready++;
+    h+='<div class="achhd">استلمت '+num(done)+' من '+num(l.length)+
+       (ready>0? ' <button class="achbtn" style="margin-inline-start:8px" onclick="claimAllAch()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#3a2606" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>استلم الكل ('+num(ready)+')</button>' : '')+
+       '</div>';
     for(var j=0;j<l.length;j++){
       var a=l[j], st = a.claimed? 'تم' : (a.unlocked? 'جاهز' : 'مقفول');
       h+='<div class="achc'+(a.claimed?' done':'')+(a.unlocked&&!a.claimed?' ready':'')+'">'+
