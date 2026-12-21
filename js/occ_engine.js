@@ -143,9 +143,10 @@
      easy: خسائر أخف والعدو أهدأ · med: التوازن المضبوط · hard: خسائر أثقل والعدو أشرس */
   var DIFF={
     /* gar: مضاعف حامية العدو — عشان اختيار الصعوبة يبان من أول معركة مش من اليوم العاشر */
-    easy:{ loss:0.80, ai:0.72, gar:0.85, name:'سهل' },
-    med: { loss:1.00, ai:1.00, gar:1.00, name:'متوسط' },
-    hard:{ loss:1.00, ai:1.70, gar:1.12, name:'صعب' }
+    /* aiCd: مضاعف فترة دورات العدو — أصغر = دورات أسرع (ضغط أعلى) */
+    easy:{ loss:0.80, ai:0.72, gar:0.85, aiCd:1.35, name:'سهل' },
+    med: { loss:1.00, ai:1.00, gar:1.00, aiCd:1.00, name:'متوسط' },
+    hard:{ loss:1.00, ai:1.70, gar:1.12, aiCd:0.72, name:'صعب' }
   };
   function diffOf(s){ return DIFF[(s&&s.diff)||'med']||DIFF.med; }
   /* قرار main 18/12: جيش البداية مش رقم ثابت — بيتشتق من قوة الدولة نفسها (12% من C[iso].power).
@@ -346,7 +347,7 @@
     ensureMeta(s);
     if(!s.over){
       if(s.grace && now < s.grace){ s.ai.cd = 0; }
-      else { s.ai.cd += dt; var _ev = (s.owned.length>=40? 45 : AI_EVERY); if(s.ai.cd >= _ev){ s.ai.cd = 0; aiTurn(s, now); } }
+      else { s.ai.cd += dt; var _ev = (s.owned.length>=40? 45 : AI_EVERY) * ((diffOf(s).aiCd)||1); if(s.ai.cd >= _ev){ s.ai.cd = 0; aiTurn(s, now); } }
       resolveThreat(s, now);
       checkMiles(s, now);
       checkEnd(s, now);
