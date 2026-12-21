@@ -3550,20 +3550,16 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ 
     var fronts=0, ts=[], A=0;
     try{ ts=O.targets(S)||[]; A=O.atkPower(S)||0; for(var i=0;i<ts.length;i++) if(A>O.garrison(S,ts[i])) fronts++; }catch(e){}
     var gold=Math.round((S.res&&S.res.gold)||0);
-    return [
-      {k:'eco', t:'الخزنة فيها '+num(gold)+' ذهب — الأسواق نشطة'},
-      {k:'eco', t:'إنتاجك شغال: '+num(gold)+' ذهب في الخزنة و'+num(own)+' ولاية بتدفع'},
-      {k:'eco', t:'تجارتك ماشية — '+num(gold)+' ذهب متاح للبناء والصرف'},
-      {k:'eco', t:'مصانعك بتخدم '+num(own)+' ولاية — الحديد والنفط بيتحركوا'},
-      {k:'mil', t:'جيشك '+num(units)+' وحدة و'+num(fronts)+' جبهة جاهزة للهجوم'},
-      {k:'mil', t:san? ('عقوبات سارية على '+num(san)+' دولة — خد بالك من اقتصادك') : 'مفيش عقوبات عليك — الجبهة هادية'},
-      {k:'mil', t:'حصنت حدودك — الحاميات بقت أقوى على '+num(own)+' ولاية'},
-      {k:'mil', t:units? (num(units)+' وحدة مستنية تنشرها من «نشر القوات»') : 'مفيش وحدات جاهزة — ابني جيشك الأول'},
-      {k:'pol', t:pac? (num(pac)+' معاهدة سارية — الحدود دي آمنة') : 'مفيش معاهدات — كل الحدود مفتوحة'},
-      {k:'pol', t:'امبراطوريتك بقت '+num(own)+' ولاية من 175'},
-      {k:'pol', t:pac? ('الدبلوماسية شغالة — '+num(pac)+' معاهدة بتحمي حدودك') : 'مفيش حلفاء — اعتمد على جيشك'},
-      {k:'pol', t:'الوضع مستقر — '+num(own)+' ولاية تحت إيدك ومفيش حرب شاملة'}
-    ];
+    /* قرار main 22/12: تنبيهات أقل وأهم — البول بقى الحاجات اللي محتاجة تصرف فعلًا بس.
+       أي حالة مالهاش لازمة = مفيش تنبيه خالص بدل ما نبعت كلام فاضي. */
+    var out=[];
+    if(units<=0) out.push({k:'mil', t:'مفيش وحدات جاهزة — ابني جيشك من «الجيش»'});
+    if(units>0 && fronts>0) out.push({k:'mil', t:num(fronts)+' جبهة جاهزة للهجوم — جيشك أقوى من حاميتها'});
+    if(san>0) out.push({k:'mil', t:'عقوبات سارية على '+num(san)+' دولة — اقتصادك بيتعب'});
+    if(gold>=2500) out.push({k:'eco', t:num(gold)+' ذهب قاعد في الخزنة من غير ما يتصرف — ابنِ أو جنّد'});
+    if(pac===0 && own>=6) out.push({k:'pol', t:'مفيش معاهدة واحدة و'+num(own)+' ولاية — حدودك كلها مفتوحة'});
+    if(own>=2 && own<6) out.push({k:'pol', t:'امبراطوريتك '+num(own)+' ولاية — كمّل على الجيران'});
+    return out;
   }
   function pickNotif(d){
     var pool=notifPool(), want=['eco','mil','pol'][notifN%3], i, j, cand=[];
@@ -3599,8 +3595,9 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ 
     if(d!==lastDay){
       lastDay=d;
       if(d>0 && d%NOTIF_EVERY===0 && d!==lastNotifDay){
-        lastNotifDay=d; notifN++; unread++;
-        showEv(pickNotif(d)); paintUnread();
+        lastNotifDay=d; notifN++;
+        var _nt=pickNotif(d);
+        if(_nt){ unread++; showEv(_nt); paintUnread(); }
       }
     }
   }
@@ -3796,7 +3793,53 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   <div class="cn bl"><svg viewBox="0 0 40 40" fill="none"><path d="M2 20 L2 6 Q2 2 6 2 L20 2" stroke="#e8c877" stroke-width="1.4"/><path d="M6 20 L6 9 Q6 6 9 6 L20 6" stroke="rgba(232,200,119,.45)" stroke-width="1"/><path d="M14 2.6 L18 6.6 L14 10.6 L10 6.6 Z" fill="#e8c877" opacity=".95"/><circle cx="6.6" cy="6.6" r="1.5" fill="#f6e3b6"/></svg></div>
   <div class="cn br"><svg viewBox="0 0 40 40" fill="none"><path d="M2 20 L2 6 Q2 2 6 2 L20 2" stroke="#e8c877" stroke-width="1.4"/><path d="M6 20 L6 9 Q6 6 9 6 L20 6" stroke="rgba(232,200,119,.45)" stroke-width="1"/><path d="M14 2.6 L18 6.6 L14 10.6 L10 6.6 Z" fill="#e8c877" opacity=".95"/><circle cx="6.6" cy="6.6" r="1.5" fill="#f6e3b6"/></svg></div>
 </div>
-<script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script></body></html><style>
+<script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script>
+<style>
+#fhint{position:absolute;left:8px;right:8px;bottom:122px;max-width:560px;margin:0 auto;z-index:72;display:none;align-items:center;gap:7px;
+ background:linear-gradient(180deg,rgba(18,52,79,.98),rgba(8,26,42,.98));border:1.5px solid rgba(226,189,99,.7);border-radius:10px;
+ padding:7px 9px;box-shadow:0 8px 22px rgba(0,0,0,.55);font-family:'NotoAr',sans-serif;direction:rtl;color:#fff}
+#fhint.on{display:flex}
+#fhint .fi{flex:0 0 20px;height:20px;display:flex;align-items:center;justify-content:center}
+#fhint .fi svg{width:18px;height:18px;stroke:#f0d894;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#fhint .ft{flex:1;font-size:11.5px;font-weight:800;line-height:1.45}
+#fhint .ft b{color:#f0d894}
+#fhint .fx{flex:0 0 26px;height:26px;border-radius:7px;border:1px solid rgba(226,189,99,.55);background:transparent;color:#f0d894;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#fhint .fx svg{width:12px;height:12px;stroke:#f0d894;stroke-width:2.2;fill:none;stroke-linecap:round}
+@media (max-height:420px){#fhint{bottom:74px;padding:5px 8px}#fhint .ft{font-size:10.5px}}
+@media (max-width:520px){#fhint{bottom:124px}}
+</style>
+<div id="fhint"><div class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg></div><div class="ft" id="fhintT"></div><button class="fx" id="fhintX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<script>
+/* «أول خطوة» — تلميح واحد بس، بيختفي بعد أول حركة حقيقية أو لما اللاعب يقفله */
+(function(){
+  var KEY='occ.fhint';
+  function get(){ try{ return LS.get(KEY); }catch(e){ return null; } }
+  function set(){ try{ LS.set(KEY,'1'); }catch(e){} }
+  function hide(){ var e=document.getElementById('fhint'); if(e) e.classList.remove('on'); }
+  function units(){ var s=window.S||{}, n=0, k; try{ for(k in (s.army||{})) n+=s.army[k]||0; }catch(e){} return n; }
+  function battles(){ try{ return ((window.S||{}).stats||{}).battles||0; }catch(e){ return 0; } }
+  function state(){
+    if(units()<=0) return {k:'army', t:'هدفك الأول: <b>ابنِ جيشك</b> — افتح «الجيش» من تحت وابنِ وحدات'};
+    return {k:'atk', t:'هدفك الأول: <b>اهجم على ولاية مجاورة</b> — اضغط على ولاية جارة لمصر وابدأ الهجوم'};
+  }
+  var lastK='';
+  function tick(){
+    var el=document.getElementById('fhint'); if(!el) return;
+    if(get()==='1'){ hide(); return; }
+    var taken=0; try{ taken=((window.S||{}).stats||{}).taken||0; }catch(e){}
+    if(taken>0){ set(); hide(); return; }              /* فتح أول ولاية: سطر الهدف أدّى غرضه */
+    var st=state();
+    var t=document.getElementById('fhintT');
+    if(t && st.k!==lastK){ t.innerHTML=st.t; lastK=st.k; }
+    el.classList.add('on');
+  }
+  var x=document.getElementById('fhintX');
+  if(x) x.addEventListener('click',function(e){ e.stopPropagation(); set(); hide(); });
+  setInterval(tick, 1500);
+  setTimeout(tick, 900);
+})();
+</script>
+</body></html><style>
 body #res .chip,body #res .chip *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
 body #res .chip svg,body #res .chip svg *{stroke:#12303F!important}
 body #objchip,body #objchip *{color:#12303F!important;-webkit-text-fill-color:#12303F!important}
@@ -3922,7 +3965,7 @@ body #gdate{direction:rtl!important;unicode-bidi:isolate!important}
 #goalcard:not(.collapsed) .gt .gchev{transform:rotate(180deg)}
 
 @media (max-width:520px){
-  /* على الموبايل شريط «هدفك الجاي» بيعمل نفس الشغل — كارت الهدف القديم بيتشال عشان الخريطة تبان */
+  /* على الموبايل الكارت مش بيبان (مفيش مساحة) — «سطر الهدف» تحت بيقوم بالدور ده */
   #goalcard{display:none!important}
   #goalcard{left:8px!important;right:8px!important;width:auto!important;top:50px!important;max-height:112px!important;overflow:hidden!important;padding:7px 9px!important}
   #goalcard .gb2{font-size:10.5px!important;line-height:1.4!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
