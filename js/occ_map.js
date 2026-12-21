@@ -379,13 +379,13 @@
 
     /* قاعدة main 18/12: الأسماء لازم يكون بينها «نفس» — مسافة المركزين ≥ ارتفاع الخط ×1.6.
        بنحوّلها لهامش إضافي حوالي كل ليبل = 0.6 من ارتفاعه، فوق GAP الأصلي. */
-    function free(r){
+    function free(r,gf){
       if(r.x0<VX0+0.4||r.y0<VY0+0.4||r.x1>VX1-0.4||r.y1>VY1-0.4) return false;
-      var i, pad=Math.max(0,(r.y1-r.y0))*0.06;   /* نفس تنفّس أقل = أسماء أكتر من غير تعارض */
+      var i, pad=Math.max(0,(r.y1-r.y0))*0.06, g=GAP*(gf||1)/k;   /* نفس تنفّس أقل = أسماء أكتر من غير تعارض */
       for(i=0;i<ui.length;i++){ var u=ui[i];
-        if(r.x0<u.x1+GAP/k+pad&&r.x1>u.x0-GAP/k-pad&&r.y0<u.y1+GAP/k+pad&&r.y1>u.y0-GAP/k-pad) return false; }
+        if(r.x0<u.x1+g+pad&&r.x1>u.x0-g-pad&&r.y0<u.y1+g+pad&&r.y1>u.y0-g-pad) return false; }
       for(i=0;i<placed.length;i++){ var p=placed[i];
-        if(r.x0<p.x1+GAP/k+pad&&r.x1>p.x0-GAP/k-pad&&r.y0<p.y1+GAP/k+pad&&r.y1>p.y0-GAP/k-pad) return false; }
+        if(r.x0<p.x1+g+pad&&r.x1>p.x0-g-pad&&r.y0<p.y1+g+pad&&r.y1>p.y0-g-pad) return false; }
       return true;
     }
 
@@ -495,6 +495,12 @@
     var _ord=items.slice().sort(function(A,B){
       var aA=(CNT[A.id]&&CNT[A.id].area)||0, aB=(CNT[B.id]&&CNT[B.id].area)||0;
       if(BIG15[A.id]!==BIG15[B.id]) return (BIG15[B.id]?1:0)-(BIG15[A.id]?1:0);
+      /* قرار main 22/12: بين الدول الكبيرة، اللي مساحتها على الخريطة أصغر بتاخد مكانها الأول —
+         عشان المزنوقة (أفغانستان) ماتلاقيش جارها الكبير واخد نص أرضها. */
+      if(BIG15[A.id]){
+        var dA=(PAREA[A.id]||0), dB=(PAREA[B.id]||0);
+        if(dA!==dB) return dA-dB;
+      }
       if(aA!==aB) return aB-aA;
       return (B[A.id]?1:0)-(A[A.id]?1:0);
     });
@@ -592,6 +598,21 @@
             var cx2=it.x+offs2[oi2][0], cy2=it.y+offs2[oi2][1];
             var r2={x0:cx2-bw2/2,y0:cy2-bh2/2,x1:cx2+bw2/2,y1:cy2+bh2/2};
             if(free(r2)&&okSpot(cx2,cy2,it,null,r2)){ spot={r:r2,fs:fs2,cx:cx2,cy:cy2,d:d2,id:it.id,noflag:true}; break; }
+          }
+        }
+      }
+      /* آخر فرصة (قرار main 22/12): بلد كبير (فوق ٥٠٠ ألف كم²) مالوش مكان جوه نفسه —
+         أصغر خط + فجوة أضيق + خط واصل، بس بشرط الاسم مايقفش على أرض بلد تانية. */
+      if(!spot && bb && (it.ak||0)>=500000){
+        var fsL=Math.max(FMIN*0.60, 6.2/k);
+        var twL=Math.min(measure(fsL,it.n),MAXW), dL=dims(fsL,twL,k), RmaxL=12/k;
+        for(var _RL=0;_RL<=RmaxL+0.01 && !spot;_RL+=(_RL<8/k?2/k:4/k)){
+          var nAL=(_RL<1?1:Math.max(8,Math.round(2*Math.PI*_RL/(5/k))));
+          for(var aL=0;aL<nAL;aL++){
+            var angL=(aL*2*Math.PI)/nAL;
+            var cxL=it.x+Math.cos(angL)*_RL, cyL=it.y+Math.sin(angL)*_RL;
+            var rL={x0:cxL-dL.bw/2,y0:cyL-dL.bh/2,x1:cxL+dL.bw/2,y1:cyL+dL.bh/2};
+            if(free(rL,0.45)&&!inAnyOther(it.id,cxL,cyL)&&cxL>bb.x0-dL.bw*0.5&&cxL<bb.x1+dL.bw*0.5&&cyL>bb.y0-dL.bh*0.5&&cyL<bb.y1+dL.bh*0.5){ spot={r:rL,fs:fsL,cx:cxL,cy:cyL,d:dL,id:it.id,noflag:false,lead:true}; break; }
           }
         }
       }
