@@ -142,9 +142,10 @@
   /* ===== مستويات الصعوبة (قرار main 18/12): الصعوبة قرار اللاعب، مش مضاعف مخفي =====
      easy: خسائر أخف والعدو أهدأ · med: التوازن المضبوط · hard: خسائر أثقل والعدو أشرس */
   var DIFF={
-    easy:{ loss:0.80, ai:0.72, name:'سهل' },
-    med: { loss:1.00, ai:1.00, name:'متوسط' },
-    hard:{ loss:1.00, ai:1.70, name:'صعب' }
+    /* gar: مضاعف حامية العدو — عشان اختيار الصعوبة يبان من أول معركة مش من اليوم العاشر */
+    easy:{ loss:0.80, ai:0.72, gar:0.85, name:'سهل' },
+    med: { loss:1.00, ai:1.00, gar:1.00, name:'متوسط' },
+    hard:{ loss:1.00, ai:1.70, gar:1.12, name:'صعب' }
   };
   function diffOf(s){ return DIFF[(s&&s.diff)||'med']||DIFF.med; }
   /* قرار main 18/12: جيش البداية مش رقم ثابت — بيتشتق من قوة الدولة نفسها (12% من C[iso].power).
@@ -425,7 +426,7 @@
        فالساعة الأولى سهلة وبعدها كل ولاية بتكلّف أكتر — العالم كله بياخد 6–8 ساعات */
     var provMul = Math.min(TUNE.provCap, 1 + TUNE.provK*(n-1));
     /* 54 بدل 60: أقرب جار ضعيف بقى قابل للهجوم بجيش البداية (~70%) بدل 21% */
-    var g = TUNE.gBase * Math.pow(Math.max(1, c.power)/1000, TUNE.gPow) * provMul;
+    var g = TUNE.gBase * Math.pow(Math.max(1, c.power)/1000, TUNE.gPow) * provMul * ((diffOf(s).gar)||1);
     /* دفاع العدو بينمو معاك: كل دورة للعدو بتزيد تسليح الحاميات (سقف 2×) */
     if(s && s.ai) g *= Math.min(1.25, 1 + 0.004 * (s.ai.cycles||0));
     if(s && s.sanctions && (s.sanctions[iso]||0)>0) g *= 0.65;

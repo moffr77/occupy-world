@@ -809,7 +809,10 @@ function ccAct(type,id){
   if(type==='ATTACK'){ try{ AUDIO.sfx('attack'); }catch(e){} tourAuto('attack');
     var bp=JSON.stringify({iso:id, ev:e});
     LS.set('occ.battle', bp);
-    try{ var S2=JSON.parse(ST.get('occ.save')||'null'); if(S2){ S2._b=bp; ST.set('occ.save',JSON.stringify(S2)); } }catch(e2){}
+    try{ var S2=JSON.parse(ST.get('occ.save')||'null'); if(S2){ S2._b=bp;
+      /* لحظة الرجوع للخريطة: نقول للاعب كسب إيه بالظبط (إحساس التقدم) */
+      try{ LS.set('occ.tst', JSON.stringify({win:!!(e&&e.win), iso:id, pct:Math.round((O.controlPct?O.controlPct(S2):0)*100)/100})); }catch(e4){}
+      ST.set('occ.save',JSON.stringify(S2)); } }catch(e2){}
     ST.go('battle.html'); return;
   } else {
     ccRes(e.msg, !!e.ok);
@@ -3795,6 +3798,25 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   <div class="cn br"><svg viewBox="0 0 40 40" fill="none"><path d="M2 20 L2 6 Q2 2 6 2 L20 2" stroke="#e8c877" stroke-width="1.4"/><path d="M6 20 L6 9 Q6 6 9 6 L20 6" stroke="rgba(232,200,119,.45)" stroke-width="1"/><path d="M14 2.6 L18 6.6 L14 10.6 L10 6.6 Z" fill="#e8c877" opacity=".95"/><circle cx="6.6" cy="6.6" r="1.5" fill="#f6e3b6"/></svg></div>
 </div>
 <script>try{AUDIO.boot();AUDIO.music(true);}catch(e){}</script>
+<script>
+/* نتيجة آخر معركة — تظهر مرة واحدة لما ترجع للخريطة، وبعدها تتشال من الحفظ */
+(function(){
+  setTimeout(function(){
+    try{
+      var raw=null; try{ raw=LS.get('occ.tst'); }catch(e){}
+      if(!raw) return; var t=null; try{ t=JSON.parse(raw); }catch(e){}
+      if(!t||!t.iso) return;
+      var nm=((window.OCC_COUNTRIES||{})[t.iso]||{}).name||t.iso;
+      var msg = t.win ? ('+'+nm+' بقت أرضك · سيطرتك '+t.pct+'%') : ('الهجوم على '+nm+' فشل — جيشك اتصاب، جرّب بعد ما تقوّيه');
+      var ev=document.getElementById('dayev');
+      if(ev){ ev.innerHTML='<i></i><span>'+msg+'</span>'; ev.classList.add('on');
+        setTimeout(function(){ ev.classList.remove('on'); }, 3600); }
+      else if(window.UI&&UI.toast) UI.toast(msg, 3600);
+      try{ LS.del('occ.tst'); }catch(e3){}
+    }catch(e){}
+  }, 900);
+})();
+</script>
 <style>
 #fhint{position:absolute;left:8px;right:8px;bottom:122px;max-width:560px;margin:0 auto;z-index:72;display:none;align-items:center;gap:7px;
  background:linear-gradient(180deg,rgba(18,52,79,.98),rgba(8,26,42,.98));border:1.5px solid rgba(226,189,99,.7);border-radius:10px;
