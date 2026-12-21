@@ -2818,7 +2818,7 @@ function eventsView(){
   }).join('');
 }
 function rankView(){
-  var tot=175, ctrl=O.controlPct(S), power=O.atkPower(S), pr=O.prodPerSec(S);
+  var tot=(window.OCC&&OCC.TOTAL_PROV)||175, ctrl=O.controlPct(S), power=O.atkPower(S), pr=O.prodPerSec(S);   /* إجمالي محافظ العالم من المحرك مش رقم ثابت */
   var income=Math.round((pr.gold||0)*((window.OCC&&OCC.DAY_SEC)||3));
   var units=0; for(var k in (S.army||{})) units+=(S.army[k]||0);
   function rk(v,ref){ return Math.max(1,Math.min(tot,Math.round(tot-(tot-1)*Math.min(1,(v||0)/ref)))); }
@@ -3880,12 +3880,15 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     var pr=document.getElementById('prog'); if(!pr) return;
     if(!show){ pr.classList.remove('on'); return; }
     var s=window.S||{};
-    var pct=0, n=(s.owned||[]).length, win=(window.OCC&&OCC.WIN_COUNT)||60;
+    var pct=0, n=(s.owned||[]).length;
+    /* الهدف الحقيقي للفوز (نفس شرط المحرك): ٧٥% من محافظ العالم والاحتفاظ بيها ٣٠ يوم */
+    var share=(window.OCC&&OCC.WIN_SHARE)||75, total=(window.OCC&&OCC.TOTAL_PROV)||175;
+    var goal=Math.round(total*share/100);
     try{ pct=Math.round((window.OCC.controlPct(s)||0)); }catch(e){}
     var t=document.getElementById('progT'), b=document.getElementById('progB'), nn=document.getElementById('progN');
-    if(t) t.innerHTML='سيطرتك <b>'+pct+'%</b>';
-    if(b) b.style.width=Math.max(2,Math.min(100,pct))+'%';
-    if(nn) nn.textContent=n+' ولاية من '+win;
+    if(t) t.innerHTML='سيطرتك <b>'+pct+'%</b> من '+share+'%';
+    if(b) b.style.width=Math.max(2,Math.min(100,Math.round(pct/share*100)))+'%';
+    if(nn) nn.textContent=n+' محافظة من '+goal;
     pr.classList.add('on');
   }
   function tick(){
