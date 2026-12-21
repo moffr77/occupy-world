@@ -3890,10 +3890,16 @@ html body #railL .rl,html body #railR .rl,html body .rl{
 #prog .pt b{color:#f0d894}
 #prog .pb{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;min-width:40px}
 #prog .pb i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#e2bd63,#f6e3a6);transition:width .4s}
+#prog .ptk{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px;border-radius:6px;
+ border:1px solid rgba(226,189,99,.55);background:rgba(226,189,99,.12);color:#f0d894;font-family:inherit;font-size:10.5px;font-weight:900;cursor:pointer}
+#prog .ptk:active{background:rgba(226,189,99,.26)}
+#prog .ptk b{font-size:10.5px}
+#prog .ptk.done{background:linear-gradient(180deg,#f6e3a6,#e2bd63);border-color:#f6e3a6;color:#1c1505}
+#prog .ptk.done svg{stroke:#1c1505}
 @media (max-height:420px){#prog{bottom:74px;padding:4px 8px}#prog .pt{font-size:10px}}
 @media (max-width:520px){#prog{bottom:124px}}
 </style>
-<div id="prog"><span class="pt" id="progT">سيطرتك <b>0%</b></span><div class="pb"><i id="progB"></i></div><span class="pt" id="progN">0 ولاية</span></div>
+<div id="prog"><span class="pt" id="progT">سيطرتك <b>0%</b></span><div class="pb"><i id="progB"></i></div><span class="pt" id="progN">0 محافظة</span><button class="ptk" id="progK" onclick="openSheet('notify')" title="مهام اليوم"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#f0d894" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg><b id="progKt">0/3</b></button></div>
 <div id="fhint"><div class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg></div><div class="ft" id="fhintT"></div><button class="fx" id="fhintX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script>
 /* «أول خطوة» — تلميح واحد بس، بيختفي بعد أول حركة حقيقية أو لما اللاعب يقفله */
@@ -3922,6 +3928,13 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     if(t) t.innerHTML='سيطرتك <b>'+pct+'%</b> من '+share+'%';
     if(b) b.style.width=Math.max(2,Math.min(100,Math.round(pct/share*100)))+'%';
     if(nn) nn.textContent=n+' محافظة من '+goal;
+    try{
+      var tl=O.taskList(s, Date.now()), doneN=0, totN=tl.length;
+      for(var i=0;i<tl.length;i++) if(tl[i].done||tl[i].claimed) doneN++;
+      var kt=document.getElementById('progKt'), kb=document.getElementById('progK');
+      if(kt) kt.textContent=doneN+'/'+totN;
+      if(kb) kb.className='ptk'+(doneN>=totN&&totN>0?' done':'');
+    }catch(e){}
     pr.classList.add('on');
   }
   function tick(){
