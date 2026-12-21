@@ -3846,7 +3846,19 @@ html body #railL .rl,html body #railR .rl,html body .rl{
 #fhint .fx svg{width:12px;height:12px;stroke:#f0d894;stroke-width:2.2;fill:none;stroke-linecap:round}
 @media (max-height:420px){#fhint{bottom:74px;padding:5px 8px}#fhint .ft{font-size:10.5px}}
 @media (max-width:520px){#fhint{bottom:124px}}
+/* شريط التقدم الدايم: سيطرتك على العالم — بياخد نفس مكان التلميح بعد ما يختفي */
+#prog{position:absolute;left:8px;right:8px;bottom:122px;max-width:560px;margin:0 auto;z-index:71;display:none;align-items:center;gap:8px;
+ background:linear-gradient(180deg,rgba(12,34,54,.95),rgba(7,22,36,.95));border:1px solid rgba(226,189,99,.45);border-radius:9px;
+ padding:6px 10px;font-family:'NotoAr',sans-serif;direction:rtl;color:#e7eef7;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#prog.on{display:flex}
+#prog .pt{font-size:11px;font-weight:800;white-space:nowrap}
+#prog .pt b{color:#f0d894}
+#prog .pb{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;min-width:40px}
+#prog .pb i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#e2bd63,#f6e3a6);transition:width .4s}
+@media (max-height:420px){#prog{bottom:74px;padding:4px 8px}#prog .pt{font-size:10px}}
+@media (max-width:520px){#prog{bottom:124px}}
 </style>
+<div id="prog"><span class="pt" id="progT">سيطرتك <b>0%</b></span><div class="pb"><i id="progB"></i></div><span class="pt" id="progN">0 ولاية</span></div>
 <div id="fhint"><div class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg></div><div class="ft" id="fhintT"></div><button class="fx" id="fhintX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <script>
 /* «أول خطوة» — تلميح واحد بس، بيختفي بعد أول حركة حقيقية أو لما اللاعب يقفله */
@@ -3862,11 +3874,24 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     return {k:'atk', t:'هدفك الأول: <b>اهجم على ولاية مجاورة</b> — اضغط على ولاية جارة لمصر وابدأ الهجوم'};
   }
   var lastK='';
+  function tickProg(show){
+    var pr=document.getElementById('prog'); if(!pr) return;
+    if(!show){ pr.classList.remove('on'); return; }
+    var s=window.S||{};
+    var pct=0, n=(s.owned||[]).length, win=(window.OCC&&OCC.WIN_COUNT)||60;
+    try{ pct=Math.round((window.OCC.controlPct(s)||0)); }catch(e){}
+    var t=document.getElementById('progT'), b=document.getElementById('progB'), nn=document.getElementById('progN');
+    if(t) t.innerHTML='سيطرتك <b>'+pct+'%</b>';
+    if(b) b.style.width=Math.max(2,Math.min(100,pct))+'%';
+    if(nn) nn.textContent=n+' ولاية من '+win;
+    pr.classList.add('on');
+  }
   function tick(){
     var el=document.getElementById('fhint'); if(!el) return;
-    if(get()==='1'){ hide(); return; }
+    if(get()==='1'){ hide(); tickProg(true); return; }
     var taken=0; try{ taken=((window.S||{}).stats||{}).taken||0; }catch(e){}
-    if(taken>0){ set(); hide(); return; }              /* فتح أول ولاية: سطر الهدف أدّى غرضه */
+    if(taken>0){ set(); hide(); tickProg(true); return; }              /* فتح أول ولاية: سطر الهدف أدّى غرضه */
+    tickProg(false);
     var st=state();
     var t=document.getElementById('fhintT');
     if(t && st.k!==lastK){ t.innerHTML=st.t; lastK=st.k; }
