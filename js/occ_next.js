@@ -68,8 +68,9 @@
     }
 
     /* ٥) اهدف جارة */
-    var tgt = O.targets ? O.targets(S) : null;
+    var tgt = (O.borders ? O.borders(S) : (O.targets ? O.targets(S) : null));
     if (tgt && tgt.length) {
+      tgt = tgt.slice().sort(function(a,b){ return (O.attackOdds?O.attackOdds(S,b):0)-(O.attackOdds?O.attackOdds(S,a):0); });
       var t = tgt[0], nm = (C[t] && C[t].name) || t;
       return { img: 'img/flags/' + t + '.svg', title: 'اهجم على ' + nm, sub: 'فرصتك ' + (O.attackOdds ? Math.round(O.attackOdds(S, t) * 100) : 0) + '%', pct: 100, act: 'world' };
     }

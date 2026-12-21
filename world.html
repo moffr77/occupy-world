@@ -1579,7 +1579,8 @@ function pAtkRows(list){
 }
 function pAtkList(q){
   if(!S) return '';
-  var all=O.targets(S), list=all;
+  var all=O.borders(S), list=all;   /* قرار main 22/12: الهجوم على الحدود بس — نفس قاعدة المحرك */
+  if(!all.length) all=O.targets(S);
   q=(q||'').trim();
   if(q) list=all.filter(function(id){ return (C[id].name||'').indexOf(q)>=0; });
   else list=all.slice().sort(function(a,b){ return O.garrison(S,a)-O.garrison(S,b); });
@@ -1588,13 +1589,13 @@ function pAtkList(q){
 function atkSearch(v){ var el=document.getElementById('atkList'); if(el) el.innerHTML=pAtkList(v); }
 function pAtk(){
   if(!S) return '<div class="snote">لم تبدأ حملة بعد.</div>';
-  var all=O.targets(S), A=O.atkPower(S);
-  if(!all.length) return '<div class="snote">العالم كله تحت سيطرتك.</div>';
+  var all=O.borders(S), A=O.atkPower(S);
+  if(!all.length) return '<div class="snote">مفيش جبهة مفتوحة على حدودك دلوقتي — وسّع ولاية على الحدود الأول.</div>';
   var weakest=all.slice().sort(function(a,b){ return O.garrison(S,a)-O.garrison(S,b); })[0];
   var h='<div class="sbar">قوة هجومك <b>'+num(A)+'</b> <span class="sep"></span> دول متاحة للهجوم <b>'+all.length+'</b> <span class="sep"></span> أضعف حامية <b>'+num(O.garrison(S,weakest))+'</b></div>'+
-    '<input id="atkq" class="ssearch" placeholder="ابحث عن أي دولة في العالم..." oninput="atkSearch(this.value)">'+
+    '<input id="atkq" class="ssearch" placeholder="ابحث في الدول اللي على حدودك..." oninput="atkSearch(this.value)">'+
     '<div id="atkList">'+pAtkRows(all.slice().sort(function(a,b){ return O.garrison(S,a)-O.garrison(S,b); }))+'</div>';
-  return h+'<div class="sfoot"><b>يعمل فعليًا:</b> أي دولة في العالم قابلة للهجوم، والنتيجة تُحسب من قوتك ضد حاميتها، والأرض المحتلة تدخل حدودك. الأقرب حاميةً أولًا.</div>';
+  return h+'<div class="sfoot"><b>يعمل فعليًا:</b> بتقدر تهاجم الدول اللي على حدود إمبراطوريتك بس (زي ما المحرك بيحسبها)، والنتيجة تُحسب من قوتك ضد حاميتها، والأرض المحتلة تدخل حدودك. الأضعف حاميةً أولًا.</div>';
 }
 function pDeploy(){
   if(!S) return '<div class="snote">لم تبدأ حملة بعد.</div>';
@@ -1762,7 +1763,7 @@ function pNotify(){
   }
   for(iso in (S.pacts||{})){ if(!S.pacts[iso]) continue; n++;
     h+=row(flImg(iso)+'<div class="sn">معاهدة سارية مع '+(C[iso]?C[iso].name:iso)+'<span>مش هتقدر تهاجمها</span></div>'); }
-  var A=O.atkPower(S), ts=O.targets(S), ready=[];
+  var A=O.atkPower(S), ts=O.borders(S), ready=[];
   for(var i=0;i<ts.length;i++) if(A>O.garrison(S,ts[i])) ready.push(ts[i]);
   if(ready.length){ n++;
     h+=row('<div class="sn">'+arNum(ready.length)+' جبهة جاهزة للهجوم<span>'+ready.slice(0,4).map(function(x){return C[x]?C[x].name:x;}).join(' · ')+'</span></div>'); }
@@ -3548,7 +3549,7 @@ document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ 
     var san=0; for(k in (S.sanctions||{})) if(S.sanctions[k]>0) san++;
     var pac=0; for(k in (S.pacts||{})) if(S.pacts[k]) pac++;
     var fronts=0, ts=[], A=0;
-    try{ ts=O.targets(S)||[]; A=O.atkPower(S)||0; for(var i=0;i<ts.length;i++) if(A>O.garrison(S,ts[i])) fronts++; }catch(e){}
+    try{ ts=O.borders(S)||[]; A=O.atkPower(S)||0; for(var i=0;i<ts.length;i++) if(A>O.garrison(S,ts[i])) fronts++; }catch(e){}
     var gold=Math.round((S.res&&S.res.gold)||0);
     /* قرار main 22/12: تنبيهات أقل وأهم — البول بقى الحاجات اللي محتاجة تصرف فعلًا بس.
        أي حالة مالهاش لازمة = مفيش تنبيه خالص بدل ما نبعت كلام فاضي. */
