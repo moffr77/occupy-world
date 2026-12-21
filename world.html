@@ -1781,7 +1781,11 @@ function syncDaily(){
   try{
     var dot=document.getElementById('notifyDot'); if(!dot||!S||!O.dailyInfo) return;
     var d=O.dailyInfo(S, Date.now());
-    dot.style.display = d.available ? 'block' : 'none';
+    /* النقطة تظهر كمان لو فيه مهمة يومية جاهزة للاستلام أو إنجاز جاهز — عشان اللاعب يلاحظهم */
+    var extra=false;
+    try{ var _tl=O.taskList(S, Date.now()); for(var _i=0;_i<_tl.length;_i++) if(_tl[_i].done && !_tl[_i].claimed){ extra=true; break; } }catch(e){}
+    if(!extra){ try{ if(O.achClaimable && O.achClaimable(S)>0) extra=true; }catch(e){} }
+    dot.style.display = (d.available||extra) ? 'block' : 'none';
   }catch(e){}
 }
 function pNotify(){
