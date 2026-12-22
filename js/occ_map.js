@@ -185,6 +185,21 @@
     return {fh:0,fw:0,bw:tw+2.2/kk,bh:fs*1.62,th:fs*1.5,gap:0};
   }
 
+  /* 0.9.44: حالة كل ولاية على حدودك — أخضر = تقدر تهاجمها، باهت = أقوى منك.
+     المصدر window.OCC_ODDS اللي world.html بيحسبه من OCC.attackOdds (مفيش أرقام مخترعة هنا). */
+  function oddCol(id,def){
+    var m=window.OCC_ODDS; if(!m) return def;
+    var v=m[id]; if(v==null) return def;
+    return v>=0.60 ? '#7BE495' : '#93a3b3';
+  }
+  function oddDot(id,x,y){
+    var m=window.OCC_ODDS; if(!m) return;
+    var v=m[id]; if(v==null||v<0.60) return;
+    CX.beginPath(); CX.arc(x,y,1.7,0,6.2832);
+    CX.fillStyle='#7BE495'; CX.fill();
+    CX.lineWidth=0.5; CX.strokeStyle='rgba(3,12,20,.85)'; CX.stroke();
+  }
+
   function drawBlock(s,it,col){
     col=col||colOf(it.id);
     var d=s.d, fs=s.fs, x=s.cx;
@@ -192,7 +207,8 @@
       CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
       CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
       CX.lineWidth=Math.max(1.2,fs*0.2); CX.strokeStyle='rgba(3,12,20,.9)';
-      CX.strokeText(it.n,x,s.cy); CX.fillStyle=col; CX.fillText(it.n,x,s.cy);
+      CX.strokeText(it.n,x,s.cy); CX.fillStyle=oddCol(it.id,col); CX.fillText(it.n,x,s.cy);
+      oddDot(it.id,x+CX.measureText(it.n).width/2+2.6,s.cy);
       return;
     }
     var kk=KW()||1;
@@ -213,8 +229,9 @@
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.4,fs*0.21); CX.strokeStyle='rgba(3,12,20,.92)';
     CX.strokeText(it.n, x, ty);
-    CX.fillStyle=col;
+    CX.fillStyle=oddCol(it.id,col);
     CX.fillText(it.n, x, ty);
+    oddDot(it.id, x+CX.measureText(it.n).width/2+2.8, ty);
   }
 
   function segCross(x1,y1,x2,y2,segs){
@@ -242,7 +259,7 @@
     CX.font='700 '+fs.toFixed(2)+'px NotoAr, sans-serif';
     CX.textAlign='center'; CX.textBaseline='middle'; CX.lineJoin='round';
     CX.lineWidth=Math.max(1.3,fs*0.22); CX.strokeStyle='rgba(3,12,20,.92)';
-    CX.strokeText(it.n,cx,cy); CX.fillStyle=col; CX.fillText(it.n,cx,cy);
+    CX.strokeText(it.n,cx,cy); CX.fillStyle=oddCol(it.id,col); CX.fillText(it.n,cx,cy);
   }
 
   function drawChip(gr,fs){

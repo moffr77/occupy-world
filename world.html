@@ -690,7 +690,7 @@ body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!im
 <div id="tst"></div>
 <div id="ccard"></div>
 <button id="lgbtn" data-ar="مفتاح الألوان" onclick="(function(){var l=document.getElementById('maplegend');l.classList.toggle('on');})()" title="مفتاح الألوان">؟</button>
-<div id="maplegend" onclick="this.classList.remove('on')"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد</div>
+<div id="maplegend" onclick="this.classList.remove('on')"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد<i style="background:#7BE495"></i>تقدر تهجم<i style="background:#93a3b3"></i>أقوى منك</div>
 <div id="zoomctl">
   <button class="zb" data-ar="تكبير" onclick="zoomBy(1.35)" title="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
   <button class="zb" data-ar="تصغير" onclick="zoomBy(0.74)" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>
@@ -4027,6 +4027,25 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     return {k:'atk', t:'هدفك الأول: <b>اهجم على ولاية مجاورة</b> — اضغط على ولاية جارة لمصر وابدأ الهجوم'};
   }
   var lastK='';
+  /* 0.9.44: «الجدار» — اللاعب اللي جيشه مش جاهز بيشوف حدود كلها 0% ومش عارف يعمل إيه.
+     التلميح بيعرض أقرب هدف بفرصته الحقيقية، والضغط عليه بيفتح شاشة الهجوم (اللي فيها «جنّد N مشاة»). */
+  var wallIso=null;
+  function wall(){
+    var s=window.S||{}; if(!s.owned||!s.owned.length) return null;
+    if(units()<=0) return null;
+    var nb=[]; try{ nb=O.borders(s)||[]; }catch(e){ return null; }
+    if(!nb.length) return null;
+    var best=null, any=null;
+    for(var i=0;i<nb.length;i++){
+      var o=null; try{ o=O.attackOdds(s,nb[i]); }catch(e){ continue; }
+      if(!o) continue;
+      var pv=o.pTrue||0;
+      if(!any||pv>any.p) any={iso:nb[i],p:pv};
+      if(pv>=0.60&&(!best||pv>best.p)) best={iso:nb[i],p:pv};
+    }
+    if(best||!any) return null;                 /* فيه هدف مضمون أو مفيش حدود خالص */
+    return any;
+  }
   function tickProg(show){
     var pr=document.getElementById('prog'); if(!pr) return;
     if(!show){ pr.classList.remove('on'); return; }
@@ -4053,7 +4072,25 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   }
   function tick(){
     var el=document.getElementById('fhint'); if(!el) return;
-    if(get()==='1'){ hide(); tickProg(true); return; }
+    if(get()==='1'){
+      tickProg(true);
+      var w=wall();
+      if(!w){ if(wallIso){ wallIso=null; lastK=''; } hide(); return; }
+      /* لو التلميح ظاهر بالفعل لنفس الهدف: نسيبه. غير كده: تنبيه واحد كل 8 دقايق بالكتير */
+      var sameOn=(wallIso===w.iso && el.classList.contains('on'));
+      if(!sameOn){
+        var last=0; try{ last=+(LS.get('occ.wallHint')||0); }catch(e){ last=0; }
+        if(Date.now()-last < 8*60000){ wallIso=null; hide(); return; }
+        try{ LS.set('occ.wallHint', String(Date.now())); }catch(e){}
+      }
+      wallIso=w.iso;
+      var wn=(window.C&&C[w.iso]&&C[w.iso].name)||w.iso, wp=Math.round((w.p||0)*100);
+      var tt=document.getElementById('fhintT');
+      var txt='مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد أو تشوف';
+      if(tt && txt!==tt.innerHTML) tt.innerHTML=txt;
+      el.classList.add('on');
+      return;
+    }
     var taken=0; try{ taken=((window.S||{}).stats||{}).taken||0; }catch(e){}
     if(taken>0){ set(); hide(); tickProg(true); return; }              /* فتح أول ولاية: سطر الهدف أدّى غرضه */
     tickProg(false);
@@ -4064,7 +4101,35 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   }
   var x=document.getElementById('fhintX');
   if(x) x.addEventListener('click',function(e){ e.stopPropagation(); set(); hide(); });
+  /* الضغط على التلميح بيفتح هدف «الجدار» — وبنسجّل وقت عشان مايرجعش فورًا */
+  var fh=document.getElementById('fhint');
+  if(fh) fh.addEventListener('click',function(){
+    if(!wallIso) return;
+    try{ LS.set('occ.wallHint', String(Date.now())); }catch(e){}
+    hide();
+    /* ممنوع يهاجم من مجرد لمس التلميح — بيفتح الولاية بس (sheetAttack بتبدأ معركة فعليًا) */
+    try{ pickCountry(wallIso); }catch(e){}
+    try{ if(typeof openCard==='function') openCard(wallIso); }catch(e){}
+  });
+  /* 0.9.44: فرص كل ولاية على حدودك — الخريطة بتلوّن الأسماء بيها (أخضر/باهت) */
+  var oddsSig='';
+  function updOdds(){
+    var s=window.S; if(!s||!window.OCC||!OCC.borders) return;
+    var nb=[]; try{ nb=OCC.borders(s)||[]; }catch(e){ return; }
+    var m={}, sig=[];
+    for(var i=0;i<nb.length;i++){
+      var v=0; try{ var o=OCC.attackOdds(s,nb[i]); v=(o&&o.pTrue!=null)?o.pTrue:0; }catch(e){ v=0; }
+      m[nb[i]]=v;
+      if(v>=0.60) sig.push(nb[i]);
+    }
+    sig.sort();
+    window.OCC_ODDS=m;
+    var ns=sig.join(',');
+    if(ns!==oddsSig){ oddsSig=ns; try{ window.MAPDRAW&&window.MAPDRAW(); }catch(e){} }
+  }
+  setInterval(function(){ try{ updOdds(); }catch(e){} }, 1500);
   setInterval(tick, 1500);
+  setTimeout(function(){ try{ updOdds(); }catch(e){} }, 700);
   setTimeout(tick, 900);
 })();
 </script>
