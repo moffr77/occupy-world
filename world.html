@@ -4089,7 +4089,7 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   var lastK='';
   /* 0.9.44: «الجدار» — اللاعب اللي جيشه مش جاهز بيشوف حدود كلها 0% ومش عارف يعمل إيه.
      التلميح بيعرض أقرب هدف بفرصته الحقيقية، والضغط عليه بيفتح شاشة الهجوم (اللي فيها «جنّد N مشاة»). */
-  var wallIso=null;
+  var wallIso=null, wallRush=null;
   function wall(){
     var s=window.S||{}; if(!s.owned||!s.owned.length) return null;
     if(units()<=0) return null;
@@ -4150,11 +4150,17 @@ html body #railL .rl,html body #railR .rl,html body .rl{
       }
       wallIso=w.iso;
       var wn=(window.C&&C[w.iso]&&C[w.iso].name)||w.iso, wp=Math.round((w.p||0)*100);
+      /* 0.9.55: لو فيه دفعة في الطابور والذهب يكفي — التلميح نفسه يخلّصها فورًا (مش يوديه لشاشة) */
+      wallRush=null;
+      try{ if((window.S.train||[]).length){ var _rc=O.rushCost(window.S,0,Date.now());
+        if(_rc && (window.S.res.gold||0)>=_rc.gold) wallRush=_rc.gold; } }catch(e){}
       var tt=document.getElementById('fhintT');
       var _tk2=0; try{ _tk2=(((window.S||{}).stats||{}).taken)||0; }catch(e){ _tk2=0; }
-      var txt=(_tk2<3)
-        ? ('درّب جيشك الأول — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد')
-        : ('مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد أو تشوف');
+      var txt = wallRush
+        ? ('جيشك محتاج تقوية — اضغط <b>خلّص بالذهب</b> ('+ar(wallRush)+') · أقرب هدف «'+wn+'» '+wp+'%')
+        : ((_tk2<3)
+          ? ('درّب جيشك الأول — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد')
+          : ('مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد أو تشوف'));
       if(tt && txt!==tt.innerHTML) tt.innerHTML=txt;
       el.classList.add('on');
       return;
@@ -4175,6 +4181,13 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     if(!wallIso) return;
     try{ LS.set('occ.wallHint', String(Date.now())); }catch(e){}
     hide();
+    /* 0.9.55: لو فيه دفعة جاهزة والذهب يكفي — خلّصها فورًا بدل ما تفتح شاشة */
+    if(wallRush){
+      var ok=false;
+      try{ var rr=O.reduce(window.S,{type:'TRAIN_RUSH',idx:0},Date.now());
+        if(rr.ev&&rr.ev.ok){ window.S=rr.state; ST.set('occ.save',JSON.stringify(window.S)); toastMsg(rr.ev.msg); syncHud(); ok=true; } }catch(e){}
+      if(ok){ wallRush=null; return; }
+    }
     /* ممنوع يهاجم من مجرد لمس التلميح — بيفتح الولاية بس (sheetAttack بتبدأ معركة فعليًا) */
     try{ pickCountry(wallIso); }catch(e){}
     try{ if(typeof openCard==='function') openCard(wallIso); }catch(e){}
