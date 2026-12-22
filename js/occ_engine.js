@@ -134,6 +134,7 @@
       costExp: (typeof t.costExp==='number')  ? t.costExp  : 3,
       costCap: (typeof t.costCap==='number')  ? t.costCap  : 12,
       qMax:    (typeof t.qMax==='number')     ? t.qMax     : 4,
+      rushPerSec:(typeof t.rushPerSec==='number') ? t.rushPerSec : 6,
       trainSpd:(typeof t.trainSpd==='number') ? t.trainSpd : 1,
       capGate: (typeof t.capGate==='number')  ? t.capGate  : 400,
       capLo:   (typeof t.capLo==='number')    ? t.capLo    : 0.95,
@@ -288,12 +289,13 @@
   }
   function fmtDur(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), q=sec%60; return m+':'+(q<10?'0':'')+q; }
   /* 0.9.50: تسريع التجنيد بالذهب — مصرف للذهب المتراكم. السعر = 2.5 ذهب لكل ثانية متبقية (بحد أدنى 40). */
-  var RUSH_PER_SEC = 2.5, RUSH_MIN = 40;
+  var RUSH_MIN = 40;
   function rushCost(s, idx, now){
     var t=(s&&s.train)||[], tb=t[idx]; if(!tb) return null;
     now=now||Date.now();
     var end=tb.t0+tb.dur*1000, left=Math.max(0,(end-now)/1000);
-    return {gold:Math.max(RUSH_MIN, Math.round(left*RUSH_PER_SEC)), left:Math.round(left), n:tb.n, id:tb.id};
+    var _rps=(TUNE.rushPerSec!=null)?TUNE.rushPerSec:6;   /* 0.9.52: 6 ذهب/ثانية — التسريع رفاهية مش الطريقة الأساسية */
+    return {gold:Math.max(RUSH_MIN, Math.round(left*_rps)), left:Math.round(left), n:tb.n, id:tb.id};
   }
 
   function trainLeft(s, now){
