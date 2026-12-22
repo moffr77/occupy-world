@@ -4056,6 +4056,10 @@ html body #railL .rl,html body #railR .rl,html body .rl{
       if(pv>=0.60&&(!best||pv>best.p)) best={iso:nb[i],p:pv};
     }
     if(best||!any) return null;                 /* فيه هدف مضمون أو مفيش حدود خالص */
+    /* 0.9.49: أول ٣ ولايات — الفترة اللي اللاعب بيتعلم فيها. بنقول له صريح «درّب جيشك»
+       حتى لو فيه أهداف برتقالية (30-60%)، عشان ميقعدش يخبط في مخاطرة ويخسر كل جيشه. */
+    var _tk=0; try{ _tk=(((window.S||{}).stats||{}).taken)||0; }catch(e){ _tk=0; }
+    if(_tk<3 && any.p<0.60) return any;
     if(any.p>=0.30) return null;                 /* فيه مخاطرة معقولة (برتقالي على الخريطة) — مش جدار */
     return any;
   }
@@ -4099,7 +4103,10 @@ html body #railL .rl,html body #railR .rl,html body .rl{
       wallIso=w.iso;
       var wn=(window.C&&C[w.iso]&&C[w.iso].name)||w.iso, wp=Math.round((w.p||0)*100);
       var tt=document.getElementById('fhintT');
-      var txt='مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد أو تشوف';
+      var _tk2=0; try{ _tk2=(((window.S||{}).stats||{}).taken)||0; }catch(e){ _tk2=0; }
+      var txt=(_tk2<3)
+        ? ('درّب جيشك الأول — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد')
+        : ('مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+wn+'»</b> فرصته '+wp+'% · اضغط تجنّد أو تشوف');
       if(tt && txt!==tt.innerHTML) tt.innerHTML=txt;
       el.classList.add('on');
       return;
