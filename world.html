@@ -3209,8 +3209,10 @@ function threatUI(){
     var nm=(C[th.iso]||{}).name||th.iso, by=(C[th.by]||{}).name||th.by||'قوة معادية';
     var cost=O.fortifyCost(S,th.iso), fort=O.isFortified(S,th.iso);
     el.className='on';
-    el.innerHTML='<div class="tt">'+TH_ICON+'<span>هجوم وشيك على <b>'+nm+'</b> من '+by+'</span><span class="cd">'+ar(left)+' ث</span></div>'+
-      (fort? '<div class="ok">'+FT_ICON+'محصّن</div>'
+    /* وضوح أكتر (قرار main 22/12): الرقم لوحده مش بيقول هيحصل إيه، والتحصين لازم يبان وقته الباقي */
+    var _fl=0; try{ _fl=O.fortLeft(S,th.iso)||0; }catch(e){}
+    el.innerHTML='<div class="tt">'+TH_ICON+'<span>هجوم خلال <b>'+ar(left)+'</b> ثانية على <b>'+nm+'</b> من '+by+'</span></div>'+
+      (fort? '<div class="ok">'+FT_ICON+'محصّن'+(Math.round(_fl)>0? ' · باقي '+ar(Math.round(_fl))+' ث':'')+'</div>'
            : '<button onclick="fortifyNow(\''+th.iso+'\')">'+FT_ICON+'تحصين '+ar(cost)+'</button>');
     if(th.t>_seenTh){ _seenTh=th.t; sfx('bad'); }
   } else if(el.className){ el.className=''; el.innerHTML=''; }
