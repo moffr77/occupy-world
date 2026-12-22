@@ -671,7 +671,7 @@ body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!im
 <div id="mapwrap"><i id="seaT"></i><i id="seaB"></i><div id="world"><img id="mapimg" src="img/mapbase_md.jpg" alt="" draggable="false"><svg id="land" viewBox="0 0 1000 394.4" preserveAspectRatio="none"></svg><canvas id="lblc" width="4000" height="1578"></canvas></div></div>
 <div id="objchip" onclick="openPanel('goal')"><b id="objtxt">مهمتك: —</b><i><u id="objfill"></u></i></div>
 <div id="railL">
-  <button class="rl" onclick="location.href='base.html'"><svg viewBox="0 0 24 24"><path d="M3.4 20.4h17.2M5.4 20.4V9.6l6.6-4.6 6.6 4.6v10.8" stroke-linejoin="round"/><path d="M9.6 20.4v-5.2h4.8v5.2" stroke-linejoin="round"/></svg><span class="rt">قاعدتي</span></button>
+    <button class="rl" onclick="location.href='base.html'"><svg viewBox="0 0 24 24"><path d="M3.4 20.4h17.2M5.4 20.4V9.6l6.6-4.6 6.6 4.6v10.8" stroke-linejoin="round"/><path d="M9.6 20.4v-5.2h4.8v5.2" stroke-linejoin="round"/></svg><span class="rt">قاعدتي</span></button>
   <button class="rl" onclick="location.href='research.html'"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L5.4 18a2 2 0 0 0 1.7 3h9.8a2 2 0 0 0 1.7-3L14 9.2V3" stroke-linejoin="round"/></svg><span class="rt">أبحاث</span></button>
   <button class="rl" onclick="openSheet('tank')"><svg viewBox="0 0 24 24"><rect x="2.6" y="11" width="14" height="6" rx="1.6"/><path d="M6 11V8.4h6V11M16.6 13.4h3.8M9 17v2.4M6 17v2.4M12 17v2.4" stroke-linecap="round"/></svg><span class="rt">نشر</span></button>
   <button class="rl" onclick="openSheet('mail')"><svg viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="13.2" rx="2"/><path d="M3.6 6.4l8.4 6.4 8.4-6.4" stroke-linejoin="round"/></svg><span class="rt">بريد</span></button>
@@ -2247,6 +2247,100 @@ function watchOwn(){
 }
 setInterval(function(){ try{ watchOwn(); }catch(e){} }, 900);
 /* 0.9.63: «وانت غايب» — ملخص قصير لما اللاعب يرجع بعد غياب، من سجل الحملة الحقيقي */
+/* ===== 0.9.67: أهداف اليوم — ٣ أهداف بمكافأة، بتتحفظ مع اليوم وبتتجدد لوحدها ===== */
+var DG=[
+  {id:'g1', t:'احتلال ٣ ولايات',    need:3,   key:'taken', gold:800},
+  {id:'g2', t:'كسب ٣ معارك',        need:3,   key:'won',   gold:600},
+  {id:'g3', t:'جيشك يوصل ١٥٠ وحدة', need:150, key:'army',  gold:500}
+];
+function armyTotal(s){ var t=0, a=(s&&s.army)||{}; for(var k in a) t+=(+a[k]||0); return t; }
+function dgToday(){
+  /* 0.9.67: التجديد باليوم الحقيقي (مش يوم اللعبة) — يوم اللعبة بيتغيّر كل شوية فكان بيمسح التقدم */
+  var d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function dgEnsure(){
+  if(!window.S) return null;
+  var day=dgToday();
+  if(!S.dg || S.dg.date!==day || !S.dg.base){
+    S.dg={ date:day, day:(S.dayIdx||0), base:{ taken:((S.stats||{}).taken||0), won:((S.stats||{}).won||0), army:armyTotal(S) }, claimed:{} };
+    try{ ST.set('occ.save',JSON.stringify(S)); }catch(e){}
+  }
+  return S.dg;
+}
+function dgProgress(g){
+  var b=dgEnsure(); if(!b) return {cur:0,need:g.need,done:false,claimed:false};
+  var cur=0;
+  if(g.key==='taken') cur=Math.max(0,(((S.stats||{}).taken||0)-b.base.taken));
+  else if(g.key==='won') cur=Math.max(0,(((S.stats||{}).won||0)-b.base.won));
+  else cur=Math.max(0, armyTotal(S)-b.base.army);
+  return {cur:Math.min(cur,g.need), need:g.need, done:cur>=g.need, claimed:!!b.claimed[g.id]};
+}
+function dgCount(){ var n=0; for(var i=0;i<DG.length;i++){ var p=dgProgress(DG[i]); if(p.done&&!p.claimed) n++; } return n; }
+function dgClaim(id){
+  var g=null,i; for(i=0;i<DG.length;i++) if(DG[i].id===id) g=DG[i];
+  if(!g) return;
+  var p=dgProgress(g); if(!p.done||p.claimed) return;
+  var b=dgEnsure(); b.claimed[id]=true;
+  S.res.gold=(S.res.gold||0)+g.gold;
+  try{ ST.set('occ.save',JSON.stringify(S)); }catch(e){}
+  try{ AUDIO.sfx('gold'); }catch(e){}
+  try{ syncHud(); }catch(e){}
+  try{ toastMsg('+'+num(g.gold)+' ذهب — هدف اليوم اتحقق'); }catch(e){}
+  dgPaint();
+}
+function dgClose(){ var el=document.getElementById('dgCard'); if(!el) return;
+  el.style.opacity='0'; setTimeout(function(){ try{ el.remove(); }catch(e){} },200); }
+function dgOpen(){
+  var el=document.getElementById('dgCard');
+  if(el){ dgClose(); return; }
+  el=document.createElement('div'); el.id='dgCard';
+  el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:96;width:min(300px,86vw);'+
+    'padding:12px 14px 10px;border-radius:14px;color:#12303F;background:linear-gradient(180deg,#FFFFFF,#FFF7E2);'+
+    'border:2px solid #ECC576;box-shadow:0 16px 44px rgba(0,0,0,.55);font-family:NotoAr,sans-serif;direction:rtl;'+
+    'opacity:0;transition:opacity .2s ease';
+  document.body.appendChild(el);
+  dgPaint();
+  el.style.opacity='1';
+}
+function dgPaint(){
+  var el=document.getElementById('dgCard'); if(!el) return;
+  var rows='';
+  for(var i=0;i<DG.length;i++){
+    var g=DG[i], p=dgProgress(g);
+    var pct=Math.round(p.cur/p.need*100);
+    var bar='<div style="height:5px;border-radius:3px;background:rgba(18,48,63,.12);margin-top:4px;overflow:hidden"><u style="display:block;height:100%;width:'+pct+'%;background:linear-gradient(90deg,#d9ab45,#f0d078)"></u></div>';
+    var btn;
+    if(p.claimed){ btn='<span style="font-size:10px;font-weight:900;color:#2E5E4E">تم ✓</span>'; }
+    else if(p.done){ btn='<button data-dg="'+g.id+'" style="height:26px;padding:0 10px;border-radius:7px;border:1px solid #b8912f;background:linear-gradient(180deg,#f4dfa8,#dfbe6d);color:#3a2606;font:900 10.5px NotoAr,sans-serif;cursor:pointer">استلام '+num(g.gold)+'</button>'; }
+    else { btn='<span style="font-size:10px;font-weight:800;color:#6b7f8c">'+num(p.cur)+'/'+num(p.need)+'</span>'; }
+    rows+='<div style="display:flex;align-items:center;gap:8px;margin:7px 0">'+
+      '<div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:900">'+g.t+'</div>'+bar+'</div>'+btn+'</div>';
+  }
+  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">'+
+    '<div style="font-size:14px;font-weight:900;color:#8A5A12">أهداف اليوم</div>'+
+    '<button data-dgc="1" aria-label="إغلاق" style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(18,48,63,.2);background:transparent;color:#12303F;font:900 13px NotoAr,sans-serif;cursor:pointer">×</button></div>'+
+    rows+'<div style="font-size:9.5px;font-weight:700;color:#6b7f8c;margin-top:6px">بتتجدد كل يوم في اللعبة — المكافأة ذهب.</div>';
+  var cb=el.querySelector('[data-dgc]'); if(cb) cb.onclick=dgClose;
+  var bs=el.querySelectorAll('[data-dg]');
+  for(var q=0;q<bs.length;q++){ (function(btn){ btn.onclick=function(){ dgClaim(btn.getAttribute('data-dg')); }; })(bs[q]); }
+  dgBadge();
+}
+function dgBadge(){
+  /* 0.9.67: شارة على زرار «القائمة» — الأهداف بتتفتح من هناك (زرار الرصيف كان بيتغطى بالبار) */
+  var b=null, all=document.querySelectorAll('.rb2,button');
+  for(var i=0;i<all.length;i++){ if(/القائمة/.test(all[i].textContent||'')){ b=all[i]; break; } }
+  if(!b) return;
+  var n=dgCount(), old=b.querySelector('.dgb');
+  if(old) old.remove();
+  if(n>0){
+    var d=document.createElement('div'); d.className='dgb';
+    d.style.cssText='position:absolute;top:2px;left:2px;min-width:14px;height:14px;border-radius:7px;background:#c0392b;color:#fff;font:900 9px NotoAr,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 3px';
+    d.textContent=num(n); b.style.position='relative'; b.appendChild(d);
+  }
+}
+setInterval(function(){ try{ dgEnsure(); dgBadge(); if(document.getElementById('dgCard')) dgPaint(); }catch(e){} }, 1500);
+
 function welcomeBack(){
   if(!window.S) return;
   var now=Date.now(), seen=0;
@@ -3323,10 +3417,10 @@ var PANELS={
   tech:{t:'شجرات البحث',g:function(){ return techView(); }},
   menu:{t:'القائمة',g:function(){
     var items=[['atk','الهجوم','sheet'],['tank','نشر القوات','sheet'],['shield','التحالفات','sheet'],['scope','الاستخبارات','sheet'],
-               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],
+               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],['trophy','أهداف اليوم','dg'],
                ['i-bell','الأحداث','events'],['i-mail','جريدة العصر','news']];
     return items.map(function(i){
-      var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : "openPanel('"+i[2]+"')";
+      var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : (i[2]==='dg' ? "closePanel();dgOpen()" : "openPanel('"+i[2]+"')");
       var badge='';
       if(i[2]==='ach' && O.achClaimable){ var _n=O.achClaimable(S); if(_n>0) badge="<div class='achbadge'>"+num(_n)+"</div>"; }
       return "<button class='card' style='cursor:pointer' onclick=\""+act+"\"><div class='cart'><img src='img/ui/"+i[0]+".png"+"' alt=''></div>"+badge+"<div class='cnm'>"+i[1]+"</div></button>";
