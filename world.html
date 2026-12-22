@@ -3971,6 +3971,18 @@ html body #railL .rl,html body #railR .rl,html body .rl{
       if(!t||!t.iso) return;
       var nm=((window.OCC_COUNTRIES||{})[t.iso]||{}).name||t.iso;
       var msg = t.win ? ('+'+nm+' بقت أرضك · سيطرتك '+t.pct+'%') : ('الهجوم على '+nm+' فشل — جيشك اتصاب، جرّب بعد ما تقوّيه');
+      /* 0.9.47: أول ولاية في الحملة ليها لحظة نجاح واضحة + مكافأة مرة واحدة (مش تعديل توازن، دفعة إحساس) */
+      try{
+        var _S=window.S, _st=(_S&&_S.stats)||{};
+        if(t.win && _S && (_st.taken||0)===1 && !_S.firstWinBonus){
+          var _b=400;
+          _S.firstWinBonus=1; _S.res.gold=(_S.res.gold||0)+_b;
+          try{ ST.set('occ.save',JSON.stringify(_S)); }catch(e5){}
+          msg='أول ولاية! '+nm+' بقت أرضك · +'+ar(_b)+' ذهب مكافأة · سيطرتك '+t.pct+'%';
+          try{ syncHud(); }catch(e6){}
+          try{ AUDIO&&AUDIO.sfx&&AUDIO.sfx('win'); }catch(e7){}
+        }
+      }catch(e4){}
       var ev=document.getElementById('dayev');
       if(ev){ ev.innerHTML='<i></i><span>'+msg+'</span>'; ev.classList.add('on');
         setTimeout(function(){ ev.classList.remove('on'); }, 3600); }
