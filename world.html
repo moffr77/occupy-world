@@ -4306,7 +4306,16 @@ html body #railL .rl,html body #railR .rl,html body .rl{
   /* الضغط على التلميح بيفتح هدف «الجدار» — وبنسجّل وقت عشان مايرجعش فورًا */
   var fh=document.getElementById('fhint');
   if(fh) fh.addEventListener('click',function(){
-    if(!wallIso) return;
+    if(!wallIso){
+      /* 0.9.62: التلميح نفسه بيفتح كارت أقرب ولاية جارة (خطوة أقل) — وبيفتح الكارت بس، مفيش هجوم من غير تأكيد */
+      try{
+        var _bs=(window.O&&O.borders)?(O.borders(window.S)||[]):[], _best=null, _bp=-1;
+        for(var _i=0;_i<_bs.length;_i++){ var _o=null; try{ _o=O.attackOdds(window.S,_bs[_i]); }catch(e1){ _o=null; }
+          if(_o&&_o.pTrue>_bp){ _bp=_o.pTrue; _best=_bs[_i]; } }
+        if(_best){ try{ pickCountry(_best); }catch(e2){} try{ if(typeof openCard==='function') openCard(_best); }catch(e3){} }
+      }catch(e4){}
+      return;
+    }
     try{ LS.set('occ.wallHint', String(Date.now())); }catch(e){}
     hide();
     /* 0.9.55: لو فيه دفعة جاهزة والذهب يكفي — خلّصها فورًا بدل ما تفتح شاشة */
