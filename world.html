@@ -3206,7 +3206,7 @@ function threatUI(){
   var th=S.threat;
   if(th && S.owned.indexOf(th.iso)>=0){
     var left=Math.max(0,Math.ceil((th.until-VNOW)/1000));
-    var nm=(C[th.iso]||{}).name||th.iso, by=(C[th.by]||{}).name||th.by;
+    var nm=(C[th.iso]||{}).name||th.iso, by=(C[th.by]||{}).name||th.by||'قوة معادية';
     var cost=O.fortifyCost(S,th.iso), fort=O.isFortified(S,th.iso);
     el.className='on';
     el.innerHTML='<div class="tt">'+TH_ICON+'<span>هجوم وشيك على <b>'+nm+'</b> من '+by+'</span><span class="cd">'+ar(left)+' ث</span></div>'+
@@ -3938,6 +3938,8 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     if(t) t.innerHTML='سيطرتك <b>'+pct+'%</b> من '+share+'%';
     if(b) b.style.width=Math.max(2,Math.min(100,Math.round(pct/share*100)))+'%';
     if(nn) nn.textContent=n+' محافظة من '+goal;
+    try{
+    }catch(e){}
     try{
       var tl=O.taskList(s, Date.now()), doneN=0, totN=tl.length;
       for(var i=0;i<tl.length;i++) if(tl[i].done||tl[i].claimed) doneN++;
