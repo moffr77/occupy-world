@@ -2650,10 +2650,11 @@ window.addEventListener('resize',function(){ tourPlace(); });
   });
 })();
 /* لما الشريط يسكرول (لاندسكيب قصير) نبيّن ظل خفيف تحت عشان اللاعب يعرف إن فيه أزرار تحت */
+/* وكمان: على 360 شريط الموارد فوق كان بيغطي زرار «قاعدتي» — بنحط الشريط تحت الهيدر بالظبط */
 (function(){
   var rl=document.getElementById('railL'); if(!rl) return;
   var chk=function(){ try{ rl.classList.toggle('scrollable', rl.scrollHeight>rl.clientHeight+2); }catch(e){} };
-  chk(); setTimeout(chk,400); window.addEventListener('resize',chk);
+  chk(); setTimeout(chk,400); setTimeout(chk,1200); window.addEventListener('resize',chk);
   rl.addEventListener('scroll',function(){ chk(); },{passive:true});
 })();
 /* ===== شريحة الهدف تختفي ولوحة الدولة مفتوحة ===== */
@@ -3428,12 +3429,12 @@ var PANELS={
   rank:{t:'الترتيب العالمي',g:function(){ return rankView(); }},
   tech:{t:'شجرات البحث',g:function(){ return techView(); }},
   menu:{t:'القائمة',g:function(){
-    var items=[['trophy','أهداف اليوم','dg'],
+    var items=[['palace','قاعدتي','go'],['trophy','أهداف اليوم','dg'],
                ['atk','الهجوم','sheet'],['tank','نشر القوات','sheet'],['shield','التحالفات','sheet'],['scope','الاستخبارات','sheet'],
                ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],
                ['i-bell','الأحداث','events'],['i-mail','جريدة العصر','news']];
     return items.map(function(i){
-      var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : (i[2]==='dg' ? "closePanel();dgOpen()" : "openPanel('"+i[2]+"')");
+      var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : (i[2]==='dg' ? "closePanel();dgOpen()" : (i[2]==='go' ? "location.href='base.html'" : "openPanel('"+i[2]+"')"));
       var badge='';
       if(i[2]==='ach' && O.achClaimable){ var _n=O.achClaimable(S); if(_n>0) badge="<div class='achbadge'>"+num(_n)+"</div>"; }
       return "<button class='card' style='cursor:pointer' onclick=\""+act+"\"><div class='cart'><img src='img/ui/"+i[0]+".png"+"' alt=''></div>"+badge+"<div class='cnm'>"+i[1]+"</div></button>";
