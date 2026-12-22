@@ -2143,6 +2143,30 @@ function toggleMute(){
 }
 try{ if(_muted()){ AUDIO.mute(true); } }catch(e){}
 setTimeout(paintMute, 600);
+/* 0.9.58: طابور بانرات — لو حصلت حاجتين مع بعض، التانية بتستنى دورها */
+var _bannerQ=[], _bannerBusy=false;
+function _bannerEl(){
+  var el=document.getElementById('msBanner');
+  if(!el){ el=document.createElement('div'); el.id='msBanner';
+    el.style.cssText='position:fixed;left:50%;top:96px;transform:translate(-50%,-14px) scale(.96);z-index:96;padding:12px 20px;border-radius:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease;color:#1c1505;background:linear-gradient(180deg,#f7e3a4,#d9ab45 60%,#a97f22);border:1.5px solid rgba(255,244,208,.95);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 3px rgba(232,200,119,.18)';
+    document.body.appendChild(el); }
+  return el;
+}
+function pumpBanner(){
+  if(_bannerBusy || !_bannerQ.length) return;
+  _bannerBusy=true;
+  var m=_bannerQ.shift(), el=_bannerEl();
+  el.innerHTML='<div style="font-size:15px;font-weight:900;line-height:1.35">'+m.t+'</div>'+
+    (m.s?'<div style="font-size:10px;font-weight:700;opacity:.8;margin-top:2px">'+m.s+'</div>':'');
+  el.style.opacity='1'; el.style.transform='translate(-50%,0) scale(1)';
+  if(m.sfx){ try{ AUDIO.sfx(m.sfx); }catch(e){} }
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){
+    el.style.opacity='0'; el.style.transform='translate(-50%,-14px) scale(.96)';
+    _bannerBusy=false;
+    setTimeout(function(){ pumpBanner(); }, 420);
+  }, m.ms||3200);
+}
 /* 0.9.56: إنجاز جديد = بانر على الشاشة لحظة ما يتحقق (مش في الشاشة بس) */
 var _achSeen=null;
 function watchAch(){
@@ -2155,12 +2179,9 @@ function watchAch(){
       if(!el){ el=document.createElement('div'); el.id='msBanner';
         el.style.cssText='position:fixed;left:50%;top:96px;transform:translate(-50%,-14px) scale(.96);z-index:96;padding:12px 20px;border-radius:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease;color:#1c1505;background:linear-gradient(180deg,#f7e3a4,#d9ab45 60%,#a97f22);border:1.5px solid rgba(255,244,208,.95);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 3px rgba(232,200,119,.18)';
         document.body.appendChild(el); }
-      el.innerHTML='<div style="font-size:15px;font-weight:900;line-height:1.35">إنجاز: '+now[id]+'</div>'+
-        '<div style="font-size:10px;font-weight:700;opacity:.8;margin-top:2px">افتح «الإنجازات» واستلم مكافأته</div>';
-      el.style.opacity='1'; el.style.transform='translate(-50%,0) scale(1)';
-      try{ AUDIO.sfx('win'); }catch(e){}
-      clearTimeout(el._t); el._t=setTimeout(function(){ el.style.opacity='0'; el.style.transform='translate(-50%,-14px) scale(.96)'; },3200);
-      break;
+      /* 0.9.58: لو أكتر من إنجاز فتحوا مع بعض، بيتعرضوا ورا بعض مش واحد بس */
+      _bannerQ.push({t:'إنجاز: '+now[id], s:'افتح «الإنجازات» واستلم مكافأته', sfx:'win'});
+      pumpBanner();
     } }
   _achSeen=now;
 }
