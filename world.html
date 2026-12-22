@@ -2119,23 +2119,29 @@ var SFX=(function(){
   };
 })();
 function sfx(k){ SFX(k); }
-/* 0.9.56: كتم سريع من الخريطة (من غير ما تفتح الإعدادات) */
+/* 0.9.56/57: كتم سريع من الخريطة — مصدر الحقيقة واحد (UI.settings.sound) */
+function _muted(){
+  try{ if(window.UI && UI.settings && typeof UI.settings.sound==='boolean') return UI.settings.sound===false; }catch(e){}
+  try{ return LS.get('occ.mute')==='1'; }catch(e){ return false; }
+}
 function paintMute(){
-  var m=false; try{ m=LS.get('occ.mute')==='1'; }catch(e){}
+  var m=_muted();
   var w=document.getElementById('muteWave'), x=document.getElementById('muteX');
   if(w) w.style.display=m?'none':'';
   if(x) x.style.display=m?'':'none';
-  var b=document.getElementById('muteBtn'); if(b){ b.style.opacity=m?'.55':'1'; b.setAttribute('data-ar', m?'صوت':'كتم'); }
+  var b=document.getElementById('muteBtn');
+  if(b){ b.style.opacity=m?'.55':'1'; b.setAttribute('data-ar', m?'صوت':'كتم'); b.title=m?'الصوت مكتوم':'الصوت شغال'; }
 }
 function toggleMute(){
-  var m=false; try{ m=LS.get('occ.mute')==='1'; }catch(e){}
-  m=!m; try{ LS.set('occ.mute', m?'1':'0'); }catch(e){}
+  var m=!_muted();
+  try{ if(window.UI && UI.set) UI.set('sound', !m); }catch(e){}
+  try{ LS.set('occ.mute', m?'1':'0'); }catch(e){}
   try{ AUDIO.mute(m); }catch(e){}
   paintMute();
   toastMsg(m?'الصوت مكتوم':'الصوت رجع');
-  if(!m){ try{ AUDIO.sfx('tap'); }catch(e){} }
+  if(!m){ try{ AUDIO.sfx('gold'); }catch(e){} }
 }
-try{ if(LS.get('occ.mute')==='1'){ AUDIO.mute(true); } }catch(e){}
+try{ if(_muted()){ AUDIO.mute(true); } }catch(e){}
 setTimeout(paintMute, 600);
 /* 0.9.56: إنجاز جديد = بانر على الشاشة لحظة ما يتحقق (مش في الشاشة بس) */
 var _achSeen=null;
