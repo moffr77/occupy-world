@@ -137,7 +137,7 @@
       capGate: (typeof t.capGate==='number')  ? t.capGate  : 400,
       capLo:   (typeof t.capLo==='number')    ? t.capLo    : 0.95,
       capHi:   (typeof t.capHi==='number')    ? t.capHi    : 0.95,
-      capSoft: (typeof t.capSoft==='number')  ? t.capSoft  : 2.5
+      capSoft: (typeof t.capSoft==='number')  ? t.capSoft  : 0.8
     };
   })();
 

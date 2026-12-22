@@ -190,7 +190,8 @@
   function oddCol(id,def){
     var m=window.OCC_ODDS; if(!m) return def;
     var v=m[id]; if(v==null) return def;
-    return v>=0.60 ? '#7BE495' : '#93a3b3';
+    /* تلات حالات مش حالتين: أخضر = مضمونة، برتقالي = مخاطرة حقيقية (30-60%)، باهت = متجربش */
+    return v>=0.60 ? '#7BE495' : (v>=0.30 ? '#F5B34A' : '#93a3b3');
   }
   function oddDot(id,x,y){
     var m=window.OCC_ODDS; if(!m) return;

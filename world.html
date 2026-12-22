@@ -690,7 +690,7 @@ body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!im
 <div id="tst"></div>
 <div id="ccard"></div>
 <button id="lgbtn" data-ar="مفتاح الألوان" onclick="(function(){var l=document.getElementById('maplegend');l.classList.toggle('on');})()" title="مفتاح الألوان">؟</button>
-<div id="maplegend" onclick="this.classList.remove('on')"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد<i style="background:#7BE495"></i>تقدر تهجم<i style="background:#93a3b3"></i>أقوى منك</div>
+<div id="maplegend" onclick="this.classList.remove('on')"><i class="lg-mine"></i>أرضك<i class="lg-enemy"></i>عدو<i class="lg-pact"></i>معاهدة<i class="lg-none"></i>محايد<i style="background:#7BE495"></i>مضمونة<i style="background:#F5B34A"></i>مخاطرة<i style="background:#93a3b3"></i>أقوى منك</div>
 <div id="zoomctl">
   <button class="zb" data-ar="تكبير" onclick="zoomBy(1.35)" title="تكبير"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></button>
   <button class="zb" data-ar="تصغير" onclick="zoomBy(0.74)" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>
@@ -4044,6 +4044,7 @@ html body #railL .rl,html body #railR .rl,html body .rl{
       if(pv>=0.60&&(!best||pv>best.p)) best={iso:nb[i],p:pv};
     }
     if(best||!any) return null;                 /* فيه هدف مضمون أو مفيش حدود خالص */
+    if(any.p>=0.30) return null;                 /* فيه مخاطرة معقولة (برتقالي على الخريطة) — مش جدار */
     return any;
   }
   function tickProg(show){
@@ -4125,7 +4126,16 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     sig.sort();
     window.OCC_ODDS=m;
     var ns=sig.join(',');
-    if(ns!==oddsSig){ oddsSig=ns; try{ window.MAPDRAW&&window.MAPDRAW(); }catch(e){} }
+    /* 0.9.46: MAPDRAW تقيلة (≈125ms على موبايل ضعيف بـ4× throttle) — ممنوع تتنادى كل 1.5 ثانية.
+       بنعيد الرسم بس لو القايمة اتغيرت، وبحد أقصى مرة كل 5 ثواني، ومش وإحنا داخل شيت/بانل. */
+    if(ns!==oddsSig){
+      oddsSig=ns;
+      var _now=Date.now();
+      var _busy=(document.body.classList.contains('panon')||document.getElementById('panel')&&document.getElementById('panel').classList.contains('on')
+        ||document.getElementById('sheet')&&document.getElementById('sheet').classList.contains('on')||document.hidden);
+      if(!_busy && _now-(window._lastMapDraw||0)>5000){ window._lastMapDraw=_now; window._mapDraws=(window._mapDraws||0)+1;
+        try{ window.MAPDRAW&&window.MAPDRAW(); }catch(e){} }
+    }
   }
   setInterval(function(){ try{ updOdds(); }catch(e){} }, 1500);
   setInterval(tick, 1500);
