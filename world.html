@@ -2267,15 +2267,33 @@ function welcomeBack(){
       'opacity:0;transition:opacity .25s ease,transform .25s ease';
     document.body.appendChild(el);
   }
+  /* 0.9.64: محاذاة وسط متسقة (كان على 800×360 سطر طويل وسطر قصير) */
   var body = lines.length
-    ? lines.map(function(x){ return '<div style="font-size:11.5px;font-weight:800;line-height:1.5;margin:3px 0">· '+x+'</div>'; }).join('')
-    : '<div style="font-size:11.5px;font-weight:800;line-height:1.6">مفيش حاجة اتغيرت — إمبراطوريتك مستنية.</div>';
+    ? lines.map(function(x){ return '<div style="font-size:11.5px;font-weight:800;line-height:1.5;margin:3px 0;text-align:center">'+x+'</div>'; }).join('')
+    : '<div style="font-size:11.5px;font-weight:800;line-height:1.6;text-align:center">مفيش حاجة اتغيرت — إمبراطوريتك مستنية.</div>';
   el.innerHTML='<div style="font-size:15px;font-weight:900;margin-bottom:6px">وانت غايب</div>'+body+
     '<div style="font-size:10.5px;font-weight:800;opacity:.75;margin:6px 0 8px">معاك دلوقتي '+num(Math.round((S.res&&S.res.gold)||0))+' ذهب · '+num((S.owned||[]).length)+' دولة</div>'+
     '<button id="wbGo" style="width:100%;height:36px;border-radius:9px;border:1px solid rgba(60,40,10,.35);background:linear-gradient(180deg,#3a2a12,#241a09);color:#f6e3ae;font:900 13px NotoAr,sans-serif;cursor:pointer">كمّل</button>';
   el.style.opacity='1'; el.style.transform='translate(-50%,-50%) scale(1)';
+  /* 0.9.64: الكارت ما يغطيش أي شريط (هدفك/المكافأة/التلميح) — بنرفعه لفوق لحد ما يبقى بره */
+  try{
+    var r0=el.getBoundingClientRect(), lift=0;
+    var bars=['nextbar','goalcard','fhint'].map(function(id){ return document.getElementById(id); })
+      .filter(function(e){ return e && e.getBoundingClientRect().width>0 && getComputedStyle(e).display!=='none'; })
+      .map(function(e){ return e.getBoundingClientRect(); });
+    for(var bi=0;bi<bars.length;bi++){
+      var b=bars[bi];
+      var top=r0.top-lift, bot=r0.bottom-lift;
+      if(bot>b.top-8 && top<b.bottom+8 && r0.left<b.right && r0.right>b.left){ lift=(r0.bottom-b.top)+12; }
+    }
+    if(lift>0){
+      var maxLift=Math.max(0, r0.top-6);
+      lift=Math.min(lift, maxLift);
+      el.style.transform='translate(-50%,calc(-50% - '+Math.round(lift)+'px)) scale(1)';
+    }
+  }catch(e){}
   var g=document.getElementById('wbGo');
-  if(g) g.onclick=function(){ el.style.opacity='0'; el.style.transform='translate(-50%,-50%) scale(.96)'; setTimeout(function(){ try{ el.remove(); }catch(e){} },260); };
+  if(g) g.onclick=function(){ el.style.opacity='0'; el.style.transform=(el.style.transform||'').replace('scale(1)','scale(.96)'); setTimeout(function(){ try{ el.remove(); }catch(e){} },260); };
 }
 setTimeout(function(){ try{ welcomeBack(); }catch(e){} }, 1800);
 function ovContinue(){
