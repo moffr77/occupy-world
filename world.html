@@ -708,6 +708,7 @@ body #res .chip .vl *{color:#12303F!important;-webkit-text-fill-color:#12303F!im
   <button class="zb" data-ar="تصغير" onclick="zoomBy(0.74)" title="تصغير"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke-linecap="round"/></svg></button>
   <button class="zb cmp" data-ar="تمركز" onclick="resetView()" title="تمركز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 5.4l1.9 5.2 5.2 1.9-5.2 1.9L12 19.6l-1.9-5.2L4.9 12.5l5.2-1.9z" stroke-linejoin="round"/></svg></button>
   <button class="zb" id="back" data-ar="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="zb" id="muteBtn" data-ar="كتم" onclick="toggleMute()" title="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="#f0dcae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path id="muteWave" d="M16 8.5a4.5 4.5 0 010 7"/><path id="muteX" d="M17 8l5 8M22 8l-5 8" style="display:none"/></svg></button>
 </div></div>
 <script src="js/occ_store.js?v=20261217b"></script><script src="js/occ_countries.js?v=20261217b"></script><script src="js/occ_paths.js?v=20261217a"></script><script src="js/occ_geo.js?v=20261217c"></script><script src="js/occ_cities.js?v=20261217b"></script><script src="js/occ_engine.js?v=20261221a"></script><script src="js/occ_next.js?v=20261221a"></script><script src="js/occ_ui.js?v=20261217g"></script><script src="js/occ_map.js?v=20261217c"></script><script>
 var C=window.OCC_COUNTRIES, P=window.OCC_PATHS, O=window.OCC;
@@ -2118,6 +2119,46 @@ var SFX=(function(){
   };
 })();
 function sfx(k){ SFX(k); }
+/* 0.9.56: كتم سريع من الخريطة (من غير ما تفتح الإعدادات) */
+function paintMute(){
+  var m=false; try{ m=LS.get('occ.mute')==='1'; }catch(e){}
+  var w=document.getElementById('muteWave'), x=document.getElementById('muteX');
+  if(w) w.style.display=m?'none':'';
+  if(x) x.style.display=m?'':'none';
+  var b=document.getElementById('muteBtn'); if(b){ b.style.opacity=m?'.55':'1'; b.setAttribute('data-ar', m?'صوت':'كتم'); }
+}
+function toggleMute(){
+  var m=false; try{ m=LS.get('occ.mute')==='1'; }catch(e){}
+  m=!m; try{ LS.set('occ.mute', m?'1':'0'); }catch(e){}
+  try{ AUDIO.mute(m); }catch(e){}
+  paintMute();
+  toastMsg(m?'الصوت مكتوم':'الصوت رجع');
+  if(!m){ try{ AUDIO.sfx('tap'); }catch(e){} }
+}
+try{ if(LS.get('occ.mute')==='1'){ AUDIO.mute(true); } }catch(e){}
+setTimeout(paintMute, 600);
+/* 0.9.56: إنجاز جديد = بانر على الشاشة لحظة ما يتحقق (مش في الشاشة بس) */
+var _achSeen=null;
+function watchAch(){
+  if(!window.S||!O.achList) return;
+  var l=[]; try{ l=O.achList(S)||[]; }catch(e){ return; }
+  var now={}; for(var i=0;i<l.length;i++){ if(l[i].unlocked) now[l[i].id]=l[i].n; }
+  if(_achSeen===null){ _achSeen=now; return; }
+  for(var id in now){ if(!_achSeen[id]){
+      var el=document.getElementById('msBanner');
+      if(!el){ el=document.createElement('div'); el.id='msBanner';
+        el.style.cssText='position:fixed;left:50%;top:96px;transform:translate(-50%,-14px) scale(.96);z-index:96;padding:12px 20px;border-radius:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease;color:#1c1505;background:linear-gradient(180deg,#f7e3a4,#d9ab45 60%,#a97f22);border:1.5px solid rgba(255,244,208,.95);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 3px rgba(232,200,119,.18)';
+        document.body.appendChild(el); }
+      el.innerHTML='<div style="font-size:15px;font-weight:900;line-height:1.35">إنجاز: '+now[id]+'</div>'+
+        '<div style="font-size:10px;font-weight:700;opacity:.8;margin-top:2px">افتح «الإنجازات» واستلم مكافأته</div>';
+      el.style.opacity='1'; el.style.transform='translate(-50%,0) scale(1)';
+      try{ AUDIO.sfx('win'); }catch(e){}
+      clearTimeout(el._t); el._t=setTimeout(function(){ el.style.opacity='0'; el.style.transform='translate(-50%,-14px) scale(.96)'; },3200);
+      break;
+    } }
+  _achSeen=now;
+}
+setInterval(function(){ try{ watchAch(); }catch(e){} }, 2500);
 function ovContinue(){
   if(!S) return;
   S.over=null; S.wonOnce=1;
