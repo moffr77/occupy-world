@@ -128,7 +128,15 @@
       gPow:    (typeof t.gPow==='number')    ? t.gPow    : 2.2,
       provK:   (typeof t.provK==='number')   ? t.provK   : 0.18,
       provCap: (typeof t.provCap==='number') ? t.provCap : 6,
-      aiTruce: (typeof t.aiTruce==='number') ? t.aiTruce : 18
+      aiTruce: (typeof t.aiTruce==='number') ? t.aiTruce : 18,
+      /* 0.9.43: مفاتيح ضبط للتجارب (المحاكاة بتغيّرها قبل تحميل المحرك) — القيم الافتراضية هي السلوك الحالي */
+      costBase:(typeof t.costBase==='number') ? t.costBase : 210,
+      costExp: (typeof t.costExp==='number')  ? t.costExp  : 3,
+      costCap: (typeof t.costCap==='number')  ? t.costCap  : 12,
+      qMax:    (typeof t.qMax==='number')     ? t.qMax     : 3,
+      capGate: (typeof t.capGate==='number')  ? t.capGate  : 400,
+      capLo:   (typeof t.capLo==='number')    ? t.capLo    : 0.95,
+      capHi:   (typeof t.capHi==='number')    ? t.capHi    : 0.95
     };
   })();
 
@@ -247,7 +255,7 @@
   /* ---------- طابور التدريب ----------
      تجنيد فوري بالسعر الكامل، أو تدريب بخصم 38% ووقت انتظار.
      الثكنات (bar) بتقصّر الوقت 6% لكل مستوى، بحد أقصى 3 دفعات في الطابور. */
-  var TRAIN_MAXQ = 3;
+  var TRAIN_MAXQ = 3;   /* القيمة الافتراضية — TUNE.qMax بيغلبها لما المحاكاة تجرّب */
   var TRAIN_SEC = {inf:3, armor:9, air:14, navy:16, aa:7, art:8, apc:6, sub:18};
   var TRAIN_DISC = 0.62;
   function trainSec(s,u,n){
@@ -259,7 +267,8 @@
      1× عند 300 قوة، 2× عند 600، 4× عند 1200. الثابت 300 هو مفتاح الضبط. */
   var COST_ATK_BASE = 210;   /* مقيس 18/12: عند 210 اللاعب بيطلع من 274 لـ484 بعد أول كسب (أول وحدة 56 ذهب) */
   var COST_MUL_CAP = 12;   /* سقف: من غير سقف، جيش 1,600 قوة بيخلّي الوحدة 480× سعرها فالتجنيد يقفل خالص */
-  function costMul(s){ var r=(atkPower(s)||0)/COST_ATK_BASE; return Math.min(COST_MUL_CAP, Math.max(1, r*r*r)); }
+  /* 0.9.43: القيم بقت من TUNE عشان المحاكاة تقدر تجرّب بدائل من غير ما تعدّل الكود */
+  function costMul(s){ var r=(atkPower(s)||0)/TUNE.costBase; return Math.min(TUNE.costCap, Math.max(1, Math.pow(r, TUNE.costExp))); }
   function trainCost(s,u,n){
     var cost={};
     for(var k in u.cost){
@@ -439,8 +448,12 @@
        (قبل كده السقف كان بيتطبق على ولاياتك كمان، فكان مستحيل تخسر ولاية → نسبة فوز 100%) */
     if(s && s.owned && s.owned.length && s.owned.indexOf(iso)<0){
       var _A=atkPower(s, iso);
-      if(_A>400){
-        var cap=Math.round(_A*0.95);
+      if(_A>TUNE.capGate){
+        /* سقف الحامية = نسبة من قوة هجومك. الافتراضي 0.95 لكل الولايات (السلوك القديم)،
+           والمحاكاة بتجرّب نسب مختلفة للضعيف والقوي عشان نلاقي منحنى فيه قرار مش 0/71%. */
+        var _hp=((C[s.iso]||{}).power)||1200;
+        var _rel=Math.max(0,Math.min(1,((c.power)||1000)/Math.max(1,_hp)));
+        var cap=Math.round(_A*(TUNE.capLo+(TUNE.capHi-TUNE.capLo)*_rel));
         if(g>cap) g=cap;
       }
     }
@@ -901,7 +914,7 @@
       if(tu.id==='air'   && bldLevel(s,'airf')<1){ ev.msg='ابني مصنع الطائرات أولاً'; return {state:s,ev:ev}; }
       if(tu.id==='navy'  && bldLevel(s,'yard')<1){ ev.msg='ابني حوض السفن أولاً'; return {state:s,ev:ev}; }
       s.train = s.train || [];
-      if(s.train.length >= TRAIN_MAXQ){ ev.msg='الطابور مليان — استنى دفعة تخلص'; return {state:s,ev:ev}; }
+      if(s.train.length >= (TUNE.qMax||TRAIN_MAXQ)){ ev.msg='الطابور مليان — استنى دفعة تخلص'; return {state:s,ev:ev}; }
       var tn=Math.max(5, Math.min(200, Math.round(cmd.n||20)));
       var tcost=trainCost(s,tu,tn);
       if(!canPay(s,tcost)){
@@ -1297,7 +1310,7 @@
     ACH:ACH, achList:achList, achClaimable:achClaimable,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,
-    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, TRAIN_MAXQ:TRAIN_MAXQ, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay,
+    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, get TRAIN_MAXQ(){ return (TUNE.qMax||TRAIN_MAXQ); }, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay,
     relation:relation, isPacted:isPacted,
     RND:RND, RND_MAX:RND_MAX, BLOCS:BLOCS, rndLevel:rndLevel, rndCost:rndCost,
     blocOf:blocOf, blocById:blocById, alliesOf:alliesOf, isAlly:isAlly, ensureMeta:ensureMeta,

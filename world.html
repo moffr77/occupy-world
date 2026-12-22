@@ -3858,14 +3858,21 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     /* قرار main 18/12: مش الأسهل — **أقوى** هدف لسه ممكن تكسبه بفرصة 60% أو أكتر.
        الأسهل بيخلّي اللعبة صف انتصارات مضمونة ومابيعلمش اللاعب إن الخريطة بتصعب. */
     var nb=[]; try{ nb=O.borders(S)||[]; }catch(e){ return null; }
-    var b=null, bg=-1;
+    var b=null, bg=-1, any=null, ap=-1;
     for(var i=0;i<nb.length;i++){
       var o=null; try{ o=O.attackOdds(S,nb[i]); }catch(e){ continue; }
-      if(!o || o.pTrue<0.60) continue;
+      if(!o) continue;
+      var _p=(o.pTrue||0);
+      if(_p>ap){ ap=_p; any={iso:nb[i],p:_p}; }        /* أقرب حد حتى لو مش مضمون */
+      if(_p<0.60) continue;
       var g=0; try{ g=O.garrison(S,nb[i]); }catch(e){ g=0; }
-      if(g>bg){ bg=g; b={iso:nb[i],p:o.pTrue}; }
+      if(g>bg){ bg=g; b={iso:nb[i],p:_p}; }
     }
-    return b || {none:nb.length};
+    /* 0.9.43: قبل كده لو كل حدودك أقوى منك كان الكارت بيقول «كل حدودك معاهدات» —
+       وده كلام غلط: عندك حدود، بس مفيش هدف مضمون. بنفرّق بين الحالتين. */
+    if(b) return b;
+    if(any) return {weak:any, none:nb.length};
+    return {none:nb.length};
   }
   function paint(){
     if(!window.S){ card.style.display='none'; return; }
@@ -3874,6 +3881,18 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     var ms=document.getElementById('mission'); if(ms) ms.style.display='none';
     var oc=document.getElementById('objchip'); if(oc) oc.style.visibility='hidden';
     var b=best();
+    if(b && b.weak){
+      var _wn=(C[b.weak.iso]||{}).name||b.weak.iso, _wp=Math.round((b.weak.p||0)*100);
+      document.getElementById('goalTxt').innerHTML='مفيش هدف مضمون دلوقتي — أقرب هدف <b>«'+_wn+'»</b> فرصته '+num(_wp)+'%'+
+        '<br><span style="font-size:10px;color:#f2e6c6">جنّد جيشك من «نشر القوات» الأول، أو دوّر على ولاية أضعف على حدودك</span>';
+      document.getElementById('goalPrg').innerHTML='';
+      document.getElementById('goalGo').style.display='none';
+      cur=null;
+      var own0=(S.owned||[]).length;
+      var _ph0=(O.provHeldAll?O.provHeldAll(S):0), _pt0=O.TOTAL_PROV||340;
+      document.getElementById('goalPrg').textContent='معاك '+num(Math.min(_ph0,_pt0))+' محافظة من '+num(_pt0);
+      return;
+    }
     if(b && b.none!==undefined && !b.iso){
       document.getElementById('goalTxt').innerHTML=(b.none? 'كل حدودك معاهدات دلوقتي — مفيش حد تهاجمه':'مفيش ولا دولة على حدودك — كبّر أراضيك الأول عشان تفتح جبهة');
       document.getElementById('goalPrg').innerHTML='';
