@@ -2202,7 +2202,15 @@ function checkOver(){
   document.getElementById('ovR').textContent = o.siege ? 'فضلت عاصمتك لوحدها لحد ما سقطت. حصّن حدودك أو هاجم قبل ما تتطوّق.' : ((o.reason||'') + (o.capital ? ' — سقوط العاصمة مرتين هو نهاية الحملة على مستوى «صعب». جرّب مستوى متوسط، أو ابدأ من جديد.' : ''));
   var st=o.stats||{};
   var _q=function(n){ n=+n||0; return n===0 ? '0' : arNum(n); };
+  /* 0.9.53: وقت اللعب ونسبة الكسب — الأرقام اللي بيطلبها اللاعب في آخر الحملة */
+  var _played=0; try{ _played=Math.max(0,Math.round(((o.t||Date.now())-(S.t0||o.t||Date.now()))/1000)); }catch(e){}
+  var _ph=Math.floor(_played/3600), _pm=Math.round((_played%3600)/60);
+  var _ptxt=(_ph>0? aD(_ph)+' ساعة ' : '')+aD(_pm)+' دقيقة';
+  var _totB=((st.won||0)+(st.lost||0));
+  var _wr=_totB? Math.round((st.won||0)*100/_totB) : 0;
   document.getElementById('ovG').innerHTML =
+    '<div>وقت الحملة<b>'+_ptxt+'</b></div>'+
+    '<div>نسبة كسب المعارك<b>'+aD(_wr)+'%</b></div>'+
     '<div>دول تحت سيطرتك<b>'+_q(o.owned)+'</b></div>'+
     '<div>نسبة السيطرة<b>'+arNum((o.pct||0).toFixed(2))+'%</b></div>'+
     '<div>معارك كسبتها<b>'+_q(st.won)+'</b></div>'+
