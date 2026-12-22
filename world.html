@@ -3198,6 +3198,14 @@ function initCd(){ paintCds(); setInterval(paintCds, 1000); }
 var _seenTh=0,_seenHit=0,_seenMile=0,_seenHeld=0,_thInit=false;
 var TH_ICON='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffd7c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>';
 var FT_ICON='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.6 7.6-8 8-4.4-.4-8-3-8-8V7z"/></svg>';
+/* الانتقال للولاية المهددة: بنوسّط الخريطة عليها ونفتح كارتـها — بدل ما اللاعب يدوّر عليها */
+function gotoThreat(iso){
+  try{
+    var g=(window.OCC_GEO||{})[iso];
+    if(g && typeof k!=='undefined'){ tx=(500-g.cx)*k; ty=(197.2-g.cy)*k; try{ clampPan(); }catch(e){} try{ apply(); }catch(e){} }
+  }catch(e){}
+  try{ pickCountry(iso); }catch(e){}
+}
 function threatUI(){
   if(!S) return;
   var el=document.getElementById('threat'); if(!el) return;
@@ -3211,7 +3219,7 @@ function threatUI(){
     el.className='on';
     /* وضوح أكتر (قرار main 22/12): الرقم لوحده مش بيقول هيحصل إيه، والتحصين لازم يبان وقته الباقي */
     var _fl=0; try{ _fl=O.fortLeft(S,th.iso)||0; }catch(e){}
-    el.innerHTML='<div class="tt">'+TH_ICON+'<span>هجوم خلال <b>'+ar(left)+'</b> ثانية على <b>'+nm+'</b> من '+by+'</span></div>'+
+    el.innerHTML='<div class="tt" onclick="gotoThreat(\''+th.iso+'\')" style="cursor:pointer">'+TH_ICON+'<span>هجوم خلال <b>'+ar(left)+'</b> ثانية على <b>'+nm+'</b> من '+by+'</span><span class="cd">اضغط للانتقال</span></div>'+
       (fort? '<div class="ok">'+FT_ICON+'محصّن'+(Math.round(_fl)>0? ' · باقي '+ar(Math.round(_fl))+' ث':'')+'</div>'
            : '<button onclick="fortifyNow(\''+th.iso+'\')">'+FT_ICON+'تحصين '+ar(cost)+'</button>');
     if(th.t>_seenTh){ _seenTh=th.t; sfx('bad'); }
