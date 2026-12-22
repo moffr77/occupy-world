@@ -138,6 +138,19 @@ body.panon .rl .rb{opacity:0;pointer-events:none}
   .sh .shplaque{font-size:13px;padding:4px 26px;bottom:-13px}
   .sh .shb{padding-top:24px}
 }
+/* 0.9.42: شاشة تأكيد الهجوم كانت بتطلع 13px تحت الشاشة في 800×360 —
+   الأزرار نفسها كانت بتتقص. بنخليها عمود مرن والصفوف تتسكرول لوحدها. */
+@media (orientation:landscape) and (max-height:560px){
+  #atkbox .ak{max-height:calc(100vh - 8px);display:flex;flex-direction:column}
+  #atkbox .akb{overflow:auto;padding:6px 10px;gap:3px;min-height:0}
+  #atkbox .rw{font-size:10px;padding:2px 8px}
+  #atkbox .rw b{font-size:12px}
+  #atkbox .akh{padding:5px 10px}
+  #atkbox .akt{font-size:12px}
+  #atkbox .akf{padding:6px 10px}
+  #atkbox button{height:30px;font-size:11px;padding:0 12px}
+  #atkbox .warn{font-size:9px;padding:5px 8px}
+}
 @media (max-width:560px){
   #railL,#railR{transform:scale(.82);transform-origin:top left}
   #railR{transform-origin:top right}
@@ -174,7 +187,7 @@ body.panon .rl .rb{opacity:0;pointer-events:none}
 .shb{padding-top:26px}
 #sheet{position:absolute;inset:0 0 58px 0;display:none;z-index:60;background:radial-gradient(60% 70% at 50% 45%,rgba(4,12,20,.72),rgba(2,6,11,.9))}
 #sheet.on{display:grid;place-items:center}
-#atkbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,11,.72);z-index:130}
+#atkbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,11,.72);z-index:260}
 #atkbox.on{display:flex}
 #atkbox .ak{width:min(520px,92vw);border-radius:12px;overflow:hidden;
  background:linear-gradient(180deg,rgba(11,32,52,.99),rgba(5,16,26,.99));border:1.5px solid rgba(226,189,99,.6);
@@ -196,7 +209,7 @@ body.panon .rl .rb{opacity:0;pointer-events:none}
 #atkbox .akf{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid rgba(226,189,99,.28);
  background:linear-gradient(0deg,rgba(4,12,20,.99),rgba(8,22,36,.9))}
 #atkbox .akf .grow{margin-right:auto}
-#atkbox button{height:34px;padding:0 16px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
+#atkbox button{height:34px;white-space:nowrap;padding:0 16px;border-radius:7px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
  border:1px solid rgba(226,189,99,.55);background:linear-gradient(180deg,#17395a,#0b2136);color:#eaf1f8;display:inline-flex;align-items:center;gap:6px}
 #atkbox button.pri{background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);border-color:#f6e3a6;color:#1c1505}
 #atkbox .uchip{display:inline-block;margin:0 3px;padding:1px 6px;border-radius:4px;background:rgba(226,189,99,.12);border:1px solid rgba(226,189,99,.35);color:#f6e3b6;font-size:9.5px}
@@ -858,14 +871,55 @@ function atkConfirm(id){
    '<div class="rw"><span>فرق القوة</span><b class="'+(o.A>=o.D?'good':'bad')+'">'+aD(Math.round(Math.abs(o.A-o.D)))+' '+(o.A>=o.D?'لصالحك':'لصالحهم')+'</b></div>'+
    '<div class="rw"><span>فرصة النجاح</span><b class="'+cls+'">'+(pct>=95?'مضمون':arp(pct))+'</b></div>'+
    '<div class="rw"><span>خسارة متوقعة (تقديري)</span><b>'+fmt(o.expLoss)+' من '+fmt(o.army)+' وحدة'+(o.expLoss>=o.army?' (كل جيشك)':'')+'</b></div>';
-  if(pct<40) rows+='<div class="warn">جيشك أقل من نص جيشهم — الهجوم ده خسارة. ابني جيشك الأول.</div>';
+
+  /* رقم صريح بدل «جيشك أقل» بس: كام قوة ناقصة وكام وحدة تجنّد وقد إيه وقت —
+     ولو الهدف ده بعيد خالص بنوجّهه لأسهل هدف على حدوده بدل ما نقوله «هاجم» على المستحيل */
+  window._needM=0; window._easiest=null;
+  try{
+    var _bl=O.borders(S)||[], _eid=null, _ep=-1, _eo=null;
+    for(var _bi=0;_bi<_bl.length;_bi++){ var _oo=O.attackOdds(S,_bl[_bi]); if(_oo && _oo.pTrue>_ep){ _ep=_oo.pTrue; _eid=_bl[_bi]; _eo=_oo; } }
+    if(_eid && _eid!==id && pct<60){ window._easiest={iso:_eid,p:Math.round(_ep*100),name:(C[_eid]||{}).name||_eid}; }
+    if(pct<70){
+      var _Aneed=Math.round(o.D/(1.12-0.24*0.70));      /* pTrue=(1.12-D/A)/0.24 = 70% */
+      var _gap=Math.max(0,_Aneed-Math.round(o.A));
+      var _pu=3;
+      try{ var _cl=JSON.parse(JSON.stringify(S)); _cl.army=_cl.army||{}; _cl.army.inf=(_cl.army.inf||0)+1;
+           _pu=Math.max(1, O.atkPower(_cl)-O.atkPower(S)); }catch(e5){ _pu=3; }
+      var _m=Math.max(1,Math.ceil(_gap/_pu));
+      var _iu={id:'inf',cost:{gold:40,oil:0,steel:0,uranium:0}};
+      var _cost=O.trainCost(S,_iu,_m), _g=Math.round(_cost.gold||0), _have=Math.round(S.res.gold||0);
+      var _inc=1; try{ var _ib=O.incomeBreakdown(S); _inc=Math.max(0.2,_ib.total/_ib.daySec); }catch(e6){}
+      var _wait=_g>_have? Math.ceil((_g-_have)/_inc):0;
+      var _ts=0; try{ _ts=O.trainSec(S,_iu,Math.min(_m,200)); }catch(e8){}
+      if(_gap>0 && _m<=60){
+        rows+='<div class="rw"><span>محتاج كمان</span><b class="gold">+'+aD(_gap)+' قوة هجوم</b></div>'+
+              '<div class="rw"><span>يعني تجنّد</span><b>'+aD(_m)+' مشاة'+
+              ( _ts>0? ' · ~'+aD(O.fmtDur(_ts)):'')+
+              ( _wait>0? ' · استنى '+aD(_wait)+' ث للذهب':'')+'</b></div>';
+        window._needM=_m;
+      }
+    }
+  }catch(e7){}
+  if(pct<40){
+    if(window._easiest) rows+='<div class="warn">جيشك أقل من نص جيشهم هنا. أسهل هدف عندك دلوقتي: '+window._easiest.name+' بفرصة <bdi dir="ltr">'+aD(window._easiest.p)+'%</bdi>.</div>';
+    else rows+='<div class="warn">جيشك أقل من نص جيشهم — الهجوم ده خسارة. جنّد شوية الأول.</div>';
+  }
   var akb=document.getElementById('akB');
   akb.className='akb'+(pct<40?' tight':'');
   akb.innerHTML=rows;
   var f='';
-  if(pct<40){
-    f+='<button class="gold" onclick="atkClose();openSheet(\'tank\')">'+ICO.atk+' ابني جيشك الأول</button>';
-    f+='<span class="grow"></span><button class="sm faint" onclick="atkGo(\''+id+'\')">هاجم على أي حال</button>';
+  if(pct<60){
+    if(window._needM>0){
+      f+='<button class="pri" onclick="atkTrainNeed(\'inf\','+window._needM+',\''+id+'\')">'+ICO.atk+' جنّد '+aD(window._needM)+' مشاة</button>';
+      f+='<span class="grow"></span><button class="sm faint" onclick="atkGo(\''+id+'\')">هاجم رغم كده</button>';
+    } else if(window._easiest){
+      f+='<button class="pri" onclick="atkClose();pickCountry(\''+window._easiest.iso+'\')">'+ICO.atk+' أسهل: '+window._easiest.name+' '+aD(window._easiest.p)+'%</button>';
+      f+='<span class="grow"></span><button class="sm faint" onclick="atkGo(\''+id+'\')">هاجم رغم كده</button>';
+    } else {
+      /* مفيش هدف قريب ومفيش بديل أسهل: نجنّد دفعة على طول بدل ما نحيله لشاشة مش تجنيد */
+      f+='<button class="gold" onclick="atkTrainNeed(\'inf\',20,\''+id+'\')">'+ICO.atk+' جنّد 20 مشاة</button>';
+      f+='<span class="grow"></span><button class="sm faint" onclick="atkGo(\''+id+'\')">هاجم رغم كده</button>';
+    }
   } else {
     f+='<button class="pri" onclick="atkGo(\''+id+'\')">'+ICO.atk+' هاجم</button>';
     f+='<span class="grow"></span><button onclick="atkClose()">إلغاء</button>';
@@ -905,6 +959,22 @@ function upGo(id){
 }
 function atkClose(){ document.getElementById('atkbox').classList.remove('on'); }
 function atkGo(id){ atkClose(); ccAct('ATTACK', id); }
+/* «جنّد N مشاة» من شاشة الهجوم: تجنيد على قد الطابور والذهب، وبعدها الشاشة تفتح تاني بالأرقام الجديدة */
+function atkTrainNeed(id, m, tgt){
+  if(!S||!m) return;
+  var u=null,i; for(i=0;i<O.UNITS.length;i++) if(O.UNITS[i].id===id) u=O.UNITS[i];
+  if(!u) return;
+  var q=(S.train||[]).length, slots=Math.max(0,(O.TRAIN_MAXQ||3)-q);
+  if(!slots){ toastMsg('الطابور مليان — استنى الدفعة اللي بتتجنّد الأول'); atkClose(); return; }
+  var n=Math.max(1,Math.min(m,200)), cost=O.trainCost(S,u,n), have=S.res.gold||0, guard=0;
+  while(n>1 && (cost.gold||0)>have && guard++<20){ n=Math.max(1,Math.floor(n*0.6)); cost=O.trainCost(S,u,n); }
+  var r=O.reduce(S,{type:'TRAIN',branch:id,n:n},Date.now()); S=r.state; ST.set('occ.save',JSON.stringify(S));
+  var left=Math.max(0,m-n);
+  toastMsg((r.ev&&r.ev.ok)? ('+'+aD(n)+' '+u.name+(left? ' · باقي '+aD(left)+' بعد الدفعة':'') ) : ((r.ev&&r.ev.msg)||'مش نافع'));
+  syncHud(); updTop();
+  atkClose();
+  if(tgt && C[tgt]) setTimeout(function(){ atkConfirm(tgt); }, 450);
+}
 function ccRes(txt,good){
   var el=document.getElementById('ccres'); if(!el) return;
   el.innerHTML='<div class="rs'+(good?'':' bad')+'">'+arMsg(txt)+'</div>';
