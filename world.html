@@ -1785,11 +1785,14 @@ function syncDaily(){
     var extra=false;
     try{ var _tl=O.taskList(S, Date.now()); for(var _i=0;_i<_tl.length;_i++) if(_tl[_i].done && !_tl[_i].claimed){ extra=true; break; } }catch(e){}
     if(!extra){ try{ if(O.achClaimable && O.achClaimable(S)>0) extra=true; }catch(e){} }
+    /* قرار main 22/12: فقدان ولاية أهم من أي تنبيه — النقطة تفضل شغالة لحد ما يفتح التنبيهات */
+    if(!extra){ try{ var _lh=S.lastHit&&S.lastHit.t||0, _seen=+(LS.get('occ.seenHit')||0); if(_lh>_seen) extra=true; }catch(e){} }
     dot.style.display = (d.available||extra) ? 'block' : 'none';
   }catch(e){}
 }
 function pNotify(){
   if(!S) return '<div class="snote">لم تبدأ حملة بعد.</div>';
+  try{ if(S.lastHit && S.lastHit.t) LS.set('occ.seenHit', String(S.lastHit.t)); }catch(e){}
   var h=dailyCard(), n=0, iso;
   for(iso in (S.sanctions||{})){
     var t=S.sanctions[iso]; if(!(t>0)) continue; n++;
