@@ -41,6 +41,8 @@ html,body{width:100vw;height:100vh;overflow:hidden;background:#04090f;font-famil
 .rw b.gold{color:#f0d894}
 #stars{color:#e8c877;font-size:11px;letter-spacing:1px}
 #note{margin-top:auto;font-size:8.5px;color:#6f8497;line-height:1.5}
+#note{overflow:visible!important}
+@media (max-width:560px){#note{font-size:10px!important;line-height:1.35!important}#detail{padding-bottom:10px!important}}
 #go{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;
  background:linear-gradient(0deg,rgba(3,10,19,.99),rgba(6,18,30,.9));border-top:1px solid rgba(226,189,99,.4)}
 .btn{height:34px;padding:0 22px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(226,189,99,.55);
@@ -157,6 +159,9 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
 .dif span{font-size:10px;color:#9db2c6;line-height:1.25}
 .dif.sel{border-color:#f0d894;background:linear-gradient(180deg,#16344f,#0b1f31);box-shadow:0 0 0 1px rgba(240,216,148,.45) inset}
 .dif.sel b{color:#f6e3a6}
+
+/* 0.9.63: النص التقديري كان بيتقص 3 بكسل جوه كارت الدولة */
+#note{flex:0 0 auto!important;overflow:visible!important;min-height:0!important;padding-bottom:2px!important}
 </style><link rel="prefetch" href="base.html"><link rel="prefetch" href="world.html"></head><body>
 <div id="bg"></div><div id="veil"></div>
 <div id="bar"><div id="back" onclick="location.href='index.html'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e8c877" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span></div><h1>حملة جديدة</h1>
@@ -168,7 +173,7 @@ html{scrollbar-width:thin;scrollbar-color:rgba(226,189,99,.55) rgba(255,255,255,
     <div class="cor"><i></i><i></i><i></i><i></i></div>
     <div id="dhead"><img id="dflag" src="img/flags/EGY.svg"><div><div id="dname">اختر دولة</div><div id="dsub">اضغط على أي دولة من القائمة</div></div></div>
     <div class="rows" id="drows"></div>
-    <div id="note">الأرقام السكانية والقوة العسكرية تقديرية ومحسوبة من بيانات الدول الحقيقية.</div>
+    <div id="note">أرقام السكان والقوة تقديرية من بيانات الدول الحقيقية.</div>
   </div>
 </div>
 <div id="doc"></div>

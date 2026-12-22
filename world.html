@@ -2246,6 +2246,38 @@ function watchOwn(){
   _ownSeen=now;
 }
 setInterval(function(){ try{ watchOwn(); }catch(e){} }, 900);
+/* 0.9.63: «وانت غايب» — ملخص قصير لما اللاعب يرجع بعد غياب، من سجل الحملة الحقيقي */
+function welcomeBack(){
+  if(!window.S) return;
+  var now=Date.now(), seen=0;
+  try{ seen=+(LS.get('occ.seenAt')||0); }catch(e){ seen=0; }
+  try{ LS.set('occ.seenAt', String(now)); }catch(e){}
+  if(!seen || now-seen < 15*60000) return;            /* أقل من ربع ساعة: مفيش ملخص */
+  if(S.over) return;
+  var ev=[]; try{ ev=(S.log||[]).filter(function(e){ return e && e.t && e.t>seen; }); }catch(e){ ev=[]; }
+  var lines=[];
+  for(var i=ev.length-1;i>=0 && lines.length<3;i--){ var m=arMsg(ev[i].m||''); if(m) lines.push(m); }
+  var el=document.getElementById('wbCard');
+  if(!el){
+    el=document.createElement('div'); el.id='wbCard';
+    el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:97;width:min(300px,84vw);'+
+      'padding:14px 16px 12px;border-radius:14px;text-align:center;color:#1c1505;'+
+      'background:linear-gradient(180deg,#f9ead0,#f0d9a6 55%,#e2c078);border:2px solid rgba(255,248,225,.95);'+
+      'box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 3px rgba(232,200,119,.22);font-family:NotoAr,sans-serif;direction:rtl;'+
+      'opacity:0;transition:opacity .25s ease,transform .25s ease';
+    document.body.appendChild(el);
+  }
+  var body = lines.length
+    ? lines.map(function(x){ return '<div style="font-size:11.5px;font-weight:800;line-height:1.5;margin:3px 0">· '+x+'</div>'; }).join('')
+    : '<div style="font-size:11.5px;font-weight:800;line-height:1.6">مفيش حاجة اتغيرت — إمبراطوريتك مستنية.</div>';
+  el.innerHTML='<div style="font-size:15px;font-weight:900;margin-bottom:6px">وانت غايب</div>'+body+
+    '<div style="font-size:10.5px;font-weight:800;opacity:.75;margin:6px 0 8px">معاك دلوقتي '+num(Math.round((S.res&&S.res.gold)||0))+' ذهب · '+num((S.owned||[]).length)+' دولة</div>'+
+    '<button id="wbGo" style="width:100%;height:36px;border-radius:9px;border:1px solid rgba(60,40,10,.35);background:linear-gradient(180deg,#3a2a12,#241a09);color:#f6e3ae;font:900 13px NotoAr,sans-serif;cursor:pointer">كمّل</button>';
+  el.style.opacity='1'; el.style.transform='translate(-50%,-50%) scale(1)';
+  var g=document.getElementById('wbGo');
+  if(g) g.onclick=function(){ el.style.opacity='0'; el.style.transform='translate(-50%,-50%) scale(.96)'; setTimeout(function(){ try{ el.remove(); }catch(e){} },260); };
+}
+setTimeout(function(){ try{ welcomeBack(); }catch(e){} }, 1800);
 function ovContinue(){
   if(!S) return;
   S.over=null; S.wonOnce=1;
