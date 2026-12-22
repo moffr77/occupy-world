@@ -83,14 +83,14 @@
   /* ستايل الشريط — بيتحقن مرة واحدة على أي شاشة */
   var CSS = '.nxbar{flex:0 0 auto;margin:6px 0 8px;border-radius:10px;overflow:hidden;cursor:pointer;' +
     'background:linear-gradient(180deg,#FFF6DC,#FFE3AE);border:1.5px solid #E2BD63;box-shadow:0 2px 6px rgba(0,0,0,.16)}' +
-    '.nxin{display:flex;align-items:center;gap:8px;padding:4px 8px;height:38px;box-sizing:border-box;position:relative}' +
+    '.nxin{display:flex;align-items:center;gap:8px;padding:4px 8px;height:auto;min-height:38px;box-sizing:border-box;position:relative}' +
     '.nximg{width:26px;height:26px;object-fit:contain;flex:0 0 auto}' +
     '.nxtx{flex:1 1 auto;min-width:0;text-align:right}' +
-    '.nxttl{font-size:12.5px;font-weight:900;color:#5A3B00;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.nxsub{font-size:10px;color:#8A6A22;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nxttl{font-size:12.5px;font-weight:900;color:#5A3B00;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.nxsub{font-size:10px;color:#8A6A22;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.nxpv{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(0,0,0,.07)}' +
     '.nxpv i{display:block;height:100%;background:linear-gradient(90deg,#3FB27F,#7BD9A5);transition:width .4s}' +
-    '@media (max-height:520px){.nxin{height:30px;padding:2px 7px}.nxttl{font-size:11px}.nxsub{font-size:9px}' +
+    '@media (max-height:520px){.nxin{height:auto;min-height:30px;padding:2px 7px}.nxttl{font-size:11px}.nxsub{font-size:9px}' +
     '.nximg{width:20px;height:20px}.nxbar{margin:2px 8px 1px}}';
   function injectCSS(){
     if(document.getElementById('nxstyle')) return;

@@ -525,7 +525,9 @@ body.newui #leftcol{display:none!important}
 @media (orientation:landscape) and (max-height:560px){#zoomctl{display:none!important}}
 /* 0.9.59: مسافة بين شريط التحكم وبانر «هدفك الجاي» على 800×360 */
 @media (orientation:landscape) and (max-height:560px){#nextbar{margin-right:88px}}
-@media (max-width:560px){#nextbar{margin-right:76px}}
+@media (max-width:560px){#nextbar{left:10px;right:10px;margin-right:76px}}
+/* 0.9.71: الشريط كان مدفون تحت شريط التحكم السفلي على 360 (bottom:82 والشريط 100px) */
+@media (max-width:560px){#nextbar{bottom:102px}}
 #zoomctl .zb{opacity:.94;width:30px!important;height:30px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}
 #zoomctl .zb svg{width:14px!important;height:14px!important}
 #zoomctl>div,#zoomctl button{width:26px!important;height:26px!important;border-radius:6px!important;font-size:12px!important}
@@ -2339,7 +2341,10 @@ function dgBadge(){
     d.textContent=num(n); b.style.position='relative'; b.appendChild(d);
   }
 }
-setInterval(function(){ try{ dgEnsure(); dgBadge(); if(document.getElementById('dgCard')) dgPaint(); }catch(e){} }, 1500);
+setInterval(function(){ try{ dgEnsure(); dgBadge(); if(document.getElementById('dgCard')) dgPaint();
+  var _fh=document.getElementById('fhint'), _nb=document.getElementById('nextbar');
+  if(_fh&&_nb) _nb.style.visibility = _fh.classList.contains('on') ? 'hidden' : '';
+}catch(e){} }, 1500);
 
 function welcomeBack(){
   if(!window.S) return;
@@ -4359,8 +4364,8 @@ html body #railL .rl,html body #railR .rl,html body .rl{
 #prog .ptk b{font-size:10.5px}
 #prog .ptk.done{background:linear-gradient(180deg,#f6e3a6,#e2bd63);border-color:#f6e3a6;color:#1c1505}
 #prog .ptk.done svg{stroke:#1c1505}
-@media (max-height:420px){#prog{bottom:74px;padding:4px 8px}#prog .pt{font-size:10px}}
-@media (max-width:520px){#prog{bottom:124px}}
+@media (max-height:420px){#prog{bottom:112px;padding:4px 8px}#prog .pt{font-size:10px}}
+@media (max-width:520px){#prog{bottom:174px}}
 </style>
 <div id="prog"><span class="pt" id="progT">سيطرتك <b>0%</b></span><div class="pb"><i id="progB"></i></div><span class="pt" id="progN">0 محافظة</span><button class="ptk" id="progK" onclick="openSheet('notify')" title="مهام اليوم"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#f0d894" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg><b id="progKt">0/3</b></button></div>
 <div id="fhint"><div class="fi"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg></div><div class="ft" id="fhintT"></div><button class="fx" id="fhintX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
