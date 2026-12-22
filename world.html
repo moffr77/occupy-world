@@ -4664,6 +4664,16 @@ body #gdate{direction:rtl!important;unicode-bidi:isolate!important}
 <style>
 /* كارت «هدفك الأول» قابل للطي — الخريطة هي المنتج (قرار main 19/12) */
 #goalcard{left:62px!important;top:52px!important;width:auto!important;max-width:210px!important;padding:4px 9px!important;cursor:pointer}
+/* موبايل ضيق (≤460): الهيدر بياخد سطرين (97px) فكان بيغطي أول زرار في الشريط الشمال («قاعدتي»). */
+@media (max-width:460px){
+  html body #railL{top:103px!important}
+  /* وعمود التكبير/التصغير على اليمين كان بيمتد لفوق لحد سطر الشرائح — بيبدأ من نفس النقطة */
+  html body #zoomctl{top:103px!important;bottom:auto!important}
+}
+/* موبايل (≤560): زرار مفتاح الخريطة «؟» كان جوه شريط التحكم تحت — بيتزحزح فوقه. */
+@media (max-width:560px){
+  html body #lgbtn{bottom:108px!important}
+}
 /* لاندسكيب قصير (800×360) */
 @media (max-height:420px){
   /* الشريط 6×44+25=289 وبيوصل 343، وشريط التحكم بيبدأ 304 → «سوق» كانت مدفونة. بنخليه يسكرول في المساحة المتاحة (العرض زي ما هو عشان أسماء الخريطة). */

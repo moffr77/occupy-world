@@ -71,13 +71,37 @@ function serve() {
 const ENUM = `(() => {
   const sel = 'button,[onclick],.btn,[role=button],a[href]';
   const out = [];
+  // مركز العنصر جوه منطقة قصّ أب/جد؟ (سكرول) → مش مغطّي، هو بس بره الجزء الظاهر
+  const clippedByAncestor = (el, x, y) => {
+    let p = el.parentElement;
+    while (p && p !== document.documentElement) {
+      const cs = getComputedStyle(p);
+      if (/hidden|auto|scroll/.test(cs.overflowY + cs.overflowX)) {
+        const pr = p.getBoundingClientRect();
+        if (x < pr.left - 0.5 || x > pr.right + 0.5 || y < pr.top - 0.5 || y > pr.bottom + 0.5) return true;
+      }
+      p = p.parentElement;
+    }
+    return false;
+  };
   document.querySelectorAll(sel).forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.width < 8 || r.height < 8) return;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.08) return;
     const has = !!(el.onclick || el.__h || el.closest('[onclick]') || el.getAttribute('href'));
-    out.push({ txt: (el.textContent || '').trim().slice(0, 30) || ('#' + (el.id || el.tagName)), has });
+    const txt = (el.textContent || '').trim().slice(0, 30) || ('#' + (el.id || el.tagName));
+    // زرار مغطّي: مركزه بيرجّع عنصر تاني
+    let cov = null;
+    const cx = Math.round(Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1));
+    const cy = Math.round(Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1));
+    if (r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && !clippedByAncestor(el, cx, cy)) {
+      const top = document.elementFromPoint(cx, cy);
+      if (top && top !== el && !el.contains(top) && !top.contains(el)) {
+        cov = ((top.textContent || '').trim().slice(0, 22) || ('#' + (top.id || top.tagName)));
+      }
+    }
+    out.push({ txt, has, cov });
   });
   return out;
 })()`;
@@ -197,6 +221,8 @@ async function main() {
       totalButtons += buttons.length;
       const dead = buttons.filter((b) => !b.has);
       dead.forEach((b) => problems.push(`${screen}: زرار ظاهر بلا handler → «${b.txt}»`));
+      const cov = buttons.filter((b) => b.cov);
+      cov.forEach((b) => problems.push(`${screen}: زرار مغطّي (مش بيتلمس) → «${b.txt}» تحت «${b.cov}»`));
     } catch (e) {
       problems.push(`${screen}: فشل التحميل → ${String(e.message || e).slice(0, 120)}`);
     }
