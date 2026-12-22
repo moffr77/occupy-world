@@ -2085,7 +2085,7 @@ requestAnimationFrame(function(){ setTimeout(function(){
   <div class="ovt" id="ovT">انتصار</div>
   <div class="ovr" id="ovR"></div>
   <div class="ovg" id="ovG"></div>
-  <div class="ovb"><button class="ovbtn" id="ovCont" style="display:none" onclick="ovContinue()">كمّل</button><button class="ovbtn" onclick="ST.go('campaign.html')">من جديد</button><button class="ovbtn ghost" onclick="location.href='index.html'">القائمة</button></div>
+  <div class="ovb"><button class="ovbtn" id="ovCont" style="display:none" onclick="ovContinue()">كمّل</button><button class="ovbtn" onclick="ovRestart()">من جديد</button><button class="ovbtn ghost" onclick="location.href='index.html'">القائمة</button></div>
 </div></div>
 <div id="tour"><div id="tourHole"></div><div id="tourArrow"></div><div id="tourBox">
   <div class="tutn" id="tourN">1 من 4</div>
@@ -2296,6 +2296,12 @@ function welcomeBack(){
   if(g) g.onclick=function(){ el.style.opacity='0'; el.style.transform=(el.style.transform||'').replace('scale(1)','scale(.96)'); setTimeout(function(){ try{ el.remove(); }catch(e){} },260); };
 }
 setTimeout(function(){ try{ welcomeBack(); }catch(e){} }, 1800);
+/* 0.9.66: «من جديد» لازم يمسح حملة خلصت — قبل كده كانت بتفضل في الحفظ */
+function ovRestart(){
+  try{ localStorage.removeItem('occ.save'); }catch(e){}
+  try{ localStorage.removeItem('occ.seenAt'); }catch(e){}
+  try{ ST.go('campaign.html'); }catch(e){ location.href='campaign.html'; }
+}
 function ovContinue(){
   if(!S) return;
   S.over=null; S.wonOnce=1;
@@ -2393,7 +2399,8 @@ function checkOver(){
   /* 0.9.53: وقت اللعب ونسبة الكسب — الأرقام اللي بيطلبها اللاعب في آخر الحملة */
   var _played=0; try{ _played=Math.max(0,Math.round(((o.t||Date.now())-(S.t0||o.t||Date.now()))/1000)); }catch(e){}
   var _ph=Math.floor(_played/3600), _pm=Math.round((_played%3600)/60);
-  var _ptxt=(_ph>0? aD(_ph)+' ساعة ' : '')+aD(_pm)+' دقيقة';
+  /* 0.9.66: صيغة أقصر — «١٣٨ ساعة ٠ دقيقة» كانت بتتقسم على ٣ سطور */
+  var _ptxt = _ph>0 ? (aD(_ph)+' ساعة'+(_pm>0? ' و'+aD(_pm)+' دقيقة':'')) : (aD(_pm)+' دقيقة');
   var _totB=((st.won||0)+(st.lost||0));
   var _wr=_totB? Math.round((st.won||0)*100/_totB) : 0;
   document.getElementById('ovG').innerHTML =
