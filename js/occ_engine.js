@@ -136,7 +136,8 @@
       qMax:    (typeof t.qMax==='number')     ? t.qMax     : 3,
       capGate: (typeof t.capGate==='number')  ? t.capGate  : 400,
       capLo:   (typeof t.capLo==='number')    ? t.capLo    : 0.95,
-      capHi:   (typeof t.capHi==='number')    ? t.capHi    : 0.95
+      capHi:   (typeof t.capHi==='number')    ? t.capHi    : 0.95,
+      capSoft: (typeof t.capSoft==='number')  ? t.capSoft  : 2.5
     };
   })();
 
@@ -448,7 +449,15 @@
        (قبل كده السقف كان بيتطبق على ولاياتك كمان، فكان مستحيل تخسر ولاية → نسبة فوز 100%) */
     if(s && s.owned && s.owned.length && s.owned.indexOf(iso)<0){
       var _A=atkPower(s, iso);
-      if(_A>TUNE.capGate){
+      if(TUNE.capSoft>0){
+        /* 0.9.45 (مقاس بالمحاكي): السقف القديم كان بيشتغل بس لما A>400 — يعني عند 399 كل
+           الحدود 0% وعند 401 كلها 71%: كلّيف حاد اللاعب بيترنّح حواليه طول الجلسة.
+           النسخة الناعمة بتخلّي السقف أوسع تدريجيًا تحت الـ400 بدل ما يختفي. */
+        var _r=Math.max(0, (TUNE.capGate-_A)/Math.max(1,TUNE.capGate));
+        var _mul=0.95 + TUNE.capSoft*_r*_r;
+        var _capS=Math.round(_A*_mul);
+        if(g>_capS) g=_capS;
+      } else if(_A>TUNE.capGate){
         /* سقف الحامية = نسبة من قوة هجومك. الافتراضي 0.95 لكل الولايات (السلوك القديم)،
            والمحاكاة بتجرّب نسب مختلفة للضعيف والقوي عشان نلاقي منحنى فيه قرار مش 0/71%. */
         var _hp=((C[s.iso]||{}).power)||1200;
