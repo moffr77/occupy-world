@@ -2649,6 +2649,13 @@ window.addEventListener('resize',function(){ tourPlace(); });
     try{ LS.set('occ.railfold', rl.classList.contains('fold')?'1':'0'); }catch(e){}
   });
 })();
+/* لما الشريط يسكرول (لاندسكيب قصير) نبيّن ظل خفيف تحت عشان اللاعب يعرف إن فيه أزرار تحت */
+(function(){
+  var rl=document.getElementById('railL'); if(!rl) return;
+  var chk=function(){ try{ rl.classList.toggle('scrollable', rl.scrollHeight>rl.clientHeight+2); }catch(e){} };
+  chk(); setTimeout(chk,400); window.addEventListener('resize',chk);
+  rl.addEventListener('scroll',function(){ chk(); },{passive:true});
+})();
 /* ===== شريحة الهدف تختفي ولوحة الدولة مفتوحة ===== */
 (function(){ var cc=document.getElementById('ccard'), ch=document.getElementById('objchip');
   if(!cc||!ch) return;
