@@ -26,6 +26,8 @@ const arg = (name, dflt) => {
 const ROOT = path.resolve(arg('root', 'assets'));
 const CHROME = arg('chrome', process.env.CHROME_PATH || '/usr/bin/google-chrome');
 const PORT = Number(arg('port', '8099'));
+const VW = Number(arg('w', '360'));
+const VH = Number(arg('h', '780'));
 const SCREENS = arg(
   'screens',
   'index.html,base.html,world.html,campaign.html,research.html,settings.html,alliance.html,battle.html'
@@ -151,7 +153,7 @@ async function main() {
 
     let buttons = [];
     try {
-      await page.setViewport({ width: 360, height: 780, deviceScaleFactor: 1 });
+      await page.setViewport({ width: VW, height: VH, deviceScaleFactor: 1, isMobile: VW < 600, hasTouch: VW < 600 });
       if (screen === 'battle.html') {
         // المعركة مش بتتفتح لوحدها — بنعمل هجوم حقيقي من الخريطة وبعدها الشاشة بتفتح
         await page.goto(`http://127.0.0.1:${PORT}/world.html`, { waitUntil: 'networkidle2', timeout: 30000 });
