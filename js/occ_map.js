@@ -188,12 +188,23 @@
   /* 0.9.44: حالة كل ولاية على حدودك — أخضر = تقدر تهاجمها، باهت = أقوى منك.
      المصدر window.OCC_ODDS اللي world.html بيحسبه من OCC.attackOdds (مفيش أرقام مخترعة هنا). */
   function oddCol(id,def){
+    /* 0.9.54: ولاية مهددة (العدو بيجمع قواته عليها) — أحمر مهما كانت حالتها */
+    var th=window.OCC_THREAT;
+    if(th && th[id]!=null) return '#FF6B5A';
     var m=window.OCC_ODDS; if(!m) return def;
     var v=m[id]; if(v==null) return def;
     /* تلات حالات مش حالتين: أخضر = مضمونة، برتقالي = مخاطرة حقيقية (30-60%)، باهت = متجربش */
     return v>=0.60 ? '#7BE495' : (v>=0.30 ? '#F5B34A' : '#93a3b3');
   }
   function oddDot(id,x,y){
+    /* نقطة تحذير حمراء أكبر للولاية المهددة */
+    var th=window.OCC_THREAT;
+    if(th && th[id]!=null){
+      CX.beginPath(); CX.arc(x,y,2.6,0,6.2832);
+      CX.fillStyle='#FF6B5A'; CX.fill();
+      CX.lineWidth=0.8; CX.strokeStyle='rgba(60,8,0,.9)'; CX.stroke();
+      return;
+    }
     var m=window.OCC_ODDS; if(!m) return;
     var v=m[id]; if(v==null||v<0.60) return;
     CX.beginPath(); CX.arc(x,y,1.7,0,6.2832);

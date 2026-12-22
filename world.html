@@ -4192,6 +4192,13 @@ html body #railL .rl,html body #railR .rl,html body .rl{
     }
     sig.sort();
     window.OCC_ODDS=m;
+    /* 0.9.54: الولايتك المهددة (العدو بيجمع قواته عليها) — الخريطة بتحمرّها */
+    var th={}; try{ var _now=Date.now();
+      (s.threats||[]).forEach(function(x){ if(x&&x.iso&&(!x.until||x.until>_now)) th[x.iso]=Math.max(0,Math.round(((x.until||_now)-_now)/1000)); });
+    }catch(e){}
+    window.OCC_THREAT=th;
+    var thKeys=Object.keys(th).sort().join(',');
+    if(thKeys) sig.push('T:'+thKeys);
     var ns=sig.join(',');
     /* 0.9.46: MAPDRAW تقيلة (≈125ms على موبايل ضعيف بـ4× throttle) — ممنوع تتنادى كل 1.5 ثانية.
        بنعيد الرسم بس لو القايمة اتغيرت، وبحد أقصى مرة كل 5 ثواني، ومش وإحنا داخل شيت/بانل. */
