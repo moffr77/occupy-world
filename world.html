@@ -523,6 +523,9 @@ body.newui #leftcol{display:none!important}
 #zoomctl{display:flex!important;position:absolute!important;left:52px!important;top:auto!important;bottom:64px!important;flex-direction:row!important;gap:5px!important;pointer-events:auto!important;z-index:40!important}
 @media (max-width:560px){#zoomctl{display:flex!important;left:auto!important;right:9px!important;bottom:98px!important;flex-direction:column!important;gap:6px!important;z-index:41!important}}
 @media (orientation:landscape) and (max-height:560px){#zoomctl{display:none!important}}
+/* 0.9.59: مسافة بين شريط التحكم وبانر «هدفك الجاي» على 800×360 */
+@media (orientation:landscape) and (max-height:560px){#nextbar{margin-right:88px}}
+@media (max-width:560px){#nextbar{margin-right:76px}}
 #zoomctl .zb{opacity:.94;width:30px!important;height:30px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}
 #zoomctl .zb svg{width:14px!important;height:14px!important}
 #zoomctl>div,#zoomctl button{width:26px!important;height:26px!important;border-radius:6px!important;font-size:12px!important}
@@ -2186,6 +2189,47 @@ function watchAch(){
   _achSeen=now;
 }
 setInterval(function(){ try{ watchAch(); }catch(e){} }, 2500);
+/* 0.9.59: لمسة صغيرة عند الاحتلال — وميض ذهبي على حواف الشاشة (مفيش حسابات إحداثيات، صفر خطر على الأداء) */
+var _ownSeen=null;
+function flashGold(){
+  var el=document.getElementById('goldFlash');
+  if(!el){
+    el=document.createElement('div'); el.id='goldFlash';
+    el.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:95;opacity:0;'+
+      'background:radial-gradient(ellipse at 50% 45%, rgba(255,226,150,0) 38%, rgba(255,214,120,.30) 76%, rgba(255,196,80,.55) 100%)';
+    document.body.appendChild(el);
+  }
+  el.style.transition='none'; el.style.opacity='1';
+  requestAnimationFrame(function(){ el.style.transition='opacity .55s ease'; el.style.opacity='0'; });
+}
+/* 0.9.59: نبضة ذهبية على الولاية نفسها لحظة ما بقت ليك (الإحداثيات من #land path الحقيقية) */
+function pulseProvince(id){
+  var el=null;
+  try{ el=document.querySelector('#land path[data-id="'+id+'"]'); }catch(e){}
+  if(!el) return;
+  var r=el.getBoundingClientRect(); if(!r.width||!r.height) return;
+  var size=Math.max(46,Math.min(170,Math.max(r.width,r.height)*1.3));
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:'+Math.round(r.left+r.width/2)+'px;top:'+Math.round(r.top+r.height/2)+'px;'+
+    'width:'+Math.round(size)+'px;height:'+Math.round(size)+'px;margin-left:'+Math.round(-size/2)+'px;margin-top:'+Math.round(-size/2)+'px;'+
+    'border-radius:50%;pointer-events:none;z-index:94;border:2px solid rgba(255,214,120,.95);'+
+    'box-shadow:0 0 18px rgba(255,200,90,.7),inset 0 0 14px rgba(255,220,140,.5);transform:scale(.35);opacity:.95;'+
+    'transition:transform .62s cubic-bezier(.2,.7,.3,1),opacity .62s ease';
+  d.setAttribute('data-pulse','1');
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){ d.style.transform='scale(1.18)'; d.style.opacity='0'; });
+  setTimeout(function(){ try{ d.remove(); }catch(e){} }, 720);
+}
+function watchOwn(){
+  if(!S||!S.owned) return;
+  var o=S.owned, now={}, i;
+  for(i=0;i<o.length;i++) now[o[i]]=1;
+  if(_ownSeen===null){ _ownSeen=now; return; }
+  var fresh=[]; for(var id in now){ if(!_ownSeen[id]) fresh.push(id); }
+  if(fresh.length){ flashGold(); for(var q=0;q<fresh.length && q<4;q++) pulseProvince(fresh[q]); }
+  _ownSeen=now;
+}
+setInterval(function(){ try{ watchOwn(); }catch(e){} }, 900);
 function ovContinue(){
   if(!S) return;
   S.over=null; S.wonOnce=1;
