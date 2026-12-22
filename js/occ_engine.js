@@ -133,7 +133,8 @@
       costBase:(typeof t.costBase==='number') ? t.costBase : 210,
       costExp: (typeof t.costExp==='number')  ? t.costExp  : 3,
       costCap: (typeof t.costCap==='number')  ? t.costCap  : 12,
-      qMax:    (typeof t.qMax==='number')     ? t.qMax     : 3,
+      qMax:    (typeof t.qMax==='number')     ? t.qMax     : 4,
+      trainSpd:(typeof t.trainSpd==='number') ? t.trainSpd : 1,
       capGate: (typeof t.capGate==='number')  ? t.capGate  : 400,
       capLo:   (typeof t.capLo==='number')    ? t.capLo    : 0.95,
       capHi:   (typeof t.capHi==='number')    ? t.capHi    : 0.95,
@@ -262,7 +263,7 @@
   function trainSec(s,u,n){
     var base=TRAIN_SEC[u.id]||8;
     var sp=1 + bldLevel(s,'bar')*0.06;
-    return Math.max(4/PACE, Math.round(n*base/sp/PACE));
+    return Math.max(4/PACE, Math.round(n*base/sp/PACE/(TUNE.trainSpd||1)));
   }
   /* قرار main 18/12: سعر الوحدة بيكبر مع حجم جيشك — كل مضاعفة تكلّف أغلى من اللي قبلها.
      1× عند 300 قوة، 2× عند 600، 4× عند 1200. الثابت 300 هو مفتاح الضبط. */
