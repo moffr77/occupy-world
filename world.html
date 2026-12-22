@@ -1797,6 +1797,16 @@ function pNotify(){
   }
   for(iso in (S.pacts||{})){ if(!S.pacts[iso]) continue; n++;
     h+=row(flImg(iso)+'<div class="sn">معاهدة سارية مع '+(C[iso]?C[iso].name:iso)+'<span>مش هتقدر تهاجمها</span></div>'); }
+  /* تحذير العدو اللي بيتجمع — أهم تنبيه في اللعبة، كان مش بيظهر هنا خالص */
+  try{
+    var _th=(S.threats||[]).filter(function(x){ return !!x; });
+    if(_th.length){
+      n++;
+      var _tn=_th.slice(0,3).map(function(x){ return (C[x.iso]||{}).name||x.iso; }).join(' · ');
+      var _sec=Math.max(0, Math.round((( _th[0].until||0)-Date.now())/1000));
+      h+=row('<div class="sn" style="color:#ffcfc6">العدو بيتجمع على '+arNum(_th.length)+' جبهة<span>'+_tn+(isFinite(_sec)&&_sec>0? ' · باقي <bdi dir="ltr">'+arNum(_sec)+'</bdi> ثانية' : '')+'</span></div>');
+    }
+  }catch(e){}
   var A=O.atkPower(S), ts=O.borders(S), ready=[];
   for(var i=0;i<ts.length;i++) if(A>O.garrison(S,ts[i])) ready.push(ts[i]);
   if(ready.length){ n++;
