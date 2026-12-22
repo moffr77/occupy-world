@@ -187,6 +187,10 @@ body.panon .rl .rb{opacity:0;pointer-events:none}
 .shb{padding-top:26px}
 #sheet{position:absolute;inset:0 0 58px 0;display:none;z-index:60;background:radial-gradient(60% 70% at 50% 45%,rgba(4,12,20,.72),rgba(2,6,11,.9))}
 #sheet.on{display:grid;place-items:center}
+/* 0.9.50: زرار التسريع في شريط الطابور */
+.tqi .tqr{margin-right:6px;height:20px;min-width:34px;padding:0 6px;border-radius:6px;border:1px solid rgba(226,189,99,.6);
+ background:linear-gradient(180deg,#3a2c12,#241a08);color:#f0d894;font-family:inherit;font-weight:900;font-size:10px;cursor:pointer}
+.tqi .tqr.off{opacity:.45}
 #atkbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,11,.72);z-index:260}
 #atkbox.on{display:flex}
 #atkbox .ak{width:min(520px,92vw);border-radius:12px;overflow:hidden;
@@ -2755,13 +2759,24 @@ function unitSheet(id){
   document.getElementById('shBody').innerHTML=h;
   document.getElementById('sheet').classList.add('on');
 }
+function rushTrain(ix){
+  if(!S) return;
+  var r=O.reduce(S,{type:'TRAIN_RUSH',idx:ix},Date.now());
+  if(r.ev&&r.ev.ok){ S=r.state; ST.set('occ.save',JSON.stringify(S)); toastMsg(r.ev.msg); syncHud(); var _tb=document.getElementById('tq'); if(_tb){ _tb.setAttribute('data-sig',''); _tb.innerHTML=tqStrip(); } }
+  else toastMsg((r.ev&&r.ev.msg)||'مش نافع');
+}
 function tqStrip(){
   var t=O.trainLeft(S,Date.now());
   if(!t.length) return '<div class="tqe">الطابور فاضي — «درّب 20» بتوفّر 38% من التمن وتاخد وقت.</div>';
-  return t.map(function(x){
+  return t.map(function(x,ix){
     var u=null; for(var j=0;j<O.UNITS.length;j++) if(O.UNITS[j].id===x.id) u=O.UNITS[j];
+    /* 0.9.50: زرار تسريع بالذهب جنب كل دفعة — الذهب الزيادة بقى له مصرف */
+    var rc=null; try{ rc=O.rushCost(S,ix,Date.now()); }catch(e){}
+    var canRush=rc && (S.res.gold||0)>=rc.gold;
     return '<div class="tqi">'+uicon(x.id,15)+'<div class="tqb"><b>'+(u?u.name:x.id)+' × '+aD(x.n)+'</b>'+
-      '<div class="tqp"><i style="width:'+x.pct.toFixed(1)+'%"></i></div></div><span class="tqt">'+O.fmtDur(x.left)+'</span></div>';
+      '<div class="tqp"><i style="width:'+x.pct.toFixed(1)+'%"></i></div></div><span class="tqt">'+O.fmtDur(x.left)+'</span>'+
+      (rc? '<button class="tqr'+(canRush?'':' off')+'" onclick="rushTrain('+ix+')" title="تسريع بالذهب">'+aD(rc.gold)+'</button>' : '')+
+      '</div>';
   }).join('');
 }
 function pGridMil(){

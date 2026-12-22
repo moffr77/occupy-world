@@ -287,6 +287,15 @@
     return cost;
   }
   function fmtDur(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), q=sec%60; return m+':'+(q<10?'0':'')+q; }
+  /* 0.9.50: تسريع التجنيد بالذهب — مصرف للذهب المتراكم. السعر = 2.5 ذهب لكل ثانية متبقية (بحد أدنى 40). */
+  var RUSH_PER_SEC = 2.5, RUSH_MIN = 40;
+  function rushCost(s, idx, now){
+    var t=(s&&s.train)||[], tb=t[idx]; if(!tb) return null;
+    now=now||Date.now();
+    var end=tb.t0+tb.dur*1000, left=Math.max(0,(end-now)/1000);
+    return {gold:Math.max(RUSH_MIN, Math.round(left*RUSH_PER_SEC)), left:Math.round(left), n:tb.n, id:tb.id};
+  }
+
   function trainLeft(s, now){
     var out=[]; if(!s.train) return out;
     for(var i=0;i<s.train.length;i++){
@@ -917,6 +926,21 @@
       return {state:s,ev:ev};
     }
 
+    if(cmd.type==='TRAIN_RUSH'){
+      s.train=s.train||[];
+      var ri=(cmd.idx==null)?0:cmd.idx, rb=s.train[ri];
+      if(!rb){ ev.msg='مفيش دفعة في المكان ده'; return {state:s,ev:ev}; }
+      var rc=rushCost(s,ri,now);
+      if(!rc){ ev.msg='مفيش دفعة'; return {state:s,ev:ev}; }
+      if((s.res.gold||0)<rc.gold){ ev.msg='محتاج '+rc.gold+' ذهب للتسريع'; ev.cost={gold:rc.gold}; return {state:s,ev:ev}; }
+      s.res.gold-=rc.gold;
+      s.army[rb.id]=(s.army[rb.id]||0)+rb.n;
+      s.tqDone=(s.tqDone||0)+1;
+      s.log.push({t:now,k:'train',m:'تسريع: '+rb.n+' وصلوا فورًا مقابل '+rc.gold+' ذهب'});
+      s.train.splice(ri,1);
+      ev.ok=true; ev.msg='الدفعة خلصت — '+rb.n+' وحدة على الجيش ('+rc.gold+' ذهب)';
+      return {state:s,ev:ev};
+    }
     if(cmd.type==='TRAIN'){
       var tu=U(cmd.branch);
       if(!tu){ ev.msg='وحدة غير معروفة'; return {state:s,ev:ev}; }
@@ -1320,7 +1344,7 @@
     ACH:ACH, achList:achList, achClaimable:achClaimable,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,
-    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, get TRAIN_MAXQ(){ return (TUNE.qMax||TRAIN_MAXQ); }, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay,
+    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, get TRAIN_MAXQ(){ return (TUNE.qMax||TRAIN_MAXQ); }, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay, rushCost:rushCost, RUSH_MIN:RUSH_MIN,
     relation:relation, isPacted:isPacted,
     RND:RND, RND_MAX:RND_MAX, BLOCS:BLOCS, rndLevel:rndLevel, rndCost:rndCost,
     blocOf:blocOf, blocById:blocById, alliesOf:alliesOf, isAlly:isAlly, ensureMeta:ensureMeta,
