@@ -3113,7 +3113,7 @@ function pGridMil(){
     var n=(S.army[u.id]||0), cost=u.cost, can=O.canPay(S,cost);
     var lk=ULCK[u.id], locked=!!(lk && (S.bld[lk]||0)<1);
     var lkn=''; for(var i=0;i<O.BLD.length;i++) if(O.BLD[i].id===lk) lkn=O.BLD[i].name;
-    var price=locked? ('ابنِ '+lkn) : (aD(cost.gold)+' ذهب');
+    var price=locked? lkn : (aD(cost.gold)+' ذهب');
     h+='<div class="bcard hz'+((can||locked)?'':' dim')+'" onclick="'+(locked?'goBuild(\''+lk+'\')':'unitSheet(\''+u.id+'\')')+'">'+
        '<div class="bimg">'+uicon(u.id,34)+'</div>'+
        '<div class="binfo">'+
@@ -3772,6 +3772,7 @@ body.fps #fpsmeter{display:block!important}
 #psum b{font-size:12px!important}
 .bst{font-size:11px!important;min-height:26px}
 #pgrid .bcard .bnm{font-size:12px!important;line-height:1.7}
+@media (max-width:400px){#pgrid .bcard .bnm i,#pgrid .bcard .bnm .bbt{font-size:10px!important}}
 #pgrid .bcard .bnm i,#pgrid .bcard .bnm .bbt{line-height:1.7!important}
 #pgrid .bcard .blv{font-size:11px!important}
 #pgrid .bcard .bef{font-size:11px!important;line-height:1.3}
