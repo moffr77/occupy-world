@@ -30,6 +30,8 @@
 
 /* شاشات قصيرة (موبايل بالعرض): نضغط الكروت عشان صفحتين يظهروا كاملين بدون قص */
 @media (max-width:900px){#chips{gap:3px}.chip{padding:2px 4px;gap:3px}.chip .ic{width:12px;height:12px}#chips .chip .lb{font-size:11px}#chips .chip .vl{font-size:13px}#bar h1{font-size:13px}#bar .nb{padding:0 10px;font-size:11px}}
+/* تحت 520: شرائح الموارد بتصغر وبتنزل سطر لوحدها (كانت 425px فتطلع بره الشاشة في 360 و412) */
+@media (max-width:520px){#bar{flex-wrap:wrap;height:auto!important;padding-bottom:4px}#chips{flex:1 0 100%!important;justify-content:center;margin-right:0!important;gap:3px}#chips .chip{flex:0 0 auto;width:auto;padding:0 5px;gap:3px}#chips .chip .ic{width:11px;height:11px}#chips .chip .lb{font-size:10px}#chips .chip .vl{font-size:12px}.wrap{top:90px!important}}
 @media (max-height:420px){
   #grid{gap:4px}
   #sum{gap:5px}#sum div{font-size:11px;padding:3px 7px}
