@@ -866,13 +866,28 @@ function atkConfirm(id){
   if(!onBorder){
     document.getElementById('akT').textContent='هجوم على '+c.name;
     var _bn=[]; for(var _bi=0;_bi<_bords.length&&_bn.length<4;_bi++){ var _bc=C[_bords[_bi]]; if(_bc) _bn.push(_bc.name); }
-    var _rows='<div class="rw"><span>الحالة</span><b class="bad">مش على حدودك</b></div>'+
+    var _rows='<div class="rw"><span>الحالة</span><b class="bad">مش من حدودك</b></div>'+
       '<div class="rw"><span>قوتك الهجومية</span><b class="gold">'+arNum(Math.round(o.A))+'</b></div>'+
       '<div class="rw"><span>حاميتهم (تقديري)</span><b>'+arNum(Math.round(o.D))+'</b></div>'+
       '<div class="warn">'+( _bn.length? ('الدول اللي على حدودك دلوقتي: '+_bn.join(' · ')+' — تقدر تهاجمها بس.') : 'مفيش ولا دولة على حدودك دلوقتي — كبّر جيشك أو وسّع أراضيك.' )+'</div>';
     document.getElementById('akB').className='akb';
     document.getElementById('akB').innerHTML=_rows;
-    document.getElementById('akF').innerHTML='<button class="pri" onclick="atkClose()">تمام</button>';
+    /* 0.9.61: ممنوع «تمام» لوحدها — لازم تفسير + طريق مباشر لأقرب ولاية جارة */
+    var _best=null,_bp=-1;
+    for(var _k=0;_k<_bords.length;_k++){
+      var _bo=null; try{ _bo=O.attackOdds(S,_bords[_k]); }catch(e9){ _bo=null; }
+      if(_bo && _bo.pTrue>_bp){ _bp=_bo.pTrue; _best=_bords[_k]; }
+    }
+    var _ftr='';
+    if(_best){
+      var _bname=(C[_best]||{}).name||_best;
+      _ftr+='<button class="pri" onclick="atkClose();pickCountry(\''+_best+'\');atkConfirm(\''+_best+'\')">'+ICO.atk+' هاجم '+_bname+' ('+aD(Math.round(_bp*100))+'%)</button>';
+      _ftr+='<span class="grow"></span><button onclick="atkClose()">تمام</button>';
+    } else {
+      _ftr+='<button class="gold" onclick="atkClose();openPanel(\'mil\')">'+ICO.atk+' افتح الجيش وجنّد</button>';
+      _ftr+='<span class="grow"></span><button onclick="atkClose()">تمام</button>';
+    }
+    document.getElementById('akF').innerHTML=_ftr;
     document.getElementById('atkbox').classList.add('on');
     return;
   }
