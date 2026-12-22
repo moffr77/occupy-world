@@ -179,7 +179,7 @@
       bld:{ def:1, eco:1, int:1, ind:1, bar:1, fac:0, airf:0, yard:0, acad:0, lab:0, ref:1 },
       army:startArmy(iso),
       owned:[iso], battles:[], won:0, lost:0, generals:0, log:[], research:{nuc:0,space:0,cyber:0,adv:0}, alliance:{bloc:null, rel:{}}, spies:{},
-      daily:{lastDay:0, streak:0, best:0},
+      daily:{lastDay:0, streak:0, best:0}, up:{spd:0,q:0,atk:0,def:0},
       threat:null, fort:{}, miles:[], mile:null, aiHeld:null
     };
     /* بداية الحملة: 4 ولايات (بلدك + أصغر 3 جيران) ومهلة حماية 3 دقايق قبل أول هجوم */
@@ -263,7 +263,7 @@
   function trainSec(s,u,n){
     var base=TRAIN_SEC[u.id]||8;
     var sp=1 + bldLevel(s,'bar')*0.06;
-    return Math.max(4/PACE, Math.round(n*base/sp/PACE/(TUNE.trainSpd||1)));
+    return Math.max(4/PACE, Math.round(n*base/sp/PACE/((TUNE.trainSpd||1)*(upTrainDiv(s)||1))));
   }
   /* قرار main 18/12: سعر الوحدة بيكبر مع حجم جيشك — كل مضاعفة تكلّف أغلى من اللي قبلها.
      1× عند 300 قوة، 2× عند 600، 4× عند 1200. الثابت 300 هو مفتاح الضبط. */
@@ -403,14 +403,14 @@
     }
     if(iso && s.fronts && s.fronts[iso]){ for(var fid in s.fronts[iso]){ var fu=U(fid); if(fu) t += (s.fronts[iso][fid]||0)*fu.atk; } }
     t *= (1 + rndLevel(s,'nuc')*0.08 + rndLevel(s,'adv')*0.04);
-    return Math.round(t * (1 + bldLevel(s,'def')*0.03));
+    return Math.round(t * (1 + bldLevel(s,'def')*0.03) * upMulAtk(s));
   }
   function defPower(s){
     var t=0;
     for(var i=0;i<UNITS.length;i++){ var u=UNITS[i]; t += (s.army[u.id]||0)*u.def*uplMul(s,u.id); }
     t *= (1 + rndLevel(s,'adv')*0.06);
     t *= (1 + bldLevel(s,'def')*0.03);      /* وزارة الدفاع ترفع الدفاع زي ما ترفع الهجوم */
-    return Math.round(t * docMul(s,'defense'));
+    return Math.round(t * upMulDef(s) * docMul(s,'defense'));
   }
   /* نصيب المكافآت في الدفاع، للعرض على الشاشة */
   function defBonus(s){
@@ -948,7 +948,7 @@
       if(tu.id==='air'   && bldLevel(s,'airf')<1){ ev.msg='ابني مصنع الطائرات أولاً'; return {state:s,ev:ev}; }
       if(tu.id==='navy'  && bldLevel(s,'yard')<1){ ev.msg='ابني حوض السفن أولاً'; return {state:s,ev:ev}; }
       s.train = s.train || [];
-      if(s.train.length >= (TUNE.qMax||TRAIN_MAXQ)){ ev.msg='الطابور مليان — استنى دفعة تخلص'; return {state:s,ev:ev}; }
+      if(s.train.length >= ((TUNE.qMax||TRAIN_MAXQ)+upQAdd(s))){ ev.msg='الطابور مليان — استنى دفعة تخلص'; return {state:s,ev:ev}; }
       var tn=Math.max(5, Math.min(200, Math.round(cmd.n||20)));
       var tcost=trainCost(s,tu,tn);
       if(!canPay(s,tcost)){
@@ -1296,6 +1296,37 @@
      حفظ v0.1.2 ممكن يوصل وفيه owned فاضية أو over (شاشة نهاية). بدل ما نرمي اللاعب
      على شاشة الخسارة، بنمسح حالة النهاية، وبنرجّعله 4 ولايات حوالين بلده، وبنحفظ
      موارده زي ما هي، وبنيديه مهلة حماية جديدة. */
+
+  /* 0.9.51: ترقيات دائمة — مصرف دائم للذهب بأرقام واضحة على الشاشة.
+     كل مستوى: سعر = base × 1.85^المستوى، والسقف 5 مستويات. */
+  var UPS=[
+    {id:'atk', name:'قوة الهجوم', per:0.03, max:5, base:{gold:600,steel:120}, fmt:'+3% هجوم'},
+    {id:'def', name:'قوة الدفاع', per:0.03, max:5, base:{gold:600,steel:120}, fmt:'+3% دفاع'},
+    {id:'spd', name:'سرعة التجنيد', per:0.10, max:5, base:{gold:800}, fmt:'-9% وقت تجنيد'},
+    {id:'q',   name:'سعة الطابور', per:1,   max:2, base:{gold:2500,steel:300}, fmt:'+1 دفعة في الطابور'}
+  ];
+  function upLv(s,id){ return ((s&&s.up&&s.up[id])||0); }
+  function upDef(id){ for(var i=0;i<UPS.length;i++) if(UPS[i].id===id) return UPS[i]; return null; }
+  function upCost(s,id){
+    var u=upDef(id); if(!u) return null;
+    var lv=upLv(s,id); if(lv>=u.max) return null;
+    var f=Math.pow(1.85,lv), o={};
+    for(var k in u.base) o[k]=Math.round(u.base[k]*f);
+    return o;
+  }
+  function upBuy(s,id,now){
+    var u=upDef(id); if(!u) return {state:s,ev:{ok:false,msg:'ترقية غير معروفة'}};
+    var c=upCost(s,id);
+    if(!c) return {state:s,ev:{ok:false,msg:'وصلت أقصى مستوى'}};
+    if(!canPay(s,c)) return {state:s,ev:{ok:false,msg:'الموارد مش كافية',cost:c}};
+    pay(s,c); s.up=s.up||{}; s.up[id]=upLv(s,id)+1;
+    return {state:s,ev:{ok:true,msg:u.name+' بقى مستوى '+(s.up[id])+' — '+u.fmt}};
+  }
+  function upMulAtk(s){ return 1+0.03*upLv(s,'atk'); }
+  function upMulDef(s){ return 1+0.03*upLv(s,'def'); }
+  function upTrainDiv(s){ return 1+0.10*upLv(s,'spd'); }
+  function upQAdd(s){ return upLv(s,'q'); }
+
   function migrate(s){
     var changed=false, notes=[];
     if(!s || typeof s!=='object') return {state:s, changed:false, notes:[]};
@@ -1304,6 +1335,7 @@
     if(!s.army){ s.army={ inf:18, armor:4, art:3, aa:4, apc:2, air:0, navy:0, sub:0 }; changed=true; }
     if(!s.stats){ s.stats={ battles:0, won:0, lost:0, taken:0, landLost:0 }; changed=true; }
     if(!s.daily||typeof s.daily!=='object'){ s.daily={lastDay:0,streak:0,best:0}; changed=true; }
+    if(!s.up||typeof s.up!=='object'){ s.up={spd:0,q:0,atk:0,def:0}; changed=true; }
     if(!s.ach||typeof s.ach!=='object'){ s.ach={}; changed=true; }
     if(s.daily && typeof s.daily.protect!=='number') s.daily.protect=0;
     if(!s.research){ s.research={nuc:0,space:0,cyber:0,adv:0}; changed=true; }
@@ -1344,7 +1376,7 @@
     ACH:ACH, achList:achList, achClaimable:achClaimable,
     atkPower:atkPower, U:U, defPower:defPower, unitPower:unitPower, controlPct:controlPct,
     PACE:PACE, DAY_SEC:DAY_SEC, dayOf:dayOf, daysLeft:daysLeft, prodPerSec:prodPerSec, bldCost:bldCost, bldLevel:bldLevel, targets:targets,
-    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, get TRAIN_MAXQ(){ return (TUNE.qMax||TRAIN_MAXQ); }, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay, rushCost:rushCost, RUSH_MIN:RUSH_MIN,
+    migrate:migrate, garrison:garrison, defUnits:defUnits, attackOdds:attackOdds, lossFrac:lossFrac, lossFactor:lossFactor, uplLevel:uplLevel, uplMul:uplMul, uplCost:uplCost, UPL_MAX:UPL_MAX, trainSec:trainSec, trainCost:trainCost, trainLeft:trainLeft, fmtDur:fmtDur, UPS:UPS, upLv:upLv, upCost:upCost, upBuy:upBuy, upDef:upDef, get TRAIN_MAXQ(){ return (TUNE.qMax||TRAIN_MAXQ); }, TRAIN_DISC:TRAIN_DISC, costMul:costMul, COST_ATK_BASE:COST_ATK_BASE, defBonus:defBonus, borders:borders, docOf:docOf, canPay:canPay, rushCost:rushCost, RUSH_MIN:RUSH_MIN,
     relation:relation, isPacted:isPacted,
     RND:RND, RND_MAX:RND_MAX, BLOCS:BLOCS, rndLevel:rndLevel, rndCost:rndCost,
     blocOf:blocOf, blocById:blocById, alliesOf:alliesOf, isAlly:isAlly, ensureMeta:ensureMeta,

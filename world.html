@@ -191,6 +191,14 @@ body.panon .rl .rb{opacity:0;pointer-events:none}
 .tqi .tqr{margin-right:6px;height:20px;min-width:34px;padding:0 6px;border-radius:6px;border:1px solid rgba(226,189,99,.6);
  background:linear-gradient(180deg,#3a2c12,#241a08);color:#f0d894;font-family:inherit;font-weight:900;font-size:10px;cursor:pointer}
 .tqi .tqr.off{opacity:.45}
+/* 0.9.51: شريط الترقيات الدائمة */
+.upbar{display:flex;gap:6px;overflow-x:auto;padding:6px 4px 8px}
+.upc{flex:0 0 auto;min-width:96px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;border-radius:8px;
+ border:1px solid rgba(226,189,99,.55);background:linear-gradient(180deg,#12293f,#0a1a2a);color:#eaf1f8;font-family:inherit;cursor:pointer;text-align:right}
+.upc b{font-size:11px;font-weight:900;color:#f0d894}
+.upc i{font-size:9px;font-style:normal;color:#9fb4c9}
+.upc span{font-size:9px;color:#cfe0ee}
+.upc.off{opacity:.45}
 #atkbox{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,11,.72);z-index:260}
 #atkbox.on{display:flex}
 #atkbox .ak{width:min(520px,92vw);border-radius:12px;overflow:hidden;
@@ -2779,8 +2787,25 @@ function tqStrip(){
       '</div>';
   }).join('');
 }
+function upBuyUI(id){
+  var r=O.upBuy(S,id,Date.now());
+  if(r.ev&&r.ev.ok){ S=r.state; ST.set('occ.save',JSON.stringify(S)); toastMsg(r.ev.msg); syncHud(); openPanel('mil'); }
+  else toastMsg((r.ev&&r.ev.msg)||'مش نافع');
+}
+function upBar(){
+  var h='<div class="upbar">';
+  for(var i=0;i<O.UPS.length;i++){
+    var u=O.UPS[i], lv=O.upLv(S,u.id), c=O.upCost(S,u.id), can=!!c&&O.canPay(S,c);
+    h+='<button class="upc'+(can?'':' off')+'" onclick="upBuyUI(\''+u.id+'\')">'+
+        '<b>'+u.name+'</b>'+
+        '<i>'+u.fmt+' · مستوى '+aD(lv)+' من '+aD(u.max)+'</i>'+
+        '<span>'+(c? (aD(c.gold)+' ذهب'+(c.steel?' · '+aD(c.steel)+' حديد':'')) : 'أقصى مستوى')+'</span>'+
+      '</button>';
+  }
+  return h+'</div>';
+}
 function pGridMil(){
-  var h='';
+  var h=upBar();
   O.UNITS.forEach(function(u){
     if(MILSET && MILSET.indexOf(u.id)<0) return;
     var n=(S.army[u.id]||0), cost=u.cost, can=O.canPay(S,cost);
