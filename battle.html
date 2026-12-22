@@ -426,7 +426,9 @@ else (function(){
         var _s=JSON.parse(ST.get('occ.save')||'null');
         if(_s && window.OCC){ try{ OCC.migrate(_s); }catch(e3){}
           var _nb=OCC.borders(_s)||[], _best=null;
-          for(var _i=0;_i<_nb.length;_i++){ var _o=OCC.attackOdds(_s,_nb[_i]); if(_o && _o.pTrue>=0.60){ var _g=OCC.garrison(_s,_nb[_i]); if(!_best||_g>_best.g) _best={iso:_nb[_i],p:_o.pTrue,g:_g}; } }
+          for(var _i=0;_i<_nb.length;_i++){ if(_nb[_i]===iso) continue;                     /* 0.9.68: الولاية اللي لسه اتاخدت */
+            if((_s.owned||[]).indexOf(_nb[_i])>=0) continue;
+            var _o=OCC.attackOdds(_s,_nb[_i]); if(_o && _o.pTrue>=0.60){ var _g=OCC.garrison(_s,_nb[_i]); if(!_best||_g>_best.g) _best={iso:_nb[_i],p:_o.pTrue,g:_g}; } }
           NEXT=_best? {name:((C[_best.iso]||{}).name||_best.iso), pct:Math.round(_best.p*100)} : {none:1};
         }
       }catch(e4){}

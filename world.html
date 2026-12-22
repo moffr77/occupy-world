@@ -3416,8 +3416,9 @@ var PANELS={
   rank:{t:'الترتيب العالمي',g:function(){ return rankView(); }},
   tech:{t:'شجرات البحث',g:function(){ return techView(); }},
   menu:{t:'القائمة',g:function(){
-    var items=[['atk','الهجوم','sheet'],['tank','نشر القوات','sheet'],['shield','التحالفات','sheet'],['scope','الاستخبارات','sheet'],
-               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],['trophy','أهداف اليوم','dg'],
+    var items=[['trophy','أهداف اليوم','dg'],
+               ['atk','الهجوم','sheet'],['tank','نشر القوات','sheet'],['shield','التحالفات','sheet'],['scope','الاستخبارات','sheet'],
+               ['flask','شجرات البحث','tech'],['oil','سلاسل الإنتاج','prod'],['palace','السوق','trade'],['trophy','الترتيب العالمي','rank'],['i-bell','الإنجازات','ach'],
                ['i-bell','الأحداث','events'],['i-mail','جريدة العصر','news']];
     return items.map(function(i){
       var act=i[2]==='sheet' ? "closePanel();openSheet('"+i[0]+"')" : (i[2]==='dg' ? "closePanel();dgOpen()" : "openPanel('"+i[2]+"')");
