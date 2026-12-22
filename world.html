@@ -479,7 +479,7 @@ body.panon #objchip{display:none}
 .bcard .bimg{position:relative;width:100%;height:30px;display:grid;place-items:center;background:radial-gradient(65% 100% at 50% 64%,rgba(46,104,150,.50),rgba(6,18,30,0) 78%);border:1px solid rgba(226,189,99,.14);border-radius:4px;overflow:hidden}
 .bcard .bimg img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;display:block}
 .bcard .bimg svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);color:#f0d894;display:block}
-.bcard .bnm{font:800 8px 'NotoAr',sans-serif;color:#eef4fa;text-align:center;line-height:1.12;direction:rtl;unicode-bidi:isolate}
+.bcard .bnm{font:800 7px 'NotoAr',sans-serif;color:#eef4fa;text-align:center;line-height:1.06;direction:rtl;unicode-bidi:isolate}
 .bcard .bnm i{font-style:normal;font-weight:700;color:#9fb6c9;font-size:7.5px}
 .bcard .bef{font:800 8.5px 'NotoAr',sans-serif;color:#a9bed2;text-align:center;line-height:1.12;letter-spacing:.2px;direction:rtl;unicode-bidi:isolate}
 .bcard .bbt{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;font:900 8px/1.12 'NotoAr',sans-serif;color:#1c1505;background:linear-gradient(180deg,#f6e3a6,#e2bd63 45%,#a8792a);border-radius:4px;padding:2px 1px;direction:rtl;unicode-bidi:isolate}
@@ -487,11 +487,11 @@ body.panon #objchip{display:none}
 .bcard.dim .bbt{background:rgba(226,189,99,.16);color:#f0d894}
 .pgrid.big{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .pgrid.big .bcard{padding:6px 6px 6px}
-.pgrid:not(.civ){grid-auto-rows:1fr;align-items:stretch;flex:1 1 auto;min-height:0;grid-template-columns:1fr;gap:5px}   /* قرار main 18/12: عمود واحد — العمودين كانوا بيقصّوا كل أسماء الوحدات */
+.pgrid:not(.civ){grid-auto-rows:min-content;align-items:stretch;flex:1 1 auto;min-height:0;grid-template-columns:1fr;gap:5px}   /* قرار main 18/12: عمود واحد — العمودين كانوا بيقصّوا كل أسماء الوحدات */
 .bcard.hz{flex-direction:row;align-items:center;gap:7px;padding:4px 7px;height:100%}
 .bcard.hz .bimg{flex:0 0 34px;width:34px;height:34px;align-self:center;border-radius:5px}
 .bcard.hz .binfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.bcard.hz .bnm{font-size:13px;line-height:1.15;text-align:right;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bcard.hz .bnm{font-size:13px;line-height:1.5;text-align:right;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bcard.hz .bnm i{font-style:normal;font-weight:800;color:#f0d894;font-size:12px}
 .bcard.hz .bef{font-size:12px;line-height:1.2;text-align:right;color:#b9cbdb;font-weight:800;white-space:nowrap}
 .bcard.hz .bbt{display:inline;background:none;padding:0;margin:0;color:#f6e3a6;font-size:12px;font-weight:900;width:auto}
@@ -3766,7 +3766,8 @@ body.fps #fpsmeter{display:block!important}
 #psum{font-size:11px!important}
 #psum b{font-size:12px!important}
 .bst{font-size:11px!important;min-height:26px}
-#pgrid .bcard .bnm{font-size:12px!important;line-height:1.25}
+#pgrid .bcard .bnm{font-size:12px!important;line-height:1.7}
+#pgrid .bcard .bnm i,#pgrid .bcard .bnm .bbt{line-height:1.7!important}
 #pgrid .bcard .blv{font-size:11px!important}
 #pgrid .bcard .bef{font-size:11px!important;line-height:1.3}
 #pgrid .bcard .bbt{font-size:11px!important}
