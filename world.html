@@ -2369,6 +2369,16 @@ function watchCapital(){
     try{ SFX('bad'); }catch(e){}
   }
 }
+/* 0.9.65: عيب — شاشة النهاية كانت بتظهر بس عند تحميل الصفحة أو بعد تجنيد؛
+   لو الفوز/السقوط حصل وإنت بتلعب، مفيش حاجة بتنادي checkOver. الواتشر ده بيغطيها. */
+var _overSeen=false;
+setInterval(function(){
+  try{
+    if(!window.S) return;
+    if(S.over && !_overSeen){ _overSeen=true; try{ checkOver(); }catch(e){} }
+    else if(!S.over) _overSeen=false;
+  }catch(e){}
+}, 700);
 function checkOver(){
   if(!S || !S.over) return;
   try{ if(typeof tourEnd==='function') tourEnd(); var _tr=document.getElementById('tour'); if(_tr){ _tr.classList.remove('on'); _tr.style.display='none'; } }catch(e){}
